@@ -1,0 +1,74 @@
+# SiapEUDR
+
+SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot yang asalnya dapat ditelusuri. Skenario demo memakai 100 lot sintetis. Dari 14 ton stok, hanya 8,5 ton yang siap dipertimbangkan saat pesanan 10 ton masuk.
+
+**Status proyek** — Modul pemilihan lot, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
+
+## Mulai sesuai peran
+
+| PIC | Lokasi kerja | Tugas pertama | Acuan |
+|---|---|---|---|
+| Angga | [agent/](agent/) | A01. Uji lima balasan petani dan satu parafrasa. Rekam alat yang dipilih model. | [PRD agen](docs/prd/PRD-Angga.md) |
+| Riki | [api/](api/), [domain/](domain/), [geo/](geo/) | B01–B02. Periksa enam kebun kontrol dan tetapkan kontrak API untuk tim. | [PRD backend](docs/prd/PRD-Riki.md) |
+| Fira | [web/](web/) | C01. Petakan alur pengurus dan petugas, termasuk saat izin ditolak. | [PRD web](docs/prd/PRD-Fira.md) |
+| Ketua | [data/](data/), [planner/](planner/), [export/](export/), [qa/](qa/) | Cocokkan data dan kontrak dengan Riki, lalu pimpin uji rilis bersama. | [PRD ketua](docs/prd/PRD-Ketua-Tim.md) |
+
+**[Panduan fork, pull request, dan agenda integrasi](CONTRIBUTING.md)** · [Contoh data API](contoh-integrasi.json) · [24 skenario penerimaan](qa/templates/uji-penerimaan.csv)
+
+## Kemampuan dan kendali pengurus
+
+1. **K03** memilih lot utuh untuk berat, anggaran, mutu dan tenggat yang ditentukan. FAST mendahulukan waktu, BALANCED menyisakan satu hari dan mengutamakan biaya, INCLUSIVE mengutamakan jumlah petani unik.
+2. **K04** membentuk pratinjau untuk alokasi terkonfirmasi. Ringkasan PDF dan peta GeoJSON diperiksa ulang per lot. Satu kebun dapat memasok beberapa lot.
+3. **K05** memeriksa jejak hasil perhitungan, penolakan data usang, konsistensi dua dokumen, serta menyiapkan pengukuran manfaat.
+
+Dalam rancangan aplikasi, pengurus menyetujui tindak lanjut (G1), menetapkan lot (G2), dan memberi izin penerbitan (G3) secara terpisah. Demo lokal menyimulasikan keputusan. Server tim harus memeriksa peran, versi dan transaksi.
+
+## Teknologi dan prasyarat
+
+Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requirements.txt). Modul planner memakai pustaka standar. Ekspor menggunakan Shapely, ReportLab dan pypdf. Pillow digunakan untuk pemeriksaan data uji. Rencana integrasi mencakup FastAPI, MongoDB, LangGraph, Gemini, Next.js dan Leaflet.
+
+### Konfigurasi
+
+Pengujian lokal tidak memerlukan akun, variabel lingkungan, kunci Gemini, koneksi basis data atau layanan berbayar. Saat menambahkan layanan, sertakan contoh variabel di `.env.example` dengan nilai kosong dan simpan rahasia di luar Git.
+
+### Menjalankan dari salinan baru
+
+```sh
+git clone https://github.com/mtamamulya/SiapEUDR.git
+cd SiapEUDR
+python -m venv .venv
+```
+
+Aktifkan lingkungan virtual dengan `.\.venv\Scripts\Activate.ps1` di PowerShell atau `source .venv/bin/activate` di Linux dan macOS. Gunakan `python3.12` jika perintah Python di sistem berbeda.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s qa -p "test_k*.py" -v
+python -m qa.demo_k04
+python -m qa.k05
+```
+
+### Contoh penggunaan
+
+```python
+import json
+from pathlib import Path
+from planner import plan_lots
+
+snapshot = json.loads(Path("qa/contoh-snapshot-k03.json").read_text(encoding="utf-8"))
+hasil = plan_lots(**snapshot)
+for opsi in hasil["plans"]:
+    print(opsi["strategies"], opsi["kg"], opsi["farmer_count"], opsi["ready_on"])
+```
+
+Enam bukti diterima dalam simulasi ini. Dari 10.300 kg yang tersedia, INCLUSIVE lima hari memilih 10.000 kg dari 89 petani. Ubah tenggat menjadi empat hari untuk memeriksa perubahan pilihan. Lihat [panduan K03](docs/K03-planner.md) dan [kontrak K04](docs/K04-ekspor.md).
+
+[Contoh PDF simulasi](output/SiapEUDR-K04/ringkasan.pdf) · [GeoJSON](output/SiapEUDR-K04/kebun.geojson) · [Manifest](output/SiapEUDR-K04/manifest.json)
+
+## Akses demo
+
+Belum ada akun atau URL aplikasi bersama terverifikasi di repo. Riki akan menambahkan petunjuk akses akun uji yang terisolasi setelah rilis. Jangan memasukkan kredensial produksi ke repo, tangkapan layar, log uji atau pull request.
+
+## Lisensi dan atribusi
+
+Tim belum menetapkan lisensi untuk kode proyek. Pustaka pihak ketiga mengikuti lisensi masing-masing. Data kebun, petani, pesanan dan raster adalah simulasi. ChatGPT dan Codex membantu pengembangan ide, pembuatan data dan kode modul pemilihan lot serta ekspor, pengujian dan dokumentasi. Catat kontribusi tiap anggota dan penggunaan alat dalam peninjauan tim.

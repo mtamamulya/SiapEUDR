@@ -1,0 +1,34 @@
+{
+  "order_code": "GYO-2612-01",
+  "allocation_code": "AL-5-INC",
+  "buyer_alias": "DE-01",
+  "country": "DE",
+  "order_version": 1,
+  "allocation_version": 1,
+  "revision": 1,
+  "target_kg": 10000,
+  "grade": "A",
+  "commodity": "ARABIKA",
+  "origin": "Aceh Tengah, Aceh",
+  "simulation": true,
+  "start_on": "2026-12-29",
+  "due_on": "2027-01-02",
+  "ready_on": "2027-01-02",
+  "lot_count": 89,
+  "plot_count": 89,
+  "farmer_count": 89,
+  "approved_at": "2026-12-29T09:45:00+07:00",
+  "format_version": "1.0",
+  "files": {
+    "kebun.geojson": {
+      "revision": 1,
+      "bytes": 34722,
+      "sha256": "0494243a8f3064a9afd0c7de2f29a1cf4c8f83e8f21b5f970fbefbf38865b6a5"
+    },
+    "ringkasan.pdf": {
+      "revision": 1,
+      "bytes": 17786,
+      "sha256": "a1c09dfe568570cfbc1ce0c2559d6933a694a54e93f22e2adba8dd1c58deb424"
+    }
+  }
+}

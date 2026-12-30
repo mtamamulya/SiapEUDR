@@ -1,0 +1,53 @@
+{
+  "purpose": "Contoh format lokal v1.2. ID pendek hanya untuk ilustrasi. Gunakan ID server saat integrasi.",
+  "create_order": {
+    "buyer_alias": "DE-01",
+    "country": "DE",
+    "commodity": "ARABIKA",
+    "grade": "A",
+    "target_kg": 10000,
+    "budget_idr": 900000000,
+    "start_on": "2026-12-29",
+    "due_on": "2027-01-02",
+    "priority": "INCLUSIVE"
+  },
+  "initial_stock_kg": {
+    "ready": 8500,
+    "missing": 1800,
+    "held": 1700,
+    "allocated": 2000
+  },
+  "event": {
+    "seq": 3,
+    "tool": "check_documents",
+    "duration_ms": 120,
+    "result_code": "MISSING",
+    "summary": "Enam berkas asal belum lengkap.",
+    "next_action": "REVIEW_RECOVERY"
+  },
+  "reply": {
+    "text": "Kebun saya yang dekat sungai, Pak."
+  },
+  "approval": {
+    "decision": "REJECT",
+    "order_version": 1,
+    "subject_id": "draft-01",
+    "revision": 1,
+    "reason": "Minta bantuan petugas lapangan"
+  },
+  "plan_summary": {
+    "strategies": [
+      "INCLUSIVE"
+    ],
+    "kg": 10000,
+    "cost_idr": 850000000,
+    "farmer_count": 89,
+    "ready_on": "2027-01-02",
+    "solver_status": "OPTIMAL"
+  },
+  "conflict": {
+    "status": 409,
+    "code": "STALE_PLAN",
+    "message": "Versi stok berubah. Hitung ulang sebelum menetapkan lot."
+  }
+}

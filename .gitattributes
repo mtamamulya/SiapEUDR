@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.tif binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.geojson text eol=lf

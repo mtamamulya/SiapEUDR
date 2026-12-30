@@ -1,0 +1,5 @@
+# Python 3.12 • QA dan generator ekspor
+Pillow==13.0.0
+reportlab==4.4.9
+pypdf==6.21.4
+shapely==2.2.0

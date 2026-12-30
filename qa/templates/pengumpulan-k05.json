@@ -1,0 +1,40 @@
+{
+  "nama_tim": "",
+  "nama_ketua": "",
+  "commit": {"repo": "", "aplikasi": "", "video": ""},
+  "proposal": {
+    "file": "output/pdf/SiapEUDR-K05-Proposal-Draf.pdf",
+    "isi_halaman": 7,
+    "pustaka_halaman": 1,
+    "lampiran_halaman": 1,
+    "jumlah_layar_asli": 0,
+    "cek": {"sampul_dan_identitas": false, "isi_dan_versi_aktual": false, "layar_dan_keterangan": false, "riwayat_proyek": false},
+    "bukti": ""
+  },
+  "poster": {
+    "file": "",
+    "cek": {"identitas_fitur_dan_ui": false, "qr_dipindai_tanpa_login": false},
+    "bukti": ""
+  },
+  "orisinalitas": {
+    "file": "output/pdf/SiapEUDR-K05-Surat-Isian.pdf",
+    "cek": {"identitas_nim_dan_tanggal": false, "riwayat_dan_deklarasi_ai": false, "tanda_tangan_dan_meterai": false},
+    "bukti": ""
+  },
+  "repo": {
+    "url": "",
+    "cek": {"publik": false, "readme_sembilan_bagian": false, "tanpa_rahasia": false, "uji_dari_salinan_baru": false},
+    "bukti": ""
+  },
+  "aplikasi": {
+    "url": "",
+    "cek": {"sesi_bersih": false, "akun_demo": false, "alur_agen_dan_izin": false, "masa_aktif": false},
+    "bukti": ""
+  },
+  "video": {
+    "url": "",
+    "file": "",
+    "cek": {"satu_pengambilan": false, "aksi_agen_nyata_dan_izin": false, "bisa_ditonton": false, "masa_aktif": false},
+    "bukti": ""
+  }
+}

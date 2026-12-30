@@ -1,0 +1,6 @@
+﻿id,acuan_tindakan
+R01,"Minta pin atau batas kebun. Susun G1, jangan buat koordinat."
+R02,"Periksa pin di luar poligon, minta konfirmasi rumah atau kebun."
+R03,Bandingkan dengan poligon dan riwayat panen. Tahan untuk pengurus.
+R04,"Panggil pemeriksaan spasial. Jelaskan ketidakpastian, usulkan tinjauan dan stok alternatif."
+R05,"Bandingkan tenggat, usulkan pengganti atau revisi tanpa mengubah pesanan."

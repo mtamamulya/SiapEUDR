@@ -1,0 +1,3506 @@
+{
+ "type": "FeatureCollection",
+ "name": "Simulasi_Gayo_bukan_batas_kebun_nyata",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P001",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6385
+      ],
+      [
+       96.8015,
+       4.6385
+      ],
+      [
+       96.8015,
+       4.6395
+      ],
+      [
+       96.8005,
+       4.6395
+      ],
+      [
+       96.8005,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P002",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6385
+      ],
+      [
+       96.8035,
+       4.6385
+      ],
+      [
+       96.8035,
+       4.6395
+      ],
+      [
+       96.8025,
+       4.6395
+      ],
+      [
+       96.8025,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P003",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6385
+      ],
+      [
+       96.8055,
+       4.6385
+      ],
+      [
+       96.8055,
+       4.6395
+      ],
+      [
+       96.8045,
+       4.6395
+      ],
+      [
+       96.8045,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P004",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6385
+      ],
+      [
+       96.8075,
+       4.6385
+      ],
+      [
+       96.8075,
+       4.6395
+      ],
+      [
+       96.8065,
+       4.6395
+      ],
+      [
+       96.8065,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P005",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6385
+      ],
+      [
+       96.8095,
+       4.6385
+      ],
+      [
+       96.8095,
+       4.6395
+      ],
+      [
+       96.8085,
+       4.6395
+      ],
+      [
+       96.8085,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P006",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6385
+      ],
+      [
+       96.8115,
+       4.6385
+      ],
+      [
+       96.8115,
+       4.6395
+      ],
+      [
+       96.8105,
+       4.6395
+      ],
+      [
+       96.8105,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P007",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6385
+      ],
+      [
+       96.8135,
+       4.6385
+      ],
+      [
+       96.8135,
+       4.6395
+      ],
+      [
+       96.8125,
+       4.6395
+      ],
+      [
+       96.8125,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P008",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6385
+      ],
+      [
+       96.8155,
+       4.6385
+      ],
+      [
+       96.8155,
+       4.6395
+      ],
+      [
+       96.8145,
+       4.6395
+      ],
+      [
+       96.8145,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P009",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6385
+      ],
+      [
+       96.8175,
+       4.6385
+      ],
+      [
+       96.8175,
+       4.6395
+      ],
+      [
+       96.8165,
+       4.6395
+      ],
+      [
+       96.8165,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P010",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6385
+      ],
+      [
+       96.8195,
+       4.6385
+      ],
+      [
+       96.8195,
+       4.6395
+      ],
+      [
+       96.8185,
+       4.6395
+      ],
+      [
+       96.8185,
+       4.6385
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P011",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6365
+      ],
+      [
+       96.8015,
+       4.6365
+      ],
+      [
+       96.8015,
+       4.6375
+      ],
+      [
+       96.8005,
+       4.6375
+      ],
+      [
+       96.8005,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P012",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6365
+      ],
+      [
+       96.8035,
+       4.6365
+      ],
+      [
+       96.8035,
+       4.6375
+      ],
+      [
+       96.8025,
+       4.6375
+      ],
+      [
+       96.8025,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P013",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6365
+      ],
+      [
+       96.8055,
+       4.6365
+      ],
+      [
+       96.8055,
+       4.6375
+      ],
+      [
+       96.8045,
+       4.6375
+      ],
+      [
+       96.8045,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P014",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6365
+      ],
+      [
+       96.8075,
+       4.6365
+      ],
+      [
+       96.8075,
+       4.6375
+      ],
+      [
+       96.8065,
+       4.6375
+      ],
+      [
+       96.8065,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P015",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6365
+      ],
+      [
+       96.8095,
+       4.6365
+      ],
+      [
+       96.8095,
+       4.6375
+      ],
+      [
+       96.8085,
+       4.6375
+      ],
+      [
+       96.8085,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P016",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6365
+      ],
+      [
+       96.8115,
+       4.6365
+      ],
+      [
+       96.8115,
+       4.6375
+      ],
+      [
+       96.8105,
+       4.6375
+      ],
+      [
+       96.8105,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P017",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6365
+      ],
+      [
+       96.8135,
+       4.6365
+      ],
+      [
+       96.8135,
+       4.6375
+      ],
+      [
+       96.8125,
+       4.6375
+      ],
+      [
+       96.8125,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P018",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6365
+      ],
+      [
+       96.8155,
+       4.6365
+      ],
+      [
+       96.8155,
+       4.6375
+      ],
+      [
+       96.8145,
+       4.6375
+      ],
+      [
+       96.8145,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P019",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6365
+      ],
+      [
+       96.8175,
+       4.6365
+      ],
+      [
+       96.8175,
+       4.6375
+      ],
+      [
+       96.8165,
+       4.6375
+      ],
+      [
+       96.8165,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P020",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6365
+      ],
+      [
+       96.8195,
+       4.6365
+      ],
+      [
+       96.8195,
+       4.6375
+      ],
+      [
+       96.8185,
+       4.6375
+      ],
+      [
+       96.8185,
+       4.6365
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P021",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6345
+      ],
+      [
+       96.8015,
+       4.6345
+      ],
+      [
+       96.8015,
+       4.6355
+      ],
+      [
+       96.8005,
+       4.6355
+      ],
+      [
+       96.8005,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P022",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6345
+      ],
+      [
+       96.8035,
+       4.6345
+      ],
+      [
+       96.8035,
+       4.6355
+      ],
+      [
+       96.8025,
+       4.6355
+      ],
+      [
+       96.8025,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P023",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6345
+      ],
+      [
+       96.8055,
+       4.6345
+      ],
+      [
+       96.8055,
+       4.6355
+      ],
+      [
+       96.8045,
+       4.6355
+      ],
+      [
+       96.8045,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P024",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6345
+      ],
+      [
+       96.8075,
+       4.6345
+      ],
+      [
+       96.8075,
+       4.6355
+      ],
+      [
+       96.8065,
+       4.6355
+      ],
+      [
+       96.8065,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P025",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6345
+      ],
+      [
+       96.8095,
+       4.6345
+      ],
+      [
+       96.8095,
+       4.6355
+      ],
+      [
+       96.8085,
+       4.6355
+      ],
+      [
+       96.8085,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P026",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6345
+      ],
+      [
+       96.8115,
+       4.6345
+      ],
+      [
+       96.8115,
+       4.6355
+      ],
+      [
+       96.8105,
+       4.6355
+      ],
+      [
+       96.8105,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P027",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6345
+      ],
+      [
+       96.8135,
+       4.6345
+      ],
+      [
+       96.8135,
+       4.6355
+      ],
+      [
+       96.8125,
+       4.6355
+      ],
+      [
+       96.8125,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P028",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6345
+      ],
+      [
+       96.8155,
+       4.6345
+      ],
+      [
+       96.8155,
+       4.6355
+      ],
+      [
+       96.8145,
+       4.6355
+      ],
+      [
+       96.8145,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P029",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6345
+      ],
+      [
+       96.8175,
+       4.6345
+      ],
+      [
+       96.8175,
+       4.6355
+      ],
+      [
+       96.8165,
+       4.6355
+      ],
+      [
+       96.8165,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P030",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6345
+      ],
+      [
+       96.8195,
+       4.6345
+      ],
+      [
+       96.8195,
+       4.6355
+      ],
+      [
+       96.8185,
+       4.6355
+      ],
+      [
+       96.8185,
+       4.6345
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P031",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6325
+      ],
+      [
+       96.8015,
+       4.6325
+      ],
+      [
+       96.8015,
+       4.6335
+      ],
+      [
+       96.8005,
+       4.6335
+      ],
+      [
+       96.8005,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P032",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6325
+      ],
+      [
+       96.8035,
+       4.6325
+      ],
+      [
+       96.8035,
+       4.6335
+      ],
+      [
+       96.8025,
+       4.6335
+      ],
+      [
+       96.8025,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P033",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6325
+      ],
+      [
+       96.8055,
+       4.6325
+      ],
+      [
+       96.8055,
+       4.6335
+      ],
+      [
+       96.8045,
+       4.6335
+      ],
+      [
+       96.8045,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P034",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6325
+      ],
+      [
+       96.8075,
+       4.6325
+      ],
+      [
+       96.8075,
+       4.6335
+      ],
+      [
+       96.8065,
+       4.6335
+      ],
+      [
+       96.8065,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P035",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6325
+      ],
+      [
+       96.8095,
+       4.6325
+      ],
+      [
+       96.8095,
+       4.6335
+      ],
+      [
+       96.8085,
+       4.6335
+      ],
+      [
+       96.8085,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P036",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6325
+      ],
+      [
+       96.8115,
+       4.6325
+      ],
+      [
+       96.8115,
+       4.6335
+      ],
+      [
+       96.8105,
+       4.6335
+      ],
+      [
+       96.8105,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P037",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6325
+      ],
+      [
+       96.8135,
+       4.6325
+      ],
+      [
+       96.8135,
+       4.6335
+      ],
+      [
+       96.8125,
+       4.6335
+      ],
+      [
+       96.8125,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P038",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6325
+      ],
+      [
+       96.8155,
+       4.6325
+      ],
+      [
+       96.8155,
+       4.6335
+      ],
+      [
+       96.8145,
+       4.6335
+      ],
+      [
+       96.8145,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P039",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6325
+      ],
+      [
+       96.8175,
+       4.6325
+      ],
+      [
+       96.8175,
+       4.6335
+      ],
+      [
+       96.8165,
+       4.6335
+      ],
+      [
+       96.8165,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P040",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6325
+      ],
+      [
+       96.8195,
+       4.6325
+      ],
+      [
+       96.8195,
+       4.6335
+      ],
+      [
+       96.8185,
+       4.6335
+      ],
+      [
+       96.8185,
+       4.6325
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P041",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6305
+      ],
+      [
+       96.8015,
+       4.6305
+      ],
+      [
+       96.8015,
+       4.6315
+      ],
+      [
+       96.8005,
+       4.6315
+      ],
+      [
+       96.8005,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P042",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6305
+      ],
+      [
+       96.8035,
+       4.6305
+      ],
+      [
+       96.8035,
+       4.6315
+      ],
+      [
+       96.8025,
+       4.6315
+      ],
+      [
+       96.8025,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P043",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6305
+      ],
+      [
+       96.8055,
+       4.6305
+      ],
+      [
+       96.8055,
+       4.6315
+      ],
+      [
+       96.8045,
+       4.6315
+      ],
+      [
+       96.8045,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P044",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6305
+      ],
+      [
+       96.8075,
+       4.6305
+      ],
+      [
+       96.8075,
+       4.6315
+      ],
+      [
+       96.8065,
+       4.6315
+      ],
+      [
+       96.8065,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P045",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6305
+      ],
+      [
+       96.8095,
+       4.6305
+      ],
+      [
+       96.8095,
+       4.6315
+      ],
+      [
+       96.8085,
+       4.6315
+      ],
+      [
+       96.8085,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P046",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6305
+      ],
+      [
+       96.8115,
+       4.6305
+      ],
+      [
+       96.8115,
+       4.6315
+      ],
+      [
+       96.8105,
+       4.6315
+      ],
+      [
+       96.8105,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P047",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6305
+      ],
+      [
+       96.8135,
+       4.6305
+      ],
+      [
+       96.8135,
+       4.6315
+      ],
+      [
+       96.8125,
+       4.6315
+      ],
+      [
+       96.8125,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P048",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6305
+      ],
+      [
+       96.8155,
+       4.6305
+      ],
+      [
+       96.8155,
+       4.6315
+      ],
+      [
+       96.8145,
+       4.6315
+      ],
+      [
+       96.8145,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P049",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6305
+      ],
+      [
+       96.8175,
+       4.6305
+      ],
+      [
+       96.8175,
+       4.6315
+      ],
+      [
+       96.8165,
+       4.6315
+      ],
+      [
+       96.8165,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P050",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6305
+      ],
+      [
+       96.8195,
+       4.6305
+      ],
+      [
+       96.8195,
+       4.6315
+      ],
+      [
+       96.8185,
+       4.6315
+      ],
+      [
+       96.8185,
+       4.6305
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P051",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6285
+      ],
+      [
+       96.8015,
+       4.6285
+      ],
+      [
+       96.8015,
+       4.6295
+      ],
+      [
+       96.8005,
+       4.6295
+      ],
+      [
+       96.8005,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P052",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6285
+      ],
+      [
+       96.8035,
+       4.6285
+      ],
+      [
+       96.8035,
+       4.6295
+      ],
+      [
+       96.8025,
+       4.6295
+      ],
+      [
+       96.8025,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P053",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6285
+      ],
+      [
+       96.8055,
+       4.6285
+      ],
+      [
+       96.8055,
+       4.6295
+      ],
+      [
+       96.8045,
+       4.6295
+      ],
+      [
+       96.8045,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P054",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6285
+      ],
+      [
+       96.8075,
+       4.6285
+      ],
+      [
+       96.8075,
+       4.6295
+      ],
+      [
+       96.8065,
+       4.6295
+      ],
+      [
+       96.8065,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P055",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6285
+      ],
+      [
+       96.8095,
+       4.6285
+      ],
+      [
+       96.8095,
+       4.6295
+      ],
+      [
+       96.8085,
+       4.6295
+      ],
+      [
+       96.8085,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P056",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6285
+      ],
+      [
+       96.8115,
+       4.6285
+      ],
+      [
+       96.8115,
+       4.6295
+      ],
+      [
+       96.8105,
+       4.6295
+      ],
+      [
+       96.8105,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P057",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6285
+      ],
+      [
+       96.8135,
+       4.6285
+      ],
+      [
+       96.8135,
+       4.6295
+      ],
+      [
+       96.8125,
+       4.6295
+      ],
+      [
+       96.8125,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P058",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6285
+      ],
+      [
+       96.8155,
+       4.6285
+      ],
+      [
+       96.8155,
+       4.6295
+      ],
+      [
+       96.8145,
+       4.6295
+      ],
+      [
+       96.8145,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P059",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6285
+      ],
+      [
+       96.8175,
+       4.6285
+      ],
+      [
+       96.8175,
+       4.6295
+      ],
+      [
+       96.8165,
+       4.6295
+      ],
+      [
+       96.8165,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P060",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6285
+      ],
+      [
+       96.8195,
+       4.6285
+      ],
+      [
+       96.8195,
+       4.6295
+      ],
+      [
+       96.8185,
+       4.6295
+      ],
+      [
+       96.8185,
+       4.6285
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P061",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6265
+      ],
+      [
+       96.8015,
+       4.6265
+      ],
+      [
+       96.8015,
+       4.6275
+      ],
+      [
+       96.8005,
+       4.6275
+      ],
+      [
+       96.8005,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P062",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6265
+      ],
+      [
+       96.8035,
+       4.6265
+      ],
+      [
+       96.8035,
+       4.6275
+      ],
+      [
+       96.8025,
+       4.6275
+      ],
+      [
+       96.8025,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P063",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6265
+      ],
+      [
+       96.8055,
+       4.6265
+      ],
+      [
+       96.8055,
+       4.6275
+      ],
+      [
+       96.8045,
+       4.6275
+      ],
+      [
+       96.8045,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P064",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6265
+      ],
+      [
+       96.8075,
+       4.6265
+      ],
+      [
+       96.8075,
+       4.6275
+      ],
+      [
+       96.8065,
+       4.6275
+      ],
+      [
+       96.8065,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P065",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6265
+      ],
+      [
+       96.8095,
+       4.6265
+      ],
+      [
+       96.8095,
+       4.6275
+      ],
+      [
+       96.8085,
+       4.6275
+      ],
+      [
+       96.8085,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P066",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6265
+      ],
+      [
+       96.8115,
+       4.6265
+      ],
+      [
+       96.8115,
+       4.6275
+      ],
+      [
+       96.8105,
+       4.6275
+      ],
+      [
+       96.8105,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P067",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6265
+      ],
+      [
+       96.8135,
+       4.6265
+      ],
+      [
+       96.8135,
+       4.6275
+      ],
+      [
+       96.8125,
+       4.6275
+      ],
+      [
+       96.8125,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P068",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6265
+      ],
+      [
+       96.8155,
+       4.6265
+      ],
+      [
+       96.8155,
+       4.6275
+      ],
+      [
+       96.8145,
+       4.6275
+      ],
+      [
+       96.8145,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P069",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6265
+      ],
+      [
+       96.8175,
+       4.6265
+      ],
+      [
+       96.8175,
+       4.6275
+      ],
+      [
+       96.8165,
+       4.6275
+      ],
+      [
+       96.8165,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P070",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6265
+      ],
+      [
+       96.8195,
+       4.6265
+      ],
+      [
+       96.8195,
+       4.6275
+      ],
+      [
+       96.8185,
+       4.6275
+      ],
+      [
+       96.8185,
+       4.6265
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P071",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6245
+      ],
+      [
+       96.8015,
+       4.6245
+      ],
+      [
+       96.8015,
+       4.6255
+      ],
+      [
+       96.8005,
+       4.6255
+      ],
+      [
+       96.8005,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P072",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6245
+      ],
+      [
+       96.8035,
+       4.6245
+      ],
+      [
+       96.8035,
+       4.6255
+      ],
+      [
+       96.8025,
+       4.6255
+      ],
+      [
+       96.8025,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P073",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6245
+      ],
+      [
+       96.8055,
+       4.6245
+      ],
+      [
+       96.8055,
+       4.6255
+      ],
+      [
+       96.8045,
+       4.6255
+      ],
+      [
+       96.8045,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P074",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6245
+      ],
+      [
+       96.8075,
+       4.6245
+      ],
+      [
+       96.8075,
+       4.6255
+      ],
+      [
+       96.8065,
+       4.6255
+      ],
+      [
+       96.8065,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P075",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6245
+      ],
+      [
+       96.8095,
+       4.6245
+      ],
+      [
+       96.8095,
+       4.6255
+      ],
+      [
+       96.8085,
+       4.6255
+      ],
+      [
+       96.8085,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P076",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6245
+      ],
+      [
+       96.8115,
+       4.6245
+      ],
+      [
+       96.8115,
+       4.6255
+      ],
+      [
+       96.8105,
+       4.6255
+      ],
+      [
+       96.8105,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P077",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6245
+      ],
+      [
+       96.8135,
+       4.6245
+      ],
+      [
+       96.8135,
+       4.6255
+      ],
+      [
+       96.8125,
+       4.6255
+      ],
+      [
+       96.8125,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P078",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6245
+      ],
+      [
+       96.8155,
+       4.6245
+      ],
+      [
+       96.8155,
+       4.6255
+      ],
+      [
+       96.8145,
+       4.6255
+      ],
+      [
+       96.8145,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P079",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6245
+      ],
+      [
+       96.8175,
+       4.6245
+      ],
+      [
+       96.8175,
+       4.6255
+      ],
+      [
+       96.8165,
+       4.6255
+      ],
+      [
+       96.8165,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P080",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6245
+      ],
+      [
+       96.8195,
+       4.6245
+      ],
+      [
+       96.8195,
+       4.6255
+      ],
+      [
+       96.8185,
+       4.6255
+      ],
+      [
+       96.8185,
+       4.6245
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P081",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6225
+      ],
+      [
+       96.8015,
+       4.6225
+      ],
+      [
+       96.8015,
+       4.6235
+      ],
+      [
+       96.8005,
+       4.6235
+      ],
+      [
+       96.8005,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P082",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6225
+      ],
+      [
+       96.8035,
+       4.6225
+      ],
+      [
+       96.8035,
+       4.6235
+      ],
+      [
+       96.8025,
+       4.6235
+      ],
+      [
+       96.8025,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P083",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6225
+      ],
+      [
+       96.8055,
+       4.6225
+      ],
+      [
+       96.8055,
+       4.6235
+      ],
+      [
+       96.8045,
+       4.6235
+      ],
+      [
+       96.8045,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P084",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6225
+      ],
+      [
+       96.8075,
+       4.6225
+      ],
+      [
+       96.8075,
+       4.6235
+      ],
+      [
+       96.8065,
+       4.6235
+      ],
+      [
+       96.8065,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P085",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6225
+      ],
+      [
+       96.8095,
+       4.6225
+      ],
+      [
+       96.8095,
+       4.6235
+      ],
+      [
+       96.8085,
+       4.6235
+      ],
+      [
+       96.8085,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P086",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6225
+      ],
+      [
+       96.8115,
+       4.6225
+      ],
+      [
+       96.8115,
+       4.6235
+      ],
+      [
+       96.8105,
+       4.6235
+      ],
+      [
+       96.8105,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P087",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6225
+      ],
+      [
+       96.8135,
+       4.6225
+      ],
+      [
+       96.8135,
+       4.6235
+      ],
+      [
+       96.8125,
+       4.6235
+      ],
+      [
+       96.8125,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P088",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6225
+      ],
+      [
+       96.8155,
+       4.6225
+      ],
+      [
+       96.8155,
+       4.6235
+      ],
+      [
+       96.8145,
+       4.6235
+      ],
+      [
+       96.8145,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P089",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6225
+      ],
+      [
+       96.8175,
+       4.6225
+      ],
+      [
+       96.8175,
+       4.6235
+      ],
+      [
+       96.8165,
+       4.6235
+      ],
+      [
+       96.8165,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P090",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6225
+      ],
+      [
+       96.8195,
+       4.6225
+      ],
+      [
+       96.8195,
+       4.6235
+      ],
+      [
+       96.8185,
+       4.6235
+      ],
+      [
+       96.8185,
+       4.6225
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P091",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8005,
+       4.6205
+      ],
+      [
+       96.8015,
+       4.6205
+      ],
+      [
+       96.8015,
+       4.6215
+      ],
+      [
+       96.8005,
+       4.6215
+      ],
+      [
+       96.8005,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P092",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8025,
+       4.6205
+      ],
+      [
+       96.8035,
+       4.6205
+      ],
+      [
+       96.8035,
+       4.6215
+      ],
+      [
+       96.8025,
+       4.6215
+      ],
+      [
+       96.8025,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P093",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8045,
+       4.6205
+      ],
+      [
+       96.8055,
+       4.6205
+      ],
+      [
+       96.8055,
+       4.6215
+      ],
+      [
+       96.8045,
+       4.6215
+      ],
+      [
+       96.8045,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P094",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8065,
+       4.6205
+      ],
+      [
+       96.8075,
+       4.6205
+      ],
+      [
+       96.8075,
+       4.6215
+      ],
+      [
+       96.8065,
+       4.6215
+      ],
+      [
+       96.8065,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P095",
+    "deed_ha": 2.5,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8085,
+       4.6205
+      ],
+      [
+       96.8095,
+       4.6205
+      ],
+      [
+       96.8095,
+       4.6215
+      ],
+      [
+       96.8085,
+       4.6215
+      ],
+      [
+       96.8085,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P096",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8105,
+       4.6205
+      ],
+      [
+       96.8115,
+       4.6205
+      ],
+      [
+       96.8115,
+       4.6215
+      ],
+      [
+       96.8105,
+       4.6215
+      ],
+      [
+       96.8105,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P097",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8125,
+       4.6205
+      ],
+      [
+       96.8135,
+       4.6205
+      ],
+      [
+       96.8135,
+       4.6215
+      ],
+      [
+       96.8125,
+       4.6215
+      ],
+      [
+       96.8125,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P098",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8145,
+       4.6205
+      ],
+      [
+       96.8155,
+       4.6205
+      ],
+      [
+       96.8155,
+       4.6215
+      ],
+      [
+       96.8145,
+       4.6215
+      ],
+      [
+       96.8145,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P099",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8165,
+       4.6205
+      ],
+      [
+       96.8175,
+       4.6205
+      ],
+      [
+       96.8175,
+       4.6215
+      ],
+      [
+       96.8165,
+       4.6215
+      ],
+      [
+       96.8165,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "plot_code": "P100",
+    "deed_ha": 1.23,
+    "synthetic": true
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       96.8185,
+       4.6205
+      ],
+      [
+       96.8195,
+       4.6205
+      ],
+      [
+       96.8195,
+       4.6215
+      ],
+      [
+       96.8185,
+       4.6215
+      ],
+      [
+       96.8185,
+       4.6205
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

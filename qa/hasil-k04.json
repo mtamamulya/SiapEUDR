@@ -1,0 +1,89 @@
+{
+  "scope": "Simulasi lokal K03 dan K04. G2 disimulasikan, layanan G3 belum terhubung.",
+  "initial_kg": 8500,
+  "eligible_after_review_kg": 10300,
+  "recovered_kg": 1800,
+  "scenarios": [
+    {
+      "days": 5,
+      "strategies": [
+        "INCLUSIVE"
+      ],
+      "ready_on": "2027-01-02",
+      "pdf_pages": 5,
+      "pdf_kg": 10000,
+      "geojson_kg": 10000,
+      "lots": 89,
+      "plots": 89,
+      "farmers": 89,
+      "recovered_kg_allocated": 1500,
+      "recovered_farmers_allocated": 5,
+      "same_lots_as_k03": true
+    },
+    {
+      "days": 5,
+      "strategies": [
+        "FAST"
+      ],
+      "ready_on": "2026-12-30",
+      "pdf_pages": 5,
+      "pdf_kg": 10000,
+      "geojson_kg": 10000,
+      "lots": 88,
+      "plots": 88,
+      "farmers": 88,
+      "recovered_kg_allocated": 1800,
+      "recovered_farmers_allocated": 6,
+      "same_lots_as_k03": true
+    },
+    {
+      "days": 5,
+      "strategies": [
+        "BALANCED"
+      ],
+      "ready_on": "2026-12-31",
+      "pdf_pages": 5,
+      "pdf_kg": 10000,
+      "geojson_kg": 10000,
+      "lots": 88,
+      "plots": 88,
+      "farmers": 88,
+      "recovered_kg_allocated": 1800,
+      "recovered_farmers_allocated": 6,
+      "same_lots_as_k03": true
+    },
+    {
+      "days": 4,
+      "strategies": [
+        "BALANCED",
+        "INCLUSIVE"
+      ],
+      "ready_on": "2026-12-31",
+      "pdf_pages": 5,
+      "pdf_kg": 10000,
+      "geojson_kg": 10000,
+      "lots": 88,
+      "plots": 88,
+      "farmers": 88,
+      "recovered_kg_allocated": 1800,
+      "recovered_farmers_allocated": 6,
+      "same_lots_as_k03": true
+    },
+    {
+      "days": 4,
+      "strategies": [
+        "FAST"
+      ],
+      "ready_on": "2026-12-30",
+      "pdf_pages": 5,
+      "pdf_kg": 10000,
+      "geojson_kg": 10000,
+      "lots": 88,
+      "plots": 88,
+      "farmers": 88,
+      "recovered_kg_allocated": 1800,
+      "recovered_farmers_allocated": 6,
+      "same_lots_as_k03": true
+    }
+  ]
+}
