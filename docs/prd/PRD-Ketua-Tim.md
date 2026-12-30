@@ -1,4 +1,10 @@
-# SiapEUDR | PRD v1.2 untuk Ketua Tim
+# SiapEUDR | PRD v1.3 untuk Ketua Tim
+
+## Perubahan untuk demo satu pesanan
+
+Koordinasikan wawancara 2–3 calon pengguna, verifikasi pembeda, serta uji tiga metode pada data yang sebanding. Ketua memelihara fungsi Python dan dataset, Riki bertanggung jawab atas perhitungan server serta penguncian stok. Gunakan hasil perhitungan yang dapat diulang untuk proposal, poster dan rekaman. Pisahkan bukti lokal, uji pengguna dan hasil integrasi.
+
+Ikuti [alur revisi, pembagian tugas dan uji kendali](../penguatan.md). Contoh utama dimulai dengan 8.500 kg siap, lalu 9.500 kg dan 10.300 kg setelah tinjauan. Saat diminta satu hari cadangan, ubah batas menjadi empat hari sebelum G2. Kandidat yang masih tepat waktu berjumlah 10.150 kg. Pratinjau akhir berisi 10.000 kg dari 88 petani senilai Rp847 juta. Usulan lama 89 petani gugur. Semua angka berasal dari data sintetis.
 
 ## Project Lead & Data Engineer
 
@@ -83,7 +89,7 @@ Jika total PDF dan GeoJSON berbeda atau salah satu berkas gagal, jangan tandai p
 
 ### Pengukuran dampak
 
-Bandingkan spreadsheet, aplikasi tanpa perbaikan, dan aplikasi dengan agen. Gunakan salinan kondisi awal yang sama, tiga ulangan dengan urutan digilir. Laporkan median waktu aktif, waktu tunggu, kesalahan terlewat, alarm palsu, kg pulih, serta kg yang benar-benar dialokasikan. Catat keterbatasan simulasi.
+Bandingkan A spreadsheet, B aplikasi tanpa agen, dan C aplikasi dengan agen. Semua metode boleh memperbaiki bukti. B dan C memakai peta, aturan stok, serta optimasi identik. Lakukan tiga ulangan bergilir per skenario. Laporkan median waktu aktif dan tunggu, intervensi, kesalahan, alarm palsu, kg lolos, kg pulih, kg dialokasikan, petani unik, biaya dan pemenuhan tenggat. Sertakan selisih C terhadap B meski tidak ada perbaikan.
 
 ---
 

@@ -33,7 +33,7 @@ coverage/
 .DS_Store
 Thumbs.db
 
-# Hanya contoh K04 yang berisi data sintetis boleh ikut dari folder output.
+# Hanya contoh K04 dan revisi empat hari dengan data sintetis.
 /output/*
 !/output/SiapEUDR-K04/
 /output/SiapEUDR-K04/*
@@ -41,6 +41,12 @@ Thumbs.db
 !/output/SiapEUDR-K04/ringkasan.pdf
 !/output/SiapEUDR-K04/manifest.json
 !/output/SiapEUDR-K04/pratinjau.png
+!/output/SiapEUDR-Revisi/
+/output/SiapEUDR-Revisi/*
+!/output/SiapEUDR-Revisi/kebun.geojson
+!/output/SiapEUDR-Revisi/ringkasan.pdf
+!/output/SiapEUDR-Revisi/manifest.json
+!/output/SiapEUDR-Revisi/perubahan.json
 /tmp/
 /docs/k05/
 /docs/K01-K02-ketua.md
@@ -65,6 +71,8 @@ secrets/
 /qa/hasil-k05.json
 /qa/uji-penerimaan.csv
 /qa/sesi-dampak.csv
+/qa/sesi-dampak-*.csv
+/qa/dampak-k05-*.json
 /qa/dampak-k05.json
 /qa/stok-uji-manual.csv
 /qa/uji-otomatis-k05.txt

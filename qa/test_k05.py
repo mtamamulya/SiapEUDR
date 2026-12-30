@@ -23,7 +23,7 @@ def sessions():
               if "INCLUSIVE" in p["strategies"])
     return [dict(zip(FIELDS,[a,b,c,"unit-test","test",a,"0",flagged,
                               fixed if c==METHODS[2] else "-",
-                              " ".join(plan["lot_ids"]) if c==METHODS[2] else "-",a+b]))
+                              " ".join(plan["lot_ids"]) if c==METHODS[2] else "-","3",a+b]))
             for a,b,c in schedule()]
 
 

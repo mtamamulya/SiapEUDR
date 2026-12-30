@@ -18,9 +18,10 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def demo_inputs(days=5, strategy="INCLUSIVE", *, results=None):
+def demo_inputs(days=5, strategy="INCLUSIVE", *, results=None, snapshot=None):
     """Gantikan pembacaan transaksi alokasi backend dengan data uji lokal."""
-    snapshot = read(QA / "contoh-snapshot-k03.json")
+    if snapshot is None:
+        snapshot = read(QA / "contoh-snapshot-k03.json")
     if results is None:
         results = read(QA / "hasil-k03.json")["snapshots"]
     plan = next(p for p in results[f"day_{days}"]["plans"] if strategy in p["strategies"])

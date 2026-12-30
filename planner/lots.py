@@ -61,6 +61,8 @@ def _candidates(order, lots, start, due):
             reason = "STALE_VERSION"
         elif row.get("active_allocation_id") or row.get("reserved_ref"):
             reason = "ALLOCATED"
+        elif row.get("physically_separate", not order.get("replacement", False)) is not True:
+            reason = "NOT_SEPARATE"
         elif (not row["eligible"] or row.get("hold_reason")
               or row.get("geo_status", "CLEAR") != "CLEAR"
               or row.get("risk_flag", "CLEAR") != "CLEAR"

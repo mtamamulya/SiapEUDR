@@ -1,6 +1,6 @@
 # SiapEUDR · K04 · Ekspor alokasi
 
-Panduan integrasi untuk Riki dan ketua tim berdasarkan PRD v1.2. Modul Python di `export/` menghasilkan dua berkas di memori. Modul tidak mengubah stok, memutuskan persetujuan, atau mengirim berkas ke pihak lain.
+Panduan integrasi untuk Riki dan ketua tim berdasarkan PRD v1.3. Modul Python di `export/` menghasilkan dua berkas di memori. Modul tidak mengubah stok, memutuskan persetujuan, atau mengirim berkas ke pihak lain.
 
 ## Menjalankan contoh
 
@@ -71,3 +71,7 @@ Server harus memetakan kejadian ke kode yang didukung dalam `export/model.py`. W
 Stok siap naik dari 8.500 ke 10.300 kg setelah peninjauan bukti simulasi. Pada contoh INCLUSIVE lima hari, 1.500 kg milik lima petani yang buktinya dilengkapi masuk ke alokasi. Lot L087 seberat 300 kg tetap di luar pesanan. Angka ini hanya menggambarkan data sintetis.
 
 Uji T07 mencakup dua lot pada satu kebun. T09, T12 dan T20 menguji pembatasan lokal, hasil berulang serta penolakan data usang. Ulangi pemeriksaan lewat API dan penyimpanan privat saat layanan tersedia. Belum ada pengukuran waktu pengguna atau penerbitan oleh pengurus nyata. Paket simulasi tidak membuktikan kepatuhan EUDR.
+
+## Contoh tambahan setelah revisi
+
+Jalankan `python -m qa.demo_revisi`. Contoh kedua berada di `output/SiapEUDR-Revisi/`. Kode pesanan tetap, versi pesanan naik menjadi 2 dan revisi paket dimulai dari 1 karena belum ada G2 pada usulan awal. Histori memuat peninjauan lokasi dan persetujuan tenggat baru. Untuk penggantian stok, kirim `replacement=true` dan bukti `physically_separate=true` per lot. Jangan sertakan ringkasan biaya internal dari perubahan.json saat menyerahkan dua berkas pembeli. Ikuti [alur revisi](penguatan.md).

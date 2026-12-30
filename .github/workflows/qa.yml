@@ -29,5 +29,6 @@ jobs:
       - name: Uji ulang dari stok sintetis hingga dokumen
         run: |
           python -m qa.demo_k04
+          python -m qa.demo_revisi
           python -m qa.k05
           python -m qa.dampak_k05

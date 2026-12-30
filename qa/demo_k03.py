@@ -1,4 +1,4 @@
-"""Uji kontrak K03 dengan paket data v1.2. Jalankan dari root: python -m qa.demo_k03"""
+"""Uji kontrak K03 dengan data sintetis. Jalankan dari root: python -m qa.demo_k03"""
 
 import json
 from datetime import date, timedelta
@@ -22,6 +22,7 @@ def snapshot():
             "lot_version": 1, "eligible": r["bucket"] == "ready",
             "evidence_state": r["evidence_state"], "reserved_ref": r["reserved_ref"],
             "geo_status": geo[r["plot_code"]][1],
+            "physically_separate": True, "risk_flag": r["risk_flag"],
         })
     return order, lots
 

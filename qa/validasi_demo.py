@@ -95,7 +95,7 @@ def audit_inputs(folder):
           "Relasi tahun panen tidak cocok")
     check(all(int(r["kg"]) > 0 for r in history), "Berat panen tidak valid")
     replies = unique(rows(data / "balasan.csv"), "id")
-    check(len(replies) == 5 and all(r["plot_code"] in plots and r["balasan"].strip()
+    check({f"R{i:02}" for i in range(1,7)} <= replies.keys() and all(r["plot_code"] in plots and r["balasan"].strip()
           for r in replies.values()), "Sampel balasan tidak lengkap")
     geo = {}
     kg, n = Counter(), Counter()

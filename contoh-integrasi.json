@@ -1,5 +1,5 @@
 {
-  "purpose": "Contoh format lokal v1.2. ID pendek hanya untuk ilustrasi. Gunakan ID server saat integrasi.",
+  "purpose": "Contoh kontrak v1.3 untuk pesanan simulasi. Gunakan ID server saat integrasi.",
   "create_order": {
     "buyer_alias": "DE-01",
     "country": "DE",
@@ -26,7 +26,7 @@
     "next_action": "REVIEW_RECOVERY"
   },
   "reply": {
-    "text": "Kebun saya yang dekat sungai, Pak."
+    "text": "Titik kemarin tempat jemur, kebun saya di seberang sungai."
   },
   "approval": {
     "decision": "REJECT",
@@ -49,5 +49,35 @@
     "status": 409,
     "code": "STALE_PLAN",
     "message": "Versi stok berubah. Hitung ulang sebelum menetapkan lot."
+  },
+  "location_review": {
+    "action": "REQUEST_PLOT_LOCATION",
+    "review_previous_pin": true,
+    "change_polygon": false,
+    "stock_delta_kg": 0
+  },
+  "revision": {
+    "order_version": 2,
+    "due_on": "2027-01-01",
+    "priority": "INCLUSIVE",
+    "replacement": true
+  },
+  "revised_plan_summary": {
+    "strategies": [
+      "BALANCED",
+      "INCLUSIVE"
+    ],
+    "kg": 10000,
+    "cost_idr": 847000000,
+    "farmer_count": 88,
+    "ready_on": "2026-12-31",
+    "added": [
+      "L087"
+    ],
+    "removed": [
+      "L079",
+      "L081"
+    ],
+    "solver_status": "OPTIMAL"
   }
 }

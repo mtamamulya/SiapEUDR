@@ -1,0 +1,95 @@
+{
+  "cakupan": "Data sintetis. Tugas, balasan, tinjauan dan G2 disimulasikan. G3 belum diberikan.",
+  "awal_kg": 8500,
+  "kurang_awal_kg": 1500,
+  "draf_tugas": [
+    {
+      "farmer_id": "F088",
+      "lot_ids": [
+        "L088"
+      ],
+      "potential_kg": 400,
+      "due_on": "2027-01-02"
+    },
+    {
+      "farmer_id": "F089",
+      "lot_ids": [
+        "L089"
+      ],
+      "potential_kg": 400,
+      "due_on": "2027-01-02"
+    },
+    {
+      "farmer_id": "F090",
+      "lot_ids": [
+        "L090"
+      ],
+      "potential_kg": 400,
+      "due_on": "2027-01-02"
+    },
+    {
+      "farmer_id": "F087",
+      "lot_ids": [
+        "L087"
+      ],
+      "potential_kg": 300,
+      "due_on": "2027-01-02"
+    },
+    {
+      "farmer_id": "F086",
+      "lot_ids": [
+        "L086"
+      ],
+      "potential_kg": 200,
+      "due_on": "2027-01-02"
+    },
+    {
+      "farmer_id": "F085",
+      "lot_ids": [
+        "L085"
+      ],
+      "potential_kg": 100,
+      "due_on": "2027-01-02"
+    }
+  ],
+  "kg_setelah_empat": 9500,
+  "kurang_setelah_empat_kg": 500,
+  "kg_pulih": 1800,
+  "petani_pulih": 6,
+  "lima_hari": {
+    "versi": 1,
+    "kg_siap": 10300,
+    "strategi": [
+      "INCLUSIVE"
+    ],
+    "kg": 10000,
+    "petani": 89,
+    "biaya_idr": 850000000,
+    "siap": "2027-01-02"
+  },
+  "empat_hari": {
+    "versi": 2,
+    "kg_siap": 10150,
+    "strategi": [
+      "BALANCED",
+      "INCLUSIVE"
+    ],
+    "kg": 10000,
+    "petani": 88,
+    "biaya_idr": 847000000,
+    "siap": "2026-12-31"
+  },
+  "lot_keluar": [
+    "L079",
+    "L081"
+  ],
+  "lot_masuk": [
+    "L087"
+  ],
+  "selisih_biaya_idr": -3000000,
+  "selisih_petani": -1,
+  "kg_pulih_teralokasi": 1800,
+  "petani_pulih_teralokasi": 6,
+  "usulan_lama": "STALE_PLAN",
+  "status_paket": "PREVIEW"
+}

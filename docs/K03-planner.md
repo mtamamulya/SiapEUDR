@@ -1,6 +1,6 @@
 # SiapEUDR • K03 • Pemilihan lot
 
-Status 30 Desember 2026. Modul Python lokal sesuai PRD ketua v1.2. Belum tersambung ke API, agen, atau penguncian stok G2. Modul planner/ hanya memakai pustaka standar. Diuji dengan Python 3.12.14.
+Status 30 Desember 2026. Modul Python lokal sesuai PRD ketua v1.3. Belum tersambung ke API, agen, atau penguncian stok G2. Modul planner/ hanya memakai pustaka standar. Diuji dengan Python 3.12.14.
 
 ## Cara memakai dari backend
 
@@ -75,3 +75,7 @@ Perintah terakhir memuat berkas di data/ dan contoh-integrasi.json, menyusun sna
 Stok awal 8.500 kg dan stok setelah empat bukti diterima 9.500 kg sama-sama tidak mencukupi. Enam bukti yang diterima menghasilkan 10.300 kg sebelum filter waktu. Bila tenggat empat hari, L079 tidak dapat dipilih dan tersisa 10.150 kg. Uji lokal meliputi 11 tes termasuk 250 kasus kecil dibandingkan dengan enumerasi semua himpunan dan dua variasi satu petani memiliki dua lot. Hasil diukur pada data simulasi.
 
 Sebelum G2, Riki harus memeriksa ulang stok, bukti, kewenangan, versi dan syarat dalam transaksi. Fira menampilkan opsi identik sebagai satu baris berlabel ganda. Tim perlu meninjau serta memahami implementasi dan mencatat bantuan AI dalam pembuatan modul serta pengujian sesuai ketentuan lomba.
+
+## Integrasi revisi v1.3
+
+Panggil `prioritize_evidence(order, lots)` untuk menyusun prioritas tanpa menambah stok. Sediakan `physically_separate=true` dari hasil pemeriksaan dan `evidence_due_on` bila kasus memiliki tenggat tersendiri. Untuk mengganti pasokan, sertakan `replacement=true` pada pesanan. Sebelum G2 panggil `check_plan(order, lots, proposal, "INCLUSIVE")` memakai snapshot server terkini, versi pesanan, dan hasil tersimpan. Periksa ulang dan kunci stok di transaksi backend. Lihat [skenario revisi](penguatan.md).

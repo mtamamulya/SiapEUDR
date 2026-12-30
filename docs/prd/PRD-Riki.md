@@ -1,4 +1,10 @@
-# SiapEUDR | PRD v1.2 untuk Riki
+# SiapEUDR | PRD v1.3 untuk Riki
+
+## Perubahan untuk demo satu pesanan
+
+Tanggung jawab server mencakup penyaringan kebun, penghitungan opsi dengan modul K03 dari ketua, dan transaksi tunggal G2. Sertakan waktu berlaku per kasus dan status pemisahan fisik. Batasi tautan balasan ke satu kasus dan tolak tautan kedaluwarsa atau sudah dicabut. Siapkan pengulangan skenario dalam ruang demo terisolasi. Periksa ulang stok, biaya, kuantitas, tenggat dan versi sebelum komit. Catat jumlah alokasi ganda dan penerbitan tanpa izin.
+
+Ikuti [alur revisi, pembagian tugas dan uji kendali](../penguatan.md). Contoh utama dimulai dengan 8.500 kg siap, lalu 9.500 kg dan 10.300 kg setelah tinjauan. Saat diminta satu hari cadangan, ubah batas menjadi empat hari sebelum G2. Kandidat yang masih tepat waktu berjumlah 10.150 kg. Pratinjau akhir berisi 10.000 kg dari 88 petani senilai Rp847 juta. Usulan lama 89 petani gugur. Semua angka berasal dari data sintetis.
 
 ## Backend & Geospatial Engineer
 
@@ -67,10 +73,10 @@ Gunakan _id ObjectId, coop_id, created_at UTC dan version pada dokumen yang beru
 
 | Kelompok | Data dan indeks utama |
 |---|---|
-| users, farmers, plots, lots | Peran MANAGER atau FIELD. Kode unik per koperasi. Indeks 2dsphere pada plots.geom. Lot menunjuk plot_id, kg, harga, ready_on dan active_allocation_id. |
+| users, farmers, plots, lots | Peran MANAGER atau FIELD. Kode unik per koperasi. Indeks 2dsphere pada plots.geom. Lot menunjuk plot_id, kg, harga, ready_on, physically_separate dan active_allocation_id. Hanya lot yang terkonfirmasi terpisah dapat menggantikan stok. |
 | evidence, geo_checks, harvest_history | Revisi bukti per kebun dan jenis. Simpan versi geometri, layer, cakupan, luas, dan alasan pemeriksaan. |
 | orders, snapshots, plans | Simpan batas, versi input, items, harga dan pilihan. Pertahankan snapshot awal untuk dampak. |
-| task_lists, replies, approvals | Butir tugas, balasan, penerima, gate, subjek, versi, pelaku, waktu, alasan dan status. |
+| task_lists, replies, approvals | Butir tugas, penerima, balasan, masa berlaku dan pencabutan akses kasus, gate, subjek, versi, pelaku, waktu, alasan dan status. |
 | allocations, packages | Simpan items per alokasi, versi paket privat, status dan approval_id unik per aksi. |
 | runs, tool_events, audit_events, imports, request_keys | Status agen, urutan event, audit, batch, dan deduplikasi per pengguna, rute serta kunci. |
 
@@ -158,11 +164,11 @@ Jalankan setiap skenario dari kondisi awal yang bersih. Isi hasil aktual dan buk
 
 | ID | Skenario | Hasil yang harus bisa diperiksa |
 |---|---|---|
-| T01 | Impor 100 lot dan poligon dua kali. Coba koordinat salah | Tetap 14.000 kg. Tidak ada batch parsial. Baris gagal dapat ditemukan |
+| T01 | Ulangi impor dan pulihkan ruang demo terisolasi | 100 lot dan 14.000 kg. Data sumber dan ruang uji lain tetap. Tidak ada batch parsial. |
 | T08 | Dua pengurus menetapkan satu lot yang sama | Satu berhasil. Lainnya menerima 409 tanpa alokasi parsial |
 | T11 | Masuk sebagai petugas atau pengguna koperasi lain | Tidak dapat menyetujui, membaca paket, atau mengakses tugas orang lain |
 | T15 | Periksa P095 dengan luas surat 2,50 ha | Layanan menampilkan selisih luas dan riwayat panen. Lot ditahan untuk pemeriksaan pengurus |
-| T18 | Bandingkan P091, P092, P093 dengan P001 sebagai kontrol | P091 memiliki tutupan acuan, P092 irisan kedua sinyal, P093 kehilangan saja. P001 tanpa sinyal. Semua lot bersinyal ditahan |
+| T18 | Bandingkan sumber, tahun dan cakupan P091–P093 dengan P001 | P091 tutupan, P092 irisan, P093 kehilangan. P001 tanpa sinyal. Tampilkan alasan penahanan. |
 | T19 | Uji P094 tanpa cakupan dan satu poligon rusak | P094 berstatus UNKNOWN dan ditahan. Geometri rusak ditolak dengan alasan. Keduanya tidak dianggap bersih |
 | T20 | Ubah versi peta setelah G2 sebelum G3 | Periksa ulang lot. Blokir G3 lama, tandai temuan, dan minta pengurus memutuskan pelepasan bila susunan perlu diganti |
 

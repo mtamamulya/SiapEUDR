@@ -15,6 +15,8 @@ EVENTS = {
     "ORDER_CONFIRMED": ("Pesanan dikonfirmasi", "Batas pesanan telah diperiksa."),
     "G1_REJECTED": ("Kontak langsung ditolak", "Pengurus meminta jalur lain untuk melengkapi data."),
     "G1_FIELD_APPROVED": ("Tugas lapangan disetujui", "Petugas dapat melengkapi bukti asal yang kurang."),
+    "LOCATION_REVIEW": ("Lokasi perlu dikonfirmasi", "Titik lama ditinjau. Batas kebun belum diubah."),
+    "RESERVE_DAY": ("Tenggat diperbarui", "Pengurus meminta satu hari cadangan."),
     "EVIDENCE_RECEIVED": ("Berkas diterima", "Bukti baru menunggu tinjauan pengurus."),
     "EVIDENCE_ACCEPTED": ("Bukti asal ditinjau", "Bukti diterima untuk pemeriksaan ulang."),
     "REPLANNED": ("Susunan lot dihitung ulang", "Sistem menggunakan data stok dan bukti terbaru."),
@@ -78,7 +80,7 @@ def _decisions(allocation, audit):
         if action == "G2_APPROVED" and event.get("allocation_id") != allocation["allocation_id"]:
             continue
         require(role in ROLES, "Peran audit tidak dikenali")
-        if action.startswith("G") or action == "EVIDENCE_ACCEPTED":
+        if action.startswith("G") or action in {"EVIDENCE_ACCEPTED", "RESERVE_DAY"}:
             require(role == "MANAGER", "Keputusan memerlukan pengurus")
         if action == "G2_APPROVED":
             require(version == allocation["order_version"]
@@ -131,6 +133,8 @@ def prepare(allocation, plots, audit):
         require(item["eligible"] is True and item["geo_status"] == "CLEAR"
                 and item["evidence_state"] == "COMPLETE" and not item.get("hold_reason")
                 and item["risk_flag"] == "CLEAR", f"Bukti atau status {lot} belum siap")
+        require(item.get("physically_separate", not a.get("replacement", False)) is True,
+                f"Pemisahan fisik {lot} belum dikonfirmasi")
         require(item["commodity"] == meta["commodity"] and item["grade"] == meta["grade"],
                 f"Produk {lot} tidak cocok")
         require(not item.get("reserved_ref") and item["active_allocation_id"] == a["allocation_id"],

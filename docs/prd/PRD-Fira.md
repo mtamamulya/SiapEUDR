@@ -1,4 +1,10 @@
-# SiapEUDR | PRD v1.2 untuk Fira
+# SiapEUDR | PRD v1.3 untuk Fira
+
+## Perubahan untuk demo satu pesanan
+
+Utamakan kekurangan stok, tenggat aktif, dan satu keputusan yang sedang menunggu. Sediakan halaman respons petani untuk satu kasus dengan keadaan tautan kedaluwarsa. Perlihatkan alasan titik lama perlu ditinjau, perubahan lot, biaya, tanggal serta jumlah petani. Petakan sumber, tahun dan cakupan data. Poster memakai satu pesanan dengan QR yang dapat diakses tanpa login.
+
+Ikuti [alur revisi, pembagian tugas dan uji kendali](../penguatan.md). Contoh utama dimulai dengan 8.500 kg siap, lalu 9.500 kg dan 10.300 kg setelah tinjauan. Saat diminta satu hari cadangan, ubah batas menjadi empat hari sebelum G2. Kandidat yang masih tepat waktu berjumlah 10.150 kg. Pratinjau akhir berisi 10.000 kg dari 88 petani senilai Rp847 juta. Usulan lama 89 petani gugur. Semua angka berasal dari data sintetis.
 
 ## Frontend & UI/UX Designer
 
@@ -43,7 +49,7 @@ Utamakan desktop untuk pekerjaan koperasi dan ponsel untuk pembaruan tugas lapan
 |---|---|
 | Ringkasan | Total 14.000 kg. Empat kelompok stok dengan jumlah dan tautan filter. Tampilkan tugas menunggu dan pesanan aktif. |
 | Stok dan kebun | Unggah CSV serta GeoJSON. Tinjau kesalahan per baris, lalu konfirmasi batch valid. Pilih baris untuk menyorot poligon dan sebaliknya. |
-| Detail kebun | Kode, luas surat, luas poligon, cakupan peta, sinyal tutupan dan kehilangan, serta alasan tahan. Tetap sediakan tabel saat peta gagal. |
+| Detail kebun | Kode, luas surat, luas poligon, sumber, tahun, cakupan peta, sinyal tutupan dan kehilangan, serta alasan tahan. Tetap sediakan tabel saat peta gagal. |
 | Buat pesanan | Terima teks atau formulir. Perlihatkan hasil konversi kg dan rupiah. Minta kolom yang kurang. Jalankan setelah konfirmasi. |
 | Detail pesanan | Tab Pemeriksaan, Pilihan, Paket, Riwayat. Tunjukkan versi, status, dan satu tindakan lanjutan yang jelas. |
 | Tugas petugas | Batasi pada tugas sendiri. Sediakan balasan bebas, pin opsional, unggah bukti, dan status tinjauan. |
@@ -54,7 +60,7 @@ Tampilkan urutan tindakan dari event server berupa waktu, nama fungsi, ringkasan
 
 > Skenario yang perlu bisa diketik juri
 >
-> Setelah pengurus menyetujui tugas lapangan, masukkan “kebun saya dekat sungai”. Tampilkan draf klarifikasi yang dikembalikan server. Status bukti tetap menunggu sampai pengurus meninjaunya.
+> Setelah pengurus menyetujui tugas lapangan, masukkan “Titik kemarin tempat jemur, kebun saya di seberang sungai.” Tampilkan alasan peninjauan pin lama tanpa mengubah poligon. Tampilkan draf klarifikasi yang dikembalikan server. Status bukti tetap menunggu sampai pengurus meninjaunya.
 
 ---
 
@@ -160,7 +166,7 @@ Jalankan setiap skenario dari kondisi awal yang bersih. Isi hasil aktual dan buk
 | T02 | Hapus anggaran atau ubah satuan ton | Draf menunggu klarifikasi. Konversi 10 ton = 10.000 kg |
 | T21 | Buka di ponsel 360 px dan desktop 1280 px | Semua keputusan bisa diakses tanpa bergantung pada warna atau peta. |
 | T22 | Tampilkan galat 409 lalu muat ulang | Izin usang tidak aktif, versi terkini muncul dan alokasi tidak diulang. |
-| T23 | Masuk sebagai petugas | Lihat tugas sendiri, kirim bukti, tanpa kontrol persetujuan atau unduhan final. |
+| T23 | Uji peran petugas dan tautan respons petani di kasus lain atau sesudah masa berlaku | Hanya kasus sendiri selama berlaku. Tanpa persetujuan, akses paket atau data kasus lain. |
 
 ### Kriteria penyerahan
 

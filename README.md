@@ -4,11 +4,17 @@ SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot 
 
 **Status proyek** — Modul pemilihan lot, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
 
+## Penguatan v1.3
+
+[Alur demo dan uji kendali](docs/penguatan.md) · [Perubahan lot](output/SiapEUDR-Revisi/perubahan.json) · [PDF empat hari](output/SiapEUDR-Revisi/ringkasan.pdf) · [GeoJSON](output/SiapEUDR-Revisi/kebun.geojson)
+
+Saat pengurus meminta satu hari cadangan, pilihan awal 89 petani gugur. Dari 10.300 kg, sebanyak 10.150 kg masih sesuai tenggat. Pilihan baru memenuhi 10.000 kg dari 88 petani dengan biaya Rp847 juta. Jalankan `python -m qa.demo_revisi` untuk mengulang dari data awal tanpa mengubahnya. Ini simulasi lokal, termasuk penolakan kontak, tinjauan lokasi dan G2.
+
 ## Mulai sesuai peran
 
 | PIC | Lokasi kerja | Tugas pertama | Acuan |
 |---|---|---|---|
-| Angga | [agent/](agent/) | A01. Uji lima balasan petani dan satu parafrasa. Rekam alat yang dipilih model. | [PRD agen](docs/prd/PRD-Angga.md) |
+| Angga | [agent/](agent/) | A01. Uji R01–R06 dan satu parafrasa baru. Rekam alat yang dipilih model. | [PRD agen](docs/prd/PRD-Angga.md) |
 | Riki | [api/](api/), [domain/](domain/), [geo/](geo/) | B01–B02. Periksa enam kebun kontrol dan tetapkan kontrak API untuk tim. | [PRD backend](docs/prd/PRD-Riki.md) |
 | Fira | [web/](web/) | C01. Petakan alur pengurus dan petugas, termasuk saat izin ditolak. | [PRD web](docs/prd/PRD-Fira.md) |
 | Ketua | [data/](data/), [planner/](planner/), [export/](export/), [qa/](qa/) | Cocokkan data dan kontrak dengan Riki, lalu pimpin uji rilis bersama. | [PRD ketua](docs/prd/PRD-Ketua-Tim.md) |
@@ -45,6 +51,7 @@ Aktifkan lingkungan virtual dengan `.\.venv\Scripts\Activate.ps1` di PowerShell 
 python -m pip install -r requirements.txt
 python -m unittest discover -s qa -p "test_k*.py" -v
 python -m qa.demo_k04
+python -m qa.demo_revisi
 python -m qa.k05
 ```
 
@@ -61,7 +68,7 @@ for opsi in hasil["plans"]:
     print(opsi["strategies"], opsi["kg"], opsi["farmer_count"], opsi["ready_on"])
 ```
 
-Enam bukti diterima dalam simulasi ini. Dari 10.300 kg yang tersedia, INCLUSIVE lima hari memilih 10.000 kg dari 89 petani. Ubah tenggat menjadi empat hari untuk memeriksa perubahan pilihan. Lihat [panduan K03](docs/K03-planner.md) dan [kontrak K04](docs/K04-ekspor.md).
+Enam bukti diterima dalam simulasi ini. Dari 10.300 kg yang tersedia, INCLUSIVE lima hari memilih 10.000 kg dari 89 petani. Bandingkan dengan keluaran empat hari di atas. Lihat [panduan K03](docs/K03-planner.md) dan [kontrak K04](docs/K04-ekspor.md).
 
 [Contoh PDF simulasi](output/SiapEUDR-K04/ringkasan.pdf) · [GeoJSON](output/SiapEUDR-K04/kebun.geojson) · [Manifest](output/SiapEUDR-K04/manifest.json)
 
