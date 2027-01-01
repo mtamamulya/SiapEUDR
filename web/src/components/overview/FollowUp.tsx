@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type { Order, Approval, LotItem } from "@/lib/types";
 import { formatDateId, formatKg } from "@/lib/format";
+import { EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
 import { labels, total, downloadSheet } from "./shared";
 
 export function Sheet({
@@ -84,6 +85,10 @@ export function LotDetails({ lot, close }: { lot: LotItem; close: () => void }) 
         <div>
           <dt>Berat</dt>
           <dd>{formatKg(lot.weight_kg)}</dd>
+        </div>
+        <div>
+          <dt>Bukti asal</dt>
+          <dd>{EVIDENCE_STATUS_LABEL[lot.evidence_status]}</dd>
         </div>
         <div>
           <dt>Tanggal siap fisik</dt>

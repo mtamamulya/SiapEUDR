@@ -21,7 +21,7 @@ import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
 import { STOCK_GROUPS } from "@/lib/stock-labels";
 import { StockPanel, OrderPanel } from "./Panels";
 import { FollowUp, Review, Sheet, LotDetails } from "./FollowUp";
-import { destination, downloadSheet, labels, quantity, total } from "./shared";
+import { readiness, destination, downloadSheet, labels, quantity, total } from "./shared";
 
 type ViewData = { summary: StockSummary; items: LotItem[]; orders: Order[]; approvals: Approval[] };
 
@@ -79,19 +79,7 @@ export default function Overview() {
   const { items, summary, orders, approvals } = data;
   const order = orders.find((o) => o.id === params.get("order")) ?? orders[0];
   const review = order && approvals.find((a) => a.order_id === order.id && a.gate === "G1" && a.active);
-  const target = order?.target_kg ?? 0;
-  // Stok koperasi dan volume siap sebelum tenggat dapat berbeda.
-  const available = order
-    ? total(items.filter((l) => l.group === "ready" && l.ready_on <= order.due_on))
-    : 0;
-  const shortage = Math.max(0, target - available);
-  const percent = target > 0 ? Math.min(100, Math.floor((100 * available) / target)) : 0;
-  const candidates = items
-    .filter(
-      (row) =>
-        row.group === "missing" && row.geo_status === "CLEAR" && order && row.ready_on <= order.due_on,
-    )
-    .sort((a, b) => b.weight_kg - a.weight_kg || a.lot_code.localeCompare(b.lot_code));
+  const { target, available, shortage, percent, candidates } = readiness(order, items);
   const count = new Set(candidates.map((l) => l.farmer_code)).size;
   const orderURL = (o: Order) => "/?order=" + encodeURIComponent(o.id);
   function exportOverview() {

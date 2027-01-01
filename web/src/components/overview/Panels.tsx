@@ -138,7 +138,6 @@ export function StockPanel({ stock, lots }: { stock: StockSummary; lots: LotItem
 }
 
 export function OrderPanel({ order, onSelect }: { order: Order; onSelect: () => void }) {
-  const name = destination(order.country);
   return (
     <section className="g-panel g-order" aria-label="Rincian pesanan aktif">
       <header className="g-pad g-flex">
@@ -147,57 +146,7 @@ export function OrderPanel({ order, onSelect }: { order: Order; onSelect: () => 
           {order.buyer_alias} <ChevronDown size={15} />
         </button>
       </header>
-      {order.country === "DE" ? (
-        <div
-          className="g-map"
-          role="img"
-          aria-label="Asal kopi Gayo, Indonesia. Tujuan pesanan Jerman. Ilustrasi geografis."
-        >
-          <svg viewBox="0 0 420 172" fill="none" aria-hidden>
-            <path d="M309.5 132 Q228 -5 93.5 36.5" stroke="#fff" strokeWidth="4" />
-            <path
-              d="M309.5 132 Q228 -5 93.5 36.5"
-              stroke="var(--g-green)"
-              strokeWidth="1.9"
-              strokeDasharray="4 4.6"
-              strokeLinecap="round"
-            />
-            <g transform="translate(215 39) rotate(-156)">
-              <path
-                d="M-8-6 10 0-8 6-5.8 0Z"
-                fill="var(--g-green)"
-                stroke="white"
-                strokeWidth="1.3"
-                strokeLinejoin="round"
-              />
-            </g>
-            {[
-              [93.5, 36.5],
-              [309.5, 132],
-            ].map(([x, y], idx) => (
-              <g key={x}>
-                <circle cx={x} cy={y} r="12.5" fill={idx ? "#07614a" : "#c57716"} opacity=".16" />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="6.5"
-                  fill={idx ? "#07614a" : "#c57716"}
-                  stroke="white"
-                  strokeWidth="2.5"
-                />
-              </g>
-            ))}
-          </svg>
-          <span className="g-target">Jerman</span>
-          <span className="g-origin">Gayo</span>
-        </div>
-      ) : (
-        <div className="g-other">
-          <MapPin size={23} />
-          Gayo <ArrowRight size={16} />
-          {name}
-        </div>
-      )}
+      <DestinationMap country={order.country} />
       <dl className="g-rows">
         <div>
           <dt>Komoditas</dt>
@@ -220,5 +169,60 @@ export function OrderPanel({ order, onSelect }: { order: Order; onSelect: () => 
         Semua pesanan <ArrowRight size={16} />
       </Link>
     </section>
+  );
+}
+
+export function DestinationMap({ country }: { country: string }) {
+  const name = destination(country);
+  return country === "DE" ? (
+    <div
+      className="g-map"
+      role="img"
+      aria-label="Asal kopi Gayo, Indonesia. Tujuan pesanan Jerman. Ilustrasi geografis."
+    >
+      <svg viewBox="0 0 420 172" fill="none" aria-hidden>
+        <path d="M309.5 132 Q228 -5 93.5 36.5" stroke="#fff" strokeWidth="4" />
+        <path
+          d="M309.5 132 Q228 -5 93.5 36.5"
+          stroke="var(--g-green)"
+          strokeWidth="1.9"
+          strokeDasharray="4 4.6"
+          strokeLinecap="round"
+        />
+        <g transform="translate(215 39) rotate(-156)">
+          <path
+            d="M-8-6 10 0-8 6-5.8 0Z"
+            fill="var(--g-green)"
+            stroke="white"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </g>
+        {[
+          [93.5, 36.5],
+          [309.5, 132],
+        ].map(([x, y], idx) => (
+          <g key={x}>
+            <circle cx={x} cy={y} r="12.5" fill={idx ? "#07614a" : "#c57716"} opacity=".16" />
+            <circle
+              cx={x}
+              cy={y}
+              r="6.5"
+              fill={idx ? "#07614a" : "#c57716"}
+              stroke="white"
+              strokeWidth="2.5"
+            />
+          </g>
+        ))}
+      </svg>
+      <span className="g-target">Jerman</span>
+      <span className="g-origin">Gayo</span>
+    </div>
+  ) : (
+    <div className="g-other">
+      <MapPin size={23} />
+      Gayo <ArrowRight size={16} />
+      {name}
+    </div>
   );
 }

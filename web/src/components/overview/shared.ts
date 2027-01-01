@@ -30,3 +30,20 @@ export function downloadSheet(name: string, rows: (string | number)[][]) {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function readiness(order: Order | undefined, items: LotItem[]) {
+  const target = order?.target_kg ?? 0;
+  // Stok koperasi dan volume siap sebelum tenggat dapat berbeda.
+  const available = order
+    ? total(items.filter((l) => l.group === "ready" && l.ready_on <= order.due_on))
+    : 0;
+  const shortage = Math.max(0, target - available);
+  const percent = target > 0 ? Math.min(100, Math.floor((100 * available) / target)) : 0;
+  const candidates = items
+    .filter(
+      (row) =>
+        row.group === "missing" && row.geo_status === "CLEAR" && order && row.ready_on <= order.due_on,
+    )
+    .sort((a, b) => b.weight_kg - a.weight_kg || a.lot_code.localeCompare(b.lot_code));
+  return { target, available, shortage, percent, candidates };
+}

@@ -1,229 +1,301 @@
 "use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { getOrders, getStockSummary, IS_DEMO_MODE } from "@/lib/api";
+import { useState } from "react";
 import {
-  formatDateId,
-  formatIdr,
-  formatKg,
-  ORDER_STATUS_LABEL,
-} from "@/lib/format";
-import { ORDER_STATUS_META } from "@/lib/stock-labels";
-import type { Order } from "@/lib/types";
+  ArrowRight,
+  CalendarDays,
+  Download,
+  Files,
+  Globe2,
+  Landmark,
+  Plus,
+  PackageOpen,
+  SlidersHorizontal,
+} from "lucide-react";
+import { getOrders, getActiveApprovals, getLots } from "@/lib/api";
+import { formatDateId, formatIdr, formatKg, ORDER_STATUS_LABEL, PRIORITY_LABEL } from "@/lib/format";
+import type { Order, Approval, LotItem, OrderStatus } from "@/lib/types";
+import { coffee, destination, readiness, quantity, downloadSheet } from "@/components/overview/shared";
+import { DestinationMap } from "@/components/overview/Panels";
+import {
+  Heading,
+  Loading,
+  Unavailable,
+  SearchBox,
+  OrderStatusLabel,
+  useResource,
+} from "@/components/workspace/Common";
 
-export default function PesananPage() {
-  const [orders, setOrders] = useState<Order[] | null>(null);
-  const [readyKg, setReadyKg] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [retryKey, setRetryKey] = useState(0);
+async function loadOrders() {
+  const [orders, lots, approvals] = await Promise.all([
+    getOrders(),
+    getLots().catch(() => null),
+    getActiveApprovals().catch(() => null),
+  ]);
+  return { orders, lots, approvals };
+}
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      setError(null);
-      const [ordersResult, stockResult] = await Promise.allSettled([
-        getOrders(),
-        getStockSummary(),
-      ]);
-      if (cancelled) return;
-
-      if (ordersResult.status === "rejected") {
-        setOrders(null);
-        setError(
-          ordersResult.reason instanceof Error
-            ? ordersResult.reason.message
-            : "Gagal memuat daftar pesanan."
-        );
-      } else {
-        setOrders(ordersResult.value);
-        setReadyKg(
-          stockResult.status === "fulfilled" ? stockResult.value.ready : null
-        );
-      }
-      setLoading(false);
-    }
-
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [retryKey]);
-
+function OrderRecord({
+  order,
+  lots,
+  approval,
+}: {
+  order: Order;
+  lots: LotItem[] | null;
+  approval?: Approval;
+}) {
+  const { target, available, shortage, percent, candidates } = readiness(order, lots ?? []);
+  const url = "/?order=" + encodeURIComponent(order.id);
+  const enough = shortage === 0;
   return (
-    <div className="space-y-6" aria-busy={loading}>
-      {/* Header transparan */}
-      <header className="flex flex-wrap items-end justify-between gap-4 bg-transparent">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-[28px]">
-            Pesanan
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#64748B]">
-            Detail pesanan, jejak agen, dan panel G1–G3 dilanjutkan pada tahap
-            C03–C04.
-          </p>
+    <article className="g-panel w-order" aria-label={"Pesanan " + order.buyer_alias}>
+      <header className="g-flex w-blockhead">
+        <div className="w-ordername">
+          {order.country === "DE" ? <i className="g-flag" aria-hidden /> : <Globe2 size={21} />}
+          <h2>{order.buyer_alias}</h2>
+          <span>{destination(order.country)}</span>
+        </div>
+        <OrderStatusLabel status={order.status} />
+      </header>
+      <div className="w-manifest">
+        <div className="w-fulfil">
+          <div className="g-flex">
+            <h3>Kesiapan pesanan</h3>
+            <span className="w-caption">
+              <CalendarDays size={16} />
+              Tenggat {formatDateId(order.due_on)}
+            </span>
+          </div>
+          {lots ? (
+            <>
+              <div className="w-vol">
+                <b>{quantity(Math.min(available, target))}</b> / {formatKg(target)}
+              </div>
+              <div className="g-progress-line">
+                <div
+                  role="progressbar"
+                  aria-label="Volume yang siap hingga tenggat"
+                  aria-valuenow={percent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div style={{ width: percent + "%" }} />
+                </div>
+                <strong>{percent}%</strong>
+              </div>
+              <p className={enough ? "w-enough" : "w-short"}>
+                {enough ? "Volume cukup" : "Kurang " + formatKg(shortage)}
+              </p>
+            </>
+          ) : (
+            <p>Volume siap belum dapat dihitung.</p>
+          )}
+          <dl className="w-spec">
+            <div>
+              <dt>Komoditas</dt>
+              <dd>{coffee(order)}</dd>
+            </div>
+            <div>
+              <dt>Anggaran</dt>
+              <dd>{order.budget_idr === null ? "Belum diisi" : formatIdr(order.budget_idr)}</dd>
+            </div>
+            <div>
+              <dt>Mulai</dt>
+              <dd>{formatDateId(order.start_on)}</dd>
+            </div>
+            <div>
+              <dt>Strategi</dt>
+              <dd>{PRIORITY_LABEL[order.priority].split(" (")[0]}</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="w-route">
+          <DestinationMap country={order.country} />
+        </div>
+      </div>
+      <footer className="g-decision">
+        <div className="g-caseicon">{approval ? <Files /> : <PackageOpen />}</div>
+        <div className="g-casecopy">
+          <strong>
+            {approval
+              ? "Menunggu persetujuan pengurus · G1"
+              : order.budget_idr == null
+                ? "Anggaran perlu dilengkapi"
+                : ORDER_STATUS_LABEL[order.status]}
+          </strong>
+          <span>
+            {approval
+              ? approval.summary
+              : "Versi " +
+                order.order_version +
+                " · " +
+                order.buyer_alias +
+                " · " +
+                formatKg(order.target_kg)}
+          </span>
         </div>
         <Link
-          href="/pesanan/baru"
-          className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#1F4A3A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#17392C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4A3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F6F8]"
+          className={"g-btn" + (approval ? " g-primary" : "")}
+          href={approval ? url + "&review=" + encodeURIComponent(approval.id) : url}
         >
-          + Buat pesanan baru
+          {approval ? "Tinjau usulan" : "Buka ringkasan"}
+          <ArrowRight />
         </Link>
-      </header>
-
-      {IS_DEMO_MODE && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[#FDF5E8] px-4 py-3 text-xs text-[#9A5B13]">
-          <span
-            aria-hidden="true"
-            className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#C67D24]"
-          />
-          <p>
-            Daftar ini berasal dari data simulasi lokal. Draf baru hanya
-            tersimpan di sesi browser dan bukan bukti tersimpan ke server.
-          </p>
+      </footer>
+      {approval && (
+        <div className="w-ordersub">
+          <span>
+            Versi {order.order_version}
+            {lots && " · " + candidates.length + " lot perlu bukti"}
+          </span>
+          <Link className="g-link" href={url}>
+            Buka ringkasan <ArrowRight size={15} />
+          </Link>
         </div>
       )}
+    </article>
+  );
+}
 
-      {loading ? (
-        <section className="space-y-4" aria-label="Memuat pesanan">
-          {[1, 2].map((item) => (
-            <div
-              key={item}
-              className="h-40 animate-pulse rounded-2xl bg-white shadow-card"
-            />
-          ))}
-          <p className="sr-only">Memuat daftar pesanan…</p>
-        </section>
-      ) : error ? (
-        <section
-          className="rounded-2xl bg-[#FCEEEE] p-6 text-[#9E352A] shadow-card"
-          role="alert"
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[#B91C1C]"
-            />
-            Gagal memuat data
-          </div>
-          <h2 className="mt-2 text-base font-bold text-[#0F172A]">
-            Daftar pesanan gagal dimuat
-          </h2>
-          <p className="mt-1 text-sm text-[#9E352A]">{error}</p>
-          <button
-            type="button"
-            onClick={() => setRetryKey((key) => key + 1)}
-            className="mt-4 rounded-xl bg-[#B91C1C] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#991B1B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F4A3A]"
-          >
+export default function OrdersPage() {
+  const { data, failed, retry } = useResource(loadOrders);
+  const [query, setQuery] = useState("");
+  const [status, filter] = useState("");
+  if (failed) return <Unavailable message="Pesanan belum dapat dimuat" retry={retry} />;
+  if (!data) return <Loading label="Memuat pesanan" />;
+  const { orders, lots, approvals } = data;
+  const shown = orders.filter(
+    (o) =>
+      (!status || o.status === status) &&
+      [o.buyer_alias, o.country, destination(o.country), o.commodity]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  function exportOrders() {
+    downloadSheet("SiapEUDR-pesanan", [
+      [
+        "Pembeli",
+        "Negara",
+        "Komoditas",
+        "Mutu",
+        "Target (kg)",
+        "Kekurangan (kg)",
+        "Anggaran (Rp)",
+        "Tenggat",
+        "Status",
+        "Versi",
+      ],
+      ...shown.map((o) => [
+        o.buyer_alias,
+        destination(o.country),
+        o.commodity,
+        o.grade,
+        o.target_kg,
+        lots ? readiness(o, lots).shortage : "",
+        o.budget_idr ?? "",
+        o.due_on,
+        ORDER_STATUS_LABEL[o.status],
+        o.order_version,
+      ]),
+    ]);
+  }
+  return (
+    <div className="workspace">
+      <Heading
+        title="Pesanan"
+        subtitle={
+          <>
+            <Landmark size={16} />
+            Koperasi Arabika Gayo
+          </>
+        }
+        actions={
+          <>
+            <button
+              className="g-btn g-download"
+              disabled={!shown.length}
+              onClick={exportOrders}
+              aria-label="Unduh daftar pesanan"
+              title="Unduh daftar pesanan (CSV)"
+            >
+              <Download />
+              <span>Unduh daftar</span>
+            </button>
+            <Link className="g-btn g-primary" href="/pesanan/baru">
+              <Plus />
+              Buat pesanan
+            </Link>
+          </>
+        }
+      />
+      {(!lots || !approvals) && (
+        <div className="w-alert g-flex" role="alert">
+          Data {!lots ? "stok" : "persetujuan"} belum tersedia.
+          <button className="g-link" onClick={retry}>
             Coba lagi
           </button>
-        </section>
-      ) : orders?.length === 0 ? (
-        <section className="rounded-2xl bg-white p-8 text-center shadow-card">
-          <h2 className="text-base font-bold text-[#0F172A]">
-            Belum ada pesanan
+        </div>
+      )}
+      {!!orders.length && (
+        <div className="g-flex w-tools">
+          <h2>
+            Semua pesanan <small>{shown.length}</small>
           </h2>
-          <p className="mt-2 text-sm text-[#64748B]">
-            Pesanan yang tersedia akan muncul di sini.
-          </p>
-          <Link
-            href="/pesanan/baru"
-            className="mt-4 inline-block text-sm font-semibold text-[#1F4A3A] hover:underline"
-          >
-            Buat pesanan baru
-          </Link>
-        </section>
-      ) : (
-        <section className="space-y-4" aria-label="Daftar pesanan">
-          {readyKg === null && (
-            <p className="rounded-2xl bg-[#F1F3F6] px-4 py-3 text-xs text-[#334155]">
-              Ringkasan stok siap belum tersedia; nilai kekurangan ditandai Belum
-              tersedia.
-            </p>
-          )}
-          {orders?.map((order) => {
-            const shortageKg =
-              readyKg === null ? null : Math.max(0, order.target_kg - readyKg);
-            const statusMeta = ORDER_STATUS_META[order.status];
-            return (
-              <article
-                key={order.id}
-                className="rounded-2xl bg-white p-5 shadow-card sm:p-6"
+          <div className="g-filter">
+            <SearchBox label="Cari pesanan" value={query} onChange={setQuery} />
+            <label className="g-select">
+              <SlidersHorizontal size={16} />
+              <select
+                aria-label="Filter status pesanan"
+                value={status}
+                onChange={(e) => filter(e.target.value)}
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-bold text-[#0F172A]">
-                      {order.buyer_alias} ({order.country})
-                    </h2>
-                    <p className="mt-0.5 text-sm text-[#64748B]">
-                      {order.commodity} · Grade {order.grade} · Versi{" "}
-                      {order.order_version}
-                    </p>
-                  </div>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`}
-                    />
-                    {ORDER_STATUS_LABEL[order.status]}
-                  </span>
-                </div>
-
-                <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-[#EEF0F3] pt-4 sm:grid-cols-4">
-                  <div>
-                    <dt className="text-xs font-medium text-[#64748B]">
-                      Target
-                    </dt>
-                    <dd className="mt-1 text-sm font-bold text-[#0F172A] tabular-nums">
-                      {formatKg(order.target_kg)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-[#64748B]">
-                      Kekurangan stok siap
-                    </dt>
-                    <dd
-                      className={`mt-1 text-sm font-bold tabular-nums ${
-                        shortageKg !== null && shortageKg > 0
-                          ? "text-[#9A5B13]"
-                          : "text-[#0F172A]"
-                      }`}
-                    >
-                      {shortageKg === null
-                        ? "Belum tersedia"
-                        : shortageKg === 0
-                          ? "Cukup"
-                          : formatKg(shortageKg)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-[#64748B]">
-                      Anggaran
-                    </dt>
-                    <dd className="mt-1 text-sm font-semibold text-[#0F172A] tabular-nums">
-                      {order.budget_idr === null
-                        ? "Belum tersedia"
-                        : formatIdr(order.budget_idr)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-[#64748B]">
-                      Tenggat
-                    </dt>
-                    <dd className="mt-1 text-sm font-semibold text-[#0F172A] tabular-nums">
-                      {formatDateId(order.due_on)}
-                    </dd>
-                  </div>
-                </dl>
-              </article>
-            );
-          })}
+                <option value="">Semua status</option>
+                {Array.from(new Set(orders.map((o) => o.status))).map((s: OrderStatus) => (
+                  <option key={s} value={s}>
+                    {ORDER_STATUS_LABEL[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
+      {!shown.length && (
+        <section className="g-empty g-panel">
+          <PackageOpen size={30} />
+          <h2>{orders.length ? "Tidak ada pesanan yang cocok" : "Belum ada pesanan"}</h2>
+          {orders.length > 0 ? (
+            <button
+              className="g-btn"
+              onClick={() => {
+                filter("");
+                setQuery("");
+              }}
+            >
+              Hapus filter
+            </button>
+          ) : (
+            <Link className="g-link" href="/pesanan/baru">
+              Buat pesanan pertama <ArrowRight size={16} />
+            </Link>
+          )}
         </section>
+      )}
+      {shown.map((o) => (
+        <OrderRecord
+          key={o.id}
+          order={o}
+          lots={lots}
+          approval={approvals?.find((a) => a.order_id === o.id && a.gate === "G1" && a.active)}
+        />
+      ))}
+      {shown.length > 0 && (
+        <p className="g-foot">
+          Perhitungan tiap pesanan menggunakan stok yang siap hingga tenggat. Stok baru dikunci saat
+          alokasi disetujui.
+        </p>
       )}
     </div>
   );

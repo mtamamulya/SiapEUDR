@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import AppShell from "@/components/AppShell";
 import "./globals.css";
 import "./gayo.css";
+import "./workspace.css";
 
 const instrument = localFont({
   src: "./instrument.woff2",
