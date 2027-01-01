@@ -29,7 +29,8 @@ def _is_number(value):
     return type(value) in (int, float) and -float_info.max <= value <= float_info.max
 
 
-def _validate_feature(feature):
+def validate_plot_feature(feature):
+    """Validate a WGS84 GeoJSON feature and return its code, polygon, and deed area."""
     if not isinstance(feature, dict) or feature.get("type") != "Feature":
         raise ValueError("Masukan harus berupa Feature GeoJSON.")
     properties = feature.get("properties")
@@ -66,6 +67,19 @@ def _validate_feature(feature):
     return code, polygon, deed_ha
 
 
+def validate_plot_features(features):
+    plots = []
+    codes = set()
+    for feature in features:
+        plot = validate_plot_feature(feature)
+        code = plot[0]
+        if code in codes:
+            raise ValueError(f"Kode kebun duplikat: {code}")
+        codes.add(code)
+        plots.append(plot)
+    return plots
+
+
 def _validate_rasters(forest, loss):
     for dataset in (forest, loss):
         if (dataset.crs != CRS.from_epsg(4326) or dataset.dtypes != ("uint8",)
@@ -73,6 +87,12 @@ def _validate_rasters(forest, loss):
             raise ValueError(f"{dataset.name}: raster sintetis harus EPSG:4326, uint8 satu band, NoData 255.")
     if forest.shape != loss.shape or forest.transform != loss.transform:
         raise ValueError("Raster tutupan dan kehilangan sintetis harus memakai grid yang sama.")
+    # Validate the whole demo grid, including pixels outside the requested plots.
+    for layer, raster, max_code in (("tutupan", forest, 1), ("kehilangan", loss, 99)):
+        for _, window in raster.block_windows(1):
+            codes = raster.read(1, window=window, masked=True).compressed()
+            if (codes > max_code).any():
+                raise ValueError(f"Kode piksel raster {layer} tidak valid. Periksa apakah layer tertukar.")
 
 
 def _hectares(geometries):
@@ -110,9 +130,6 @@ def _raster_areas(forest, loss, polygon):
     years = loss.read(1, window=window, masked=True).filled(NODATA)
     cover_valid = cover != NODATA
     loss_valid = years != NODATA
-    if (cover[cover_valid] > 1).any() or (years[loss_valid] > 99).any():
-        raise ValueError("Kode piksel raster sintetis di luar rentang yang didukung.")
-
     transform = forest.window_transform(window)
     common_valid = cover_valid & loss_valid
     overlap = ((cover == 1) & (years > LOSS_CUTOFF)).astype("uint8")
@@ -183,7 +200,7 @@ def _check_plot(code, polygon, deed_ha, forest, loss):
 
 def check_synthetic_plots(features, forest_path, loss_path):
     """Return serializable screening results for WGS84 Polygon Features."""
-    plots = [_validate_feature(feature) for feature in features]
+    plots = validate_plot_features(features)
     with rasterio.open(forest_path) as forest, rasterio.open(loss_path) as loss:
         _validate_rasters(forest, loss)
         return [_check_plot(*plot, forest, loss) for plot in plots]

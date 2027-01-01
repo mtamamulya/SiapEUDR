@@ -95,3 +95,12 @@ class ScreeningTests(unittest.TestCase):
                 feature["geometry"]["coordinates"] = coordinates
                 with self.assertRaisesRegex(ValueError, f"P001.*{reason}"):
                     check_synthetic_plots([feature], FOREST, LOSS)
+
+    def test_duplicate_plot_code_is_rejected(self):
+        feature = self.features["P001"]
+        with self.assertRaisesRegex(ValueError, "Kode kebun duplikat: P001"):
+            check_synthetic_plots([feature, deepcopy(feature)], FOREST, LOSS)
+
+    def test_swapped_layers_are_rejected_outside_signal_plots(self):
+        with self.assertRaisesRegex(ValueError, "layer tertukar"):
+            check_synthetic_plots([self.features["P094"]], LOSS, FOREST)
