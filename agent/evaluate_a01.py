@@ -37,13 +37,18 @@ def report(events, root=None):
     if any(e["mode"]!="gemini" for e in events):
         raise ValueError("Laporan khusus respons Gemini")
     passed={e["case"]:check(e) for e in events}
-    metrics={"checks":passed,"model":events[0]["model"],
+    metrics={"checks":passed,"model":events[0]["model"],"synthetic":True,
+             "reused":[e["case"] for e in events if e.get("reused")],
+             "raw_pin_disagreements":[e["case"] for e in events
+                                      if e["raw_flag"] != (e["case"] in {"R02","R06","P01"})],
              "raw_actions_correct":sum(e["raw_action"]==EXPECTED[e["case"]] for e in events),
              "adjusted":[e["case"] for e in events if e["adjusted"]],
              "mean_ms":round(mean(e["duration_ms"] for e in events)),
              "total_ms":sum(e["duration_ms"] for e in events),
              "retries":sum(e["attempts"]-1 for e in events)}
     print("Aksi mentah tepat:", metrics["raw_actions_correct"],"/ 8")
+    print("Pin mentah perlu ditelaah:", metrics["raw_pin_disagreements"])
+    print("Respons digunakan ulang:", metrics["reused"])
     print("Cek keluaran akhir:",sum(passed.values()),"/ 8. Periksa manual:",[k for k,v in passed.items() if not v])
     print("Rerata ms:",metrics["mean_ms"],"Retry:",metrics["retries"])
     target=root/"agent"/"a01-evaluasi.local.json"

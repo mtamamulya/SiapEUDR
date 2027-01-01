@@ -7,10 +7,12 @@ Jalankan dari root proyek dengan Python 3.12.
 ```sh
 python -m pip install -r requirements.txt
 python -m geo.screening --plot P001 P091 P092 P093 P094 P095
-python -m unittest qa.test_b01 -v
+python -m unittest qa.test_b01 qa.test_b01_inputs -v
 ```
 
 Hilangkan `--plot` untuk memeriksa semua kebun. Untuk integrasi Python, gunakan `geo.screening.check_synthetic_plots(features, forest_path, loss_path)`.
+
+Gunakan `validate_synthetic_inputs` bila hanya perlu memeriksa masukan. Pemeriksaan ini menolak kode kebun yang ambigu, dua input dari berkas yang sama, serta TIFF tanpa tanda `SYNTHETIC TEST DATA ONLY`. Pasangan v1.3 berukuran 400 × 400, dengan nilai tutupan 0 atau 1, tahun kehilangan 0, 20, 22 atau 23 dan NoData 255. Tanda ini membantu menghindari salah pilih berkas, tanpa membuktikan asal data. Gunakan `geo.reference` untuk JRC dan Hansen yang memiliki aturan tersendiri.
 
 Keluaran JSON berisi luas poligon, persentase selisih dari surat, cakupan dan luas sinyal per layer, serta cakupan bersama dan luas irisan. Pada layer kehilangan, kode `0` berarti tidak ada kejadian dan kode tahun dihitung dari 2000. Tahun 2020 muncul dalam rincian tahunan, sedangkan luas sinyal dihitung dari tahun setelah 2020. `signal_ha` bernilai `null` ketika cakupan valid nol.
 

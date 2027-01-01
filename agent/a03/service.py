@@ -15,9 +15,10 @@ def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()
 
 
-def read_demo(order):
+def read_demo(order, api=None):
     """Sumber baca-saja K03. Keterpisahan fisik adalah asumsi fixture tim."""
-    api=DemoTools()
+    if api is None:
+        api=DemoTools()
     inv=api.get_inventory(order["order_id"],order["version"])
     start=date.fromisoformat(order["draft"]["start_on"])
     lots=[]
@@ -118,6 +119,9 @@ class DemoService:
             raise PermissionError("Khusus MANAGER")
         if not isinstance(body,dict) or body.get("decision") not in ("APPROVE","REJECT"):
             raise ValueError("Keputusan tidak sah")
+        # JSON true dan 1.0 sama dengan 1 dalam perbandingan Python.
+        if any(type(body.get(k)) is not int for k in ("order_version","revision")):
+            raise ValueError("Versi dan revisi G1 harus bilangan bulat")
         reason=body.get("reason","")
         if not isinstance(reason,str) or len(reason)>250:
             raise ValueError("Alasan tidak valid")

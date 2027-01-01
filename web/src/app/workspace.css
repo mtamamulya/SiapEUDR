@@ -1585,3 +1585,26 @@ textarea.w-input {
     transition: none;
   }
 }
+
+/* Gayo • catatan dan simulasi tugas berbagi navigasi, bukan tindakan server. */
+.w-taskviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--g-gap);
+}
+.w-taskviews [aria-pressed="true"] {
+  color: white;
+  background: var(--g-green);
+  border-color: var(--g-green);
+}
+.w-simulation {
+  --brand-primary: var(--g-green);
+  --brand-primary-hover: var(--g-forest);
+}
+.w-simulation .g-btn {
+  white-space: normal;
+  min-height: 44px;
+  height: auto;
+}
+.w-simulation textarea { min-height: 96px; }

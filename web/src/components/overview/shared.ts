@@ -1,3 +1,4 @@
+import { IS_SYNTHETIC } from "@/lib/api";
 import type { LotItem, Order, StockGroup } from "@/lib/types";
 
 export const quantity = (weight: number) => new Intl.NumberFormat("id-ID").format(weight);
@@ -26,7 +27,7 @@ export function downloadSheet(name: string, rows: (string | number)[][]) {
   const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = name + ".csv";
+  link.download = name + (IS_SYNTHETIC ? "-sintetis" : "") + ".csv";
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

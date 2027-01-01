@@ -20,7 +20,8 @@ class DemoTools:
             self.stock={r["lot_code"]:r for r in csv.DictReader(f)}
         ref=json.loads((ROOT/"qa/contoh-snapshot-k03.json").read_text(encoding="utf-8-sig"))
         self.layers={r["plot_id"]:r["geo_status"] for r in ref["lots"]}
-        versions={r["lot_id"]:r["lot_version"] for r in ref["lots"]}
+        # The QA snapshot represents recovered stock. Initial CSV lots are v1.
+        versions={code:1 for code in self.stock}
         self.snapshot_id=hashlib.sha256(json.dumps([order_id,version,self.stock,self.layers,versions],
                                                   sort_keys=True).encode()).hexdigest()[:16]
         lots=[dict(lot_id=k,version=versions[k],kg=int(r["kg"]),reserved=bool(r["reserved_ref"]),
@@ -50,7 +51,7 @@ def summarize(lots,docs,geo,draft):
             k="reserved_kg"
         elif (r["commodity"],r["grade"])!=(draft["commodity"],draft["grade"]):
             k="other_kg"
-        elif geo.get(r["plot_id"],{}).get("status")!="CLEAR":
+        elif geo.get(r["plot_id"],{}).get("status")!="CLEAR" or r.get("risk_flag","CLEAR")!="CLEAR":
             k="held_kg"
         elif evidence=="MISSING":
             k="missing_kg"

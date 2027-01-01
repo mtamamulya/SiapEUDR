@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { LOCAL_LAB } from "@/lib/api/http-client";
 import { createOrder, IS_DEMO_MODE } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, PRIORITY_LABEL } from "@/lib/format";
 import { convertToKg, parseBudgetIdr, parseOrderText, type WeightUnit } from "@/lib/order-parser";
@@ -40,7 +41,7 @@ export default function BuatPesananPage() {
   const [targetRaw, setTargetRaw] = useState("");
   const [weightUnit, setWeightUnit] = useState<WeightUnit>("ton");
   const [budgetRaw, setBudgetRaw] = useState("");
-  const [startOn, setStartOn] = useState("2026-12-29");
+  const [startOn, setStartOn] = useState(IS_DEMO_MODE ? "2026-12-29" : "");
   const [dueOn, setDueOn] = useState("");
   const [priority, setPriority] = useState<OrderPriority>("INCLUSIVE");
 
@@ -191,7 +192,7 @@ export default function BuatPesananPage() {
   }
 
   async function handleConfirmSubmit() {
-    if (!payload || submitting) return;
+    if (!payload || submitting || LOCAL_LAB) return;
     const key = idempotencyKey || makeIdempotencyKey();
     if (!idempotencyKey) setIdempotencyKey(key);
 
@@ -331,8 +332,8 @@ export default function BuatPesananPage() {
             >
               Kembali ubah
             </button>
-            <button className="g-btn g-primary" disabled={submitting} onClick={handleConfirmSubmit}>
-              {submitting
+            <button className="g-btn g-primary" disabled={submitting || LOCAL_LAB} onClick={handleConfirmSubmit}>
+              {LOCAL_LAB ? "Lab hanya baca" : submitting
                 ? "Menyimpan…"
                 : submitError && [429, 503].includes(submitError.status)
                   ? "Coba lagi"
@@ -393,6 +394,7 @@ export default function BuatPesananPage() {
           </button>
         }
       />
+      {LOCAL_LAB && <p className="w-alert">Lab sintetis hanya baca. Draf dapat ditinjau tanpa disimpan.</p>}
       {warning}
       <form
         className="w-formgrid"
@@ -409,16 +411,16 @@ export default function BuatPesananPage() {
                 <ClipboardPaste size={19} />
                 Isi cepat
               </h2>
-              <button type="button" onClick={fillSampleDE01} className="g-link">
+              {IS_DEMO_MODE && <button type="button" onClick={fillSampleDE01} className="g-link">
                 Isi contoh DE-01
-              </button>
+              </button>}
             </header>
             <textarea
               id="order-free-text"
               aria-label="Isi cepat dari teks pesanan"
               className="w-input"
               rows={3}
-              placeholder={SAMPLE_TEXT}
+              placeholder={IS_DEMO_MODE ? SAMPLE_TEXT : "Masukkan ringkasan pesanan tanpa data pribadi."}
               value={freeText}
               onChange={(e) => {
                 setFreeText(e.target.value);

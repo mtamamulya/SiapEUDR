@@ -29,7 +29,8 @@ def prepare(fields):
 def decide(state,response,role):
     if role!="MANAGER" or not isinstance(response,dict):
         return dict(stage="BLOCKED",confirmation={})
-    if response.get("version")!=state["version"] or response.get("order_id")!=state["order_id"]:
+    if (type(response.get("version")) is not int or response["version"]!=state["version"]
+            or response.get("order_id")!=state["order_id"]):
         return dict(stage="BLOCKED",confirmation={})
     action=response.get("decision")
     if action=="EDIT":

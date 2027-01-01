@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSession } from "@/components/AppShell";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -12,6 +13,7 @@ import {
   PackageOpen,
   SlidersHorizontal,
 } from "lucide-react";
+import { approvalSummary } from "@/lib/approval-summary";
 import { getOrders, getActiveApprovals, getLots } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, ORDER_STATUS_LABEL, PRIORITY_LABEL } from "@/lib/format";
 import type { Order, Approval, LotItem, OrderStatus } from "@/lib/types";
@@ -158,6 +160,7 @@ function OrderRecord({
 }
 
 export default function OrdersPage() {
+  const user = useSession();
   const { data, failed, retry } = useResource(loadOrders);
   const [query, setQuery] = useState("");
   const [status, filter] = useState("");
@@ -207,7 +210,7 @@ export default function OrdersPage() {
         subtitle={
           <>
             <Landmark size={16} />
-            Koperasi Arabika Gayo
+            {user?.cooperative_name}
           </>
         }
         actions={
@@ -288,7 +291,7 @@ export default function OrdersPage() {
           key={o.id}
           order={o}
           lots={lots}
-          approval={approvals?.find((a) => a.order_id === o.id && a.gate === "G1" && a.active)}
+          approval={approvalSummary([o], approvals ?? []).activeG1 ?? undefined}
         />
       ))}
       {shown.length > 0 && (

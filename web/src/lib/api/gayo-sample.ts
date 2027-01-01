@@ -1,4 +1,4 @@
-// Cuplikan sintetis dari stok-demo.csv dan pemeriksaan B01 (541f1a9). Hanya untuk mode latihan.
+// Cuplikan sintetis dari stok-demo.csv dan B01. lab-http.test.mjs mencocokkan 100 kebun dengan API lab.
 export const lots = [
   ["L001","P001","F001",100,"ready","2026-12-30"],
   ["L002","P002","F002",100,"ready","2026-12-30"],

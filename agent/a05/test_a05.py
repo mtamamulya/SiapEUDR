@@ -11,6 +11,8 @@ from .recovery import Recovery
 
 
 class T10(unittest.TestCase):
+    direct=False
+
     def setUp(self):
         tmp=TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -18,7 +20,7 @@ class T10(unittest.TestCase):
         self.path=self.root/"demo.sqlite3"
         self.oid="test"
         self.store=Recovery(self.path)
-        setup(self.store,self.oid)
+        setup(self.store,self.oid,direct=self.direct)
 
     def state(self):
         return self.store.status(self.oid)
@@ -126,7 +128,7 @@ class T10(unittest.TestCase):
 
     def test_full_recovery_to_g3(self):
         oid="another"
-        a,b,c=[demo_step(self.root,oid,x) for x in ("pause","recover","check")]
+        a,b,c=[demo_step(self.root,oid,x,direct=self.direct) for x in ("pause","recover","check")]
         self.assertEqual([a["tasks"],b["tasks"],c["tasks"]],[1,1,1])
         self.assertEqual(b["allocation_id"],c["allocation_id"])
         self.oid=oid

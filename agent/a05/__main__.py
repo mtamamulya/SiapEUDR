@@ -9,22 +9,36 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
-from langgraph.types import Command
 from agent.a01 import cases
-from agent.a02.checks import DemoTools,ROOT
+from agent.a02.checks import DemoTools,ROOT,run_check
 from agent.a02.draft import DEMO,SAMPLE
-from agent.a02.flow import build
+from agent.a02.flow import build,prepare,decide
 from agent.a03.service import decision
 from agent.a04.service import answer
 from .recovery import Recovery
 
 
-def setup(store,oid):
+def checked_order(oid, *, direct=False):
+    """Fixture sintetis. Jalur langsung menguji fungsi A02, tanpa menguji graph."""
+    confirmation=dict(order_id=oid,version=1,decision="CONFIRM")
+    if direct:
+        tools=DemoTools()
+        state=dict(order_id=oid,version=1,events=[],**prepare(SAMPLE))
+        state.update(decide(state,confirmation,"MANAGER"))
+        for tool in ("get_inventory","check_documents","check_forest_overlap"):
+            state.update(run_check(state,tools,tool))
+            if state["stage"]=="BLOCKED":
+                raise ValueError("Pemeriksaan sintetis gagal: "+tool)
+        return state
+    from langgraph.types import Command
     graph=build(lambda _:dict(SAMPLE),DemoTools(),"MANAGER")
     cfg={"configurable":{"thread_id":oid}}
     graph.invoke(dict(order_id=oid,version=1,text=DEMO),cfg)
-    checked=graph.invoke(Command(resume=dict(order_id=oid,version=1,decision="CONFIRM")),cfg)
-    s=store.db.begin(checked)
+    return graph.invoke(Command(resume=confirmation),cfg)
+
+
+def setup(store,oid, *, direct=False):
+    s=store.db.begin(checked_order(oid,direct=direct))
     s=store.db.decide(oid,decision(s["pending"],"REJECT","Gunakan petugas"),"MANAGER")
     store.db.decide(oid,decision(s["pending"],"APPROVE"),"MANAGER")
     store.attach(oid)
@@ -36,7 +50,7 @@ def response():
     return io.BytesIO(json.dumps({"candidates":[{"content":{"parts":[{"text":json.dumps(payload)}]}}]}).encode())
 
 
-def simulate(store,oid,kind):
+def simulate(store,oid,kind, *, inspect_case=None):
     def transport(*args,**kwargs):
         if kind=="OK":
             return response()
@@ -46,14 +60,16 @@ def simulate(store,oid,kind):
         stack.callback(error.close)
         raise error
     with ExitStack() as stack,patch("urllib.request.urlopen",side_effect=transport) as api,patch("time.sleep"):
-        action=store.inspect(oid,"demo-R01",cases()[0],"dummy","gemini-test")
+        row = cases()[0]
+        action = (inspect_case(row) if inspect_case else
+                  store.inspect(oid,"demo-R01",row,"dummy","gemini-test"))
     return action,api.call_count
 
 
-def demo_step(root,oid,step):
+def demo_step(root,oid,step, *, direct=False):
     store=Recovery(root/"demo.sqlite3")
     if step=="pause":
-        setup(store,oid)
+        setup(store,oid,direct=direct)
         result,count=simulate(store,oid,"503")
         if result or count!=2:
             raise RuntimeError("Gangguan tidak terdeteksi")
@@ -93,7 +109,8 @@ def demo_step(root,oid,step):
     allocations=sum(e["tool"]=="G2" and e["result_code"]=="APPROVE" for e in log)
     if tasks!=1 or allocations!=int(step!="pause"):
         raise RuntimeError("Jumlah tugas atau alokasi tidak sesuai")
-    result=dict(simulation=True,source="T10_MOCK_HTTP",thread_id=oid,run_id=state["run_id"],
+    result=dict(simulation=True,source="T10_MOCK_HTTP",a02="DIRECT" if direct else "LANGGRAPH",
+                thread_id=oid,run_id=state["run_id"],
                 stage=state["stage"],paused=state["paused"],task_id=state["task_id"],
                 allocation_id=state["allocation_id"],tasks=tasks,allocations=allocations,
                 version=state["version"],snapshot_id=state["snapshot_id"],attempts=state["attempts"],
@@ -106,13 +123,14 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("step",choices=["pause","recover","check"])
     p.add_argument("--order")
+    p.add_argument("--direct",action="store_true",help="Fixture A02 langsung, tanpa LangGraph")
     args=p.parse_args()
     oid=args.order or uuid4().hex
     if not re.fullmatch("[0-9a-f]{32}",oid):
         p.error("ID pesanan demo tidak sah")
-    root=ROOT/"tmp"/"a05"
-    result=demo_step(root,oid,args.step)
-    print("SIMULASI T10",oid,result["paused"] or result["stage"],
+    root=ROOT/"tmp"/("a05-direct" if args.direct else "a05")
+    result=demo_step(root,oid,args.step,direct=args.direct)
+    print("SIMULASI T10",result["a02"],oid,result["paused"] or result["stage"],
           "tugas",result["tasks"],"alokasi",result["allocations"])
     print(root/f"{oid}-{args.step}.json")
 

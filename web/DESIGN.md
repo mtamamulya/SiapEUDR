@@ -1,4 +1,4 @@
-# Eksperimen ringkasan Gayo
+# Ringkasan Gayo
 
 Layar operasional untuk pengurus. Urutan baca dimulai dari pemenuhan pesanan dan tindakan yang menunggu, lalu komposisi stok, kasus per lot, dan data tujuan. Identitasnya mengambil warna hijau tinta, gading dan warna panen dari ilustrasi dataran tinggi. Navigasi mendatar berubah menjadi empat pintasan bawah di ponsel.
 

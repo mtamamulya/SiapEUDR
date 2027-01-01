@@ -11,9 +11,9 @@ import type {
 
 export const DEMO_USER: UserMe = {
   id: "demo-manager-01",
-  name: "Pengurus Koperasi",
+  name: "Pengurus Koperasi (simulasi)",
   role: "MANAGER",
-  cooperative_name: "Koperasi Arabika Gayo (Simulasi)",
+  cooperative_name: "Koperasi Arabika Gayo",
   is_demo: true,
 };
 

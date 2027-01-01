@@ -2,7 +2,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, Suspense } from "react";
 import { MapPin, Info } from "lucide-react";
-import { getLots, getPlotCheck, IS_DEMO_MODE } from "@/lib/api";
+import { getLots, getPlotCheck, IS_SYNTHETIC } from "@/lib/api";
 import { GEO_STATUS_META, EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
 import { formatDateId, formatKg } from "@/lib/format";
 import { Heading, Status, Loading, Unavailable, useResource } from "@/components/workspace/Common";
@@ -17,6 +17,9 @@ const measure = (v: number | null, unit = " ha") =>
 function Plot({ code }: { code: string }) {
   const load = useCallback(async () => {
     const [check, lots] = await Promise.all([getPlotCheck(code), getLots()]);
+    if (check.plot_code !== code || check.synthetic !== IS_SYNTHETIC) {
+      throw new Error("Kode kebun atau sumber pemeriksaan tidak sesuai.");
+    }
     return { check, lots: lots.filter((l) => l.plot_code.toUpperCase() === code) };
   }, [code]);
   const { data, failed, retry } = useResource(load);
@@ -59,7 +62,7 @@ function Plot({ code }: { code: string }) {
           <PlotMap
             data={geoFound ? geo : undefined}
             error={geo && !geoFound ? "Batas kebun belum tersedia." : geoError}
-            simulated={IS_DEMO_MODE}
+            simulated={IS_SYNTHETIC}
             selectedPlot={code}
             statusByPlot={{ [code]: status }}
             visiblePlotCodes={[code]}

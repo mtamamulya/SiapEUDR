@@ -10,8 +10,17 @@ import {
 } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+export const LOCAL_LAB = process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true"
+  && API_BASE_URL === "http://127.0.0.1:8033";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true" &&
+      (!LOCAL_LAB || process.env.NEXT_PUBLIC_DEMO_MODE === "true")) {
+    throw new ApiError(503, "Periksa konfigurasi simulasi. Pilih satu mode dan URL lab lokal.");
+  }
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true" || (!LOCAL_LAB && API_BASE_URL === "http://127.0.0.1:8033")) {
+    throw new ApiError(403, "Mode data dan alamat API tidak sesuai.");
+  }
   if (!API_BASE_URL) {
     throw new ApiError(
       503,
@@ -19,15 +28,27 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
 
+  if (LOCAL_LAB && (init?.method ?? "GET") !== "GET") {
+    throw new ApiError(403, "Pratinjau laboratorium hanya membaca data sintetis.");
+  }
   const res = await fetch(`${API_BASE_URL}/v1${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(init?.body ? { "Content-Type": "application/json" } : {}),
       ...(init?.headers ?? {}),
     },
     cache: "no-store",
+    redirect: "error",
   });
 
+  const isSynthetic = res.headers.get("x-siapeudr-data") === "synthetic";
+  // The Node QA probes assert this header themselves on ephemeral loopback servers.
+  if (!LOCAL_LAB && typeof window !== "undefined" && isSynthetic) {
+    throw new ApiError(503, "Respons sintetis ditolak di luar lab.");
+  }
+  if (LOCAL_LAB && !isSynthetic) {
+    throw new ApiError(503, "Identitas layanan sintetis belum sesuai.");
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     const message =
@@ -39,6 +60,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const httpClient = {
+  readLabTrace: (id: string) => {
+    if (!LOCAL_LAB || !/^[a-f0-9]{32}$/.test(id)) throw new ApiError(403, "Di luar sesi uji.");
+    return request<unknown>(`/orders/${id}/events?after_seq=0`);
+  },
   getMe: () => request<UserMe>("/me"),
   getInventory: () => request<{ summary: StockSummary; items: LotItem[] }>("/lots"),
   getStockSummary: async () => {

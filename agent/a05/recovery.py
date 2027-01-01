@@ -56,10 +56,10 @@ def sync(state,order):
 
 class Recovery:
     """Satu transaksi lokal per perubahan. Adapter server wajib baca ulang saat pulih."""
-    def __init__(self,path,reader=read_demo):
+    def __init__(self,path,reader=read_demo,*,service_factory=DemoService):
         self.path=Path(path)
         self.path.parent.mkdir(parents=True,exist_ok=True)
-        self.db=DemoService(self.path,reader)
+        self.db=service_factory(self.path,reader)
         self.reader=reader
         with self.db.tx() as db:
             db.execute("CREATE TABLE IF NOT EXISTS checkpoints (id TEXT PRIMARY KEY, state TEXT, payload TEXT)")
@@ -81,9 +81,12 @@ class Recovery:
             if db.execute("SELECT 1 FROM checkpoints WHERE id=?",(oid,)).fetchone():
                 return
             source=session["order"]
-            if self.reader(source)[0]!=source["snapshot_id"]:
+            sid,lots=self.reader(source)
+            if sid!=source["snapshot_id"] or digest(lots)!=session["source_hash"]:
                 raise ValueError("Snapshot G1 berubah")
-            order=DemoOrder(session,self.reader)
+            # Gunakan pembacaan yang baru diverifikasi, termasuk versi setiap lot.
+            order=DemoOrder(session,lambda _: (sid,lots))
+            order.reader=self.reader
             state=dict(thread_id=oid,run_id=uuid4().hex,task_id=session["action"]["id"],
                 source_hash=digest(session),completed={},calls=1,attempts=0,cursor=0,
                 rejected=[r["reason"] for r in session["history"] if r["decision"]=="REJECT"],
@@ -91,27 +94,38 @@ class Recovery:
             sync(state,order)
             db.execute("INSERT INTO checkpoints VALUES (?,?,?)",(oid,json.dumps(state),encode(order)))
 
+    def _load(self,db,oid):
+        session=self.source(db,oid)
+        saved=db.execute("SELECT state,payload FROM checkpoints WHERE id=?",(oid,)).fetchone()
+        if not saved:
+            raise ValueError("Sesi belum terdaftar")
+        state=json.loads(saved[0])
+        order=decode(saved[1],self.reader)
+        if (state["source_hash"]!=digest(session) or order.oid!=oid or
+                state["thread_id"]!=oid or state["task_id"]!=session["action"]["id"] or
+                order.stage!=state["stage"] or order.pending!=state["pending"] or
+                state["allocation_id"]!=(order.allocation["id"] if order.allocation else None) or
+                order.snapshot()[0]!=state["snapshot_id"] or
+                order.order["order_version"]!=state["version"]):
+            raise ValueError("STALE_STATE: periksa ulang tugas, stok dan versi")
+        return state,order
+
+    def read(self,oid):
+        """Salinan untuk pemeriksaan lokal tanpa menyimpan ulang checkpoint."""
+        with self.db.tx() as db:
+            return self._load(db,oid)
+
     @contextmanager
     def transaction(self,oid):
         with self.db.tx() as db:
-            session=self.source(db,oid)
-            saved=db.execute("SELECT state,payload FROM checkpoints WHERE id=?",(oid,)).fetchone()
-            if not saved:
-                raise ValueError("Sesi belum terdaftar")
-            state=json.loads(saved[0])
-            order=decode(saved[1],self.reader)
-            if (state["source_hash"]!=digest(session) or order.oid!=oid or
-                    order.snapshot()[0]!=state["snapshot_id"] or
-                    order.order["order_version"]!=state["version"]):
-                raise ValueError("STALE_STATE: periksa ulang stok dan versi")
+            state,order=self._load(db,oid)
             yield state,order
             sync(state,order)
             db.execute("UPDATE checkpoints SET state=?,payload=? WHERE id=?",
                        (json.dumps(state),encode(order),oid))
 
     def status(self,oid):
-        with self.transaction(oid) as (state,_):
-            return state
+        return self.read(oid)[0]
 
     def resume(self,oid,run_id):
         with self.transaction(oid) as (state,_):
@@ -121,11 +135,16 @@ class Recovery:
             event(state,"resume","OK","Status layanan diperiksa ulang",time.perf_counter(),state["stage"])
             return state
 
-    def inspect(self,oid,reply_id,row,key,model):
+    def inspect(self,oid,reply_id,row,key,model,*,task_id=None,context_provider=None,inspector=None):
         """Panggilan baca A01 saja. Dua upaya di dalam inspect_reply, tanpa retry berlapis."""
+        if (not isinstance(reply_id,str) or not reply_id.strip() or not isinstance(row,dict)
+                or not isinstance(row.get("balasan"),str) or not row["balasan"].strip()):
+            raise ValueError("Balasan atau ID tidak lengkap")
         ident="reply:"+reply_id
         signature=digest(row)
         with self.transaction(oid) as (s,order):
+            if task_id is not None and s["task_id"]!=task_id:
+                raise PermissionError("Tugas tidak cocok")
             if ident in s["completed"]:
                 entry=s["completed"][ident]
                 if entry["hash"]!=signature:
@@ -135,6 +154,13 @@ class Recovery:
                 raise RuntimeError("Lanjutkan sesi lebih dahulu")
             if order.stage!="WAITING_DATA":
                 raise ValueError("Bukan tahap klarifikasi")
+            if not any(lot["plot_id"]==row.get("plot_code") and lot["lot_id"] in order.candidates
+                       and lot["lot_id"] not in order.accepted for lot in order.lots):
+                raise ValueError("Kebun di luar tugas aktif")
+            # Pertahankan ikatan ID dan isi selama jeda, termasuk timeout pertama.
+            if s.setdefault("reply_hashes",{}).setdefault(ident,signature)!=signature:
+                raise ValueError("ID balasan digunakan ulang")
+            s.setdefault("reply_plots",{})[ident]=row["plot_code"]
             reserve(s)
             current=s["run_id"]
             s["inflight"]=ident
@@ -143,8 +169,9 @@ class Recovery:
         metrics={"attempts":0,"api_ms":0}
         code=None
         try:
-            info=a01.context(row)
-            result=a01.review(a01.inspect_reply(row,info,key,model,metrics),info)
+            info=(context_provider or a01.context)(row)
+            raw=(inspector or a01.inspect_reply)(row,info,key,model,metrics)
+            result=a01.review(raw,info)
         except urllib.error.HTTPError as e:
             code=f"HTTP_{e.code}"
         except (OSError,TimeoutError):
@@ -161,7 +188,8 @@ class Recovery:
                 event(s,"inspect_reply",code,"Proses dijeda tanpa perubahan stok",start,"RESUME")
                 return None
             action=result["action"]
-            s["completed"][ident]=dict(hash=signature,action=action,attempts=metrics["attempts"])
+            s["completed"][ident]=dict(hash=signature,action=action,attempts=metrics["attempts"],
+                                       flag_old_pin=result["flag_old_pin"],requires_g1=bool(result["question"]))
             event(s,"inspect_reply","OK","Balasan ditinjau",start,action)
             return action
 

@@ -14,7 +14,7 @@ import {
   PackageOpen,
   Upload,
 } from "lucide-react";
-import { getInventory, IS_DEMO_MODE } from "@/lib/api";
+import { getInventory, IS_SYNTHETIC } from "@/lib/api";
 import { formatKg } from "@/lib/format";
 import { EVIDENCE_STATUS_LABEL, GEO_STATUS_META, STOCK_GROUPS, isStockGroup } from "@/lib/stock-labels";
 import type { StockGroup, LotItem } from "@/lib/types";
@@ -74,7 +74,7 @@ export default function StokClient() {
   const current = Math.min(page, pages - 1);
   const start = current * pageSize;
   const code = selection.code;
-  const focused = lots.filter((l) => l.plot_code.toUpperCase() === code);
+  const focused = custom ? [] : lots.filter((l) => l.plot_code.toUpperCase() === code);
   const hasShape = mapData?.features.some(
     (f) => f.geometry && String(f.properties?.plot_code).toUpperCase() === code,
   );
@@ -303,20 +303,20 @@ export default function StokClient() {
             ) : (
               <span className="w-caption">
                 <MapPin size={15} />
-                Aceh Tengah
+                {IS_SYNTHETIC && !custom ? "Aceh Tengah" : "Kebun"}
               </span>
             )}
           </header>
-          {custom && <p className="w-annotation">{custom.fileName}</p>}
+          {custom && <p className="w-annotation">{custom.fileName} · Pratinjau lokal tanpa pencocokan stok</p>}
           <PlotMap
             data={mapData}
             error={geoError}
-            simulated={!custom && IS_DEMO_MODE}
-            statusByPlot={statusByPlot}
-            visiblePlotCodes={visible}
+            simulated={!custom && IS_SYNTHETIC}
+            statusByPlot={custom ? {} : statusByPlot}
+            visiblePlotCodes={custom ? undefined : visible}
             selectedPlot={code}
             focusToken={selection.token}
-            onSelectPlot={focus}
+            onSelectPlot={custom ? (plot) => choose((prev) => ({ code: plot, token: prev.token + 1 })) : focus}
           />
           <div className="w-mapfoot">
             {code ? (
@@ -343,7 +343,7 @@ export default function StokClient() {
               </>
             ) : (
               <p>
-                {custom ? "Pratinjau berkas lokal. " : IS_DEMO_MODE ? "Batas kebun simulasi. " : ""}Pilih
+                {custom ? "Pratinjau berkas lokal. " : IS_SYNTHETIC ? "Batas kebun simulasi. " : ""}Pilih
                 lot atau area di peta untuk melihat rincian kebun.
               </p>
             )}

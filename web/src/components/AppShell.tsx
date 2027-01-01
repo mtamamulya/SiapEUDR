@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, Suspense, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -17,7 +17,9 @@ import {
   CircleUserRound,
   X,
 } from "lucide-react";
-import { getMe, IS_DEMO_MODE, getActiveApprovals } from "@/lib/api";
+import { getMe, IS_SYNTHETIC, getActiveApprovals } from "@/lib/api";
+import { LOCAL_LAB } from "@/lib/api/http-client";
+import { canOpen, validateSession } from "@/lib/access";
 import type { UserMe, Approval } from "@/lib/types";
 import { formatDateId } from "@/lib/format";
 
@@ -28,11 +30,12 @@ const routes = [
   { href: "/tugas", icon: ClipboardCheck, title: "Tugas" },
 ];
 
-function Header() {
+const Session = createContext<UserMe | null>(null);
+export const useSession = () => useContext(Session);
+
+function Header({ user }: { user: UserMe }) {
   const path = usePathname();
-  const [user, setUser] = useState<UserMe>();
   const [alerts, setAlerts] = useState<Approval[]>([]);
-  const [failed, setFailed] = useState(false);
   const [loadProfile, reload] = useState(0);
   const [noticeError, setNoticeError] = useState(false);
   const [open, setOpen] = useState<"profile" | "inbox" | null>(null);
@@ -41,30 +44,22 @@ function Header() {
   const profile = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let live = true;
-    getMe()
-      .then((person) => {
-        if (!live) return;
-        setUser(person);
-        setFailed(false);
-        if (person.role !== "MANAGER") return;
-        getActiveApprovals()
-          .then((list) => {
-            if (live) {
-              setAlerts(list.filter((a) => a.active));
-              setNoticeError(false);
-            }
-          })
-          .catch(() => {
-            if (live) setNoticeError(true);
-          });
-      })
-      .catch(() => {
-        if (live) setFailed(true);
-      });
+    if (user.role !== "MANAGER") return;
+    function refresh() {
+      getActiveApprovals().then((list) => {
+        if (live) {
+          setAlerts(list.filter((a) => a.active));
+          setNoticeError(false);
+        }
+      }).catch(() => { if (live) setNoticeError(true); });
+    }
+    refresh();
+    window.addEventListener("siapeudr:demo", refresh);
     return () => {
       live = false;
+      window.removeEventListener("siapeudr:demo", refresh);
     };
-  }, [loadProfile]);
+  }, [loadProfile, user, path]);
   useEffect(() => {
     if (!open) return;
     function outside(e: Event) {
@@ -95,7 +90,7 @@ function Header() {
   return (
     <header className="g-head">
       <div className="g-width g-bar">
-        <Link href="/" className="g-brand" aria-label="SiapEUDR, halaman ringkasan">
+        <Link href={user.role === "FIELD" ? "/tugas" : "/"} className="g-brand" aria-label="SiapEUDR, halaman ringkasan">
           <Image src="/assets/gayo/mark.svg" width={35} height={35} alt="" priority />
           <span>
             Siap<span>EUDR</span>
@@ -123,10 +118,10 @@ function Header() {
             })}
         </nav>
         <div ref={controls} className="g-account">
-          {(IS_DEMO_MODE || user?.is_demo) && (
+          {IS_SYNTHETIC && (
             <span className="g-demo">
               <FlaskConical size={15} aria-hidden />
-              Data simulasi
+              {LOCAL_LAB ? "Lab sintetis · baca" : "Data simulasi"}
             </span>
           )}
           {user?.role === "MANAGER" && (
@@ -160,11 +155,6 @@ function Header() {
                 </button>
               </div>
               {open === "profile" ? (
-                failed ? (
-                  <button className="g-btn" onClick={() => reload((v) => v + 1)}>
-                    Muat ulang profil
-                  </button>
-                ) : (
                   <>
                     <p>
                       {user?.name} · {user?.role === "FIELD" ? "Petugas lapangan" : "Pengurus"}
@@ -173,7 +163,6 @@ function Header() {
                       <Store size={16} /> {user?.cooperative_name}
                     </p>
                   </>
-                )
               ) : noticeError ? (
                 <button className="g-btn" onClick={() => reload((v) => v + 1)}>
                   Coba muat ulang
@@ -207,17 +196,50 @@ function Header() {
   );
 }
 
+function AuthorizedContent({ user, children }: { user: UserMe; children: ReactNode }) {
+  const path = usePathname();
+  if (!canOpen(user.role, path)) {
+    return (
+      <section className="g-panel g-empty">
+        <h1>Halaman khusus pengurus</h1>
+        <Link href="/tugas" className="g-btn g-primary">Buka tugas saya</Link>
+      </section>
+    );
+  }
+  return <Session.Provider value={user}>{children}</Session.Provider>;
+}
+
 export default function AppShell({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<UserMe>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  useEffect(() => {
+    let live = true;
+    getMe().then((person) => validateSession(person, IS_SYNTHETIC))
+      .then((person) => { if (live) setUser(person); })
+      .catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [attempt]);
+
   return (
     <div className="g-shell">
-      <a className="g-skip" href="#utama">
-        Langsung ke isi
-      </a>
-      <Suspense fallback={<div className="g-head" />}>
-        <Header />
-      </Suspense>
+      <a className="g-skip" href="#utama">Langsung ke isi</a>
+      {user && <Suspense fallback={<div className="g-head" />}><Header user={user} /></Suspense>}
       <main className="g-width g-main" id="utama">
-        {children}
+        {user ? (
+          <Suspense fallback={<p role="status">Memuat halaman…</p>}>
+            <AuthorizedContent user={user}>{children}</AuthorizedContent>
+          </Suspense>
+        ) : failed ? (
+          <section className="g-panel g-empty" role="alert">
+            <h1>Profil koperasi belum terverifikasi</h1>
+            <p>Periksa koneksi, alamat API, dan mode data SiapEUDR.</p>
+            <button className="g-btn g-primary" onClick={() => {
+              setFailed(false);
+              retry((value) => value + 1);
+            }}>Coba lagi</button>
+          </section>
+        ) : <p role="status">Memeriksa akses koperasi…</p>}
       </main>
     </div>
   );

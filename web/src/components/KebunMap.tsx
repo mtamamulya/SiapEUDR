@@ -70,6 +70,7 @@ export default function KebunMap({
   const plots = useRef<L.GeoJSON | null>(null);
   const onSelect = useRef(onSelectPlot);
   const selectedRef = useRef(selectedPlot);
+  const allowTiles = simulated && process.env.NEXT_PUBLIC_OSM_TILES === "true";
   const [tiles, setTiles] = useState(false);
   const [tileError, setTileError] = useState(false);
   useEffect(() => {
@@ -125,7 +126,7 @@ export default function KebunMap({
   }, [simulated]);
 
   useEffect(() => {
-    if (!tiles || !map.current) return;
+    if (!allowTiles || !tiles || !map.current) return;
     const base = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxNativeZoom: 19,
@@ -140,7 +141,7 @@ export default function KebunMap({
       base.off("tileerror");
       base.remove();
     };
-  }, [tiles]);
+  }, [allowTiles, tiles]);
 
   useEffect(() => {
     const instance = map.current;
@@ -200,7 +201,7 @@ export default function KebunMap({
     <>
       <div className="w-mapstage">
         <div ref={host} className="w-leaflet" aria-label="Peta poligon kebun interaktif" role="region" />
-        <button
+        {allowTiles && <button
           className="w-maplayer"
           onClick={() => {
             setTiles(!tiles);
@@ -212,7 +213,7 @@ export default function KebunMap({
         >
           <Layers size={16} />
           {tiles ? "Peta jalan" : simulated ? "Simulasi" : "Poligon"}
-        </button>
+        </button>}
         <button
           className="w-mapreset"
           onClick={reset}

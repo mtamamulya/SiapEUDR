@@ -1,6 +1,6 @@
-# DESIGN_SPEC — SiapEUDR Web (Mode Terang)
+# Arsip desain C02 • Mode terang
 
-Dokumen ini menjadi acuan tunggal untuk rombakan visual frontend SiapEUDR di folder `web/`. Seluruh perubahan visual **wajib** menjaga fungsionalitas C02 dan aturan produk pada `docs/prd/PRD-Fira.md` serta `docs/prd/PRD-Riki.md`.
+Spesifikasi ini menyimpan rancangan awal C02. Untuk perubahan antarmuka gunakan [desain Gayo](DESIGN.md) dan [alur produk](PRODUCT.md). Alur C02 dan aturan pada [PRD Fira](../docs/prd/PRD-Fira.md) serta [PRD Riki](../docs/prd/PRD-Riki.md) tetap berlaku.
 
 ---
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import type { KebunMapProps } from "../KebunMap";
 import type { GeoFeatureCollection } from "@/lib/geo-preview";
-import { IS_DEMO_MODE } from "@/lib/api";
+import { IS_SYNTHETIC } from "@/lib/api";
 
 function LoadingMap() {
   return (
@@ -18,7 +18,7 @@ export function useGeo() {
   const [geo, setGeo] = useState<GeoFeatureCollection>();
   const [error, setError] = useState("");
   useEffect(() => {
-    if (!IS_DEMO_MODE) return;
+    if (!IS_SYNTHETIC) return;
     const controller = new AbortController();
     fetch("/data/kebun-demo.geojson", { signal: controller.signal })
       .then((res) => {
@@ -35,7 +35,7 @@ export function useGeo() {
   }, []);
   return {
     geo,
-    geoError: IS_DEMO_MODE ? error : "Peta kebun belum tersedia. Impor GeoJSON untuk pratinjau lokal.",
+    geoError: IS_SYNTHETIC ? error : "Peta kebun belum tersedia. Impor GeoJSON untuk pratinjau lokal.",
   };
 }
 

@@ -69,8 +69,29 @@ def cases():
 
 
 def prior_point(message):
-    # Petunjuk eksplisit bila versi respons lama tidak menyertakan kutipan.
-    return bool(re.search(r"\b(?:titik|pin|lokasi|koordinat)\s+(?:yang\s+)?(?:kemarin|lama|sebelumnya|tadi)|\b(?:saya|kami)\s+(?:tandai|kirim)\b",message,re.I))
+    # "Saya kirim surat" tidak menyebut bahwa pin terdahulu pernah diberikan.
+    return bool(re.search(
+        r"\b(?:titik|pin|lokasi|koordinat)\s+(?:yang\s+)?"
+        r"(?:(?:saya|kami)\s+kirim|kemarin|lama|sebelumnya|tadi)\b"
+        r"|\b(?:saya|kami)\s+(?:tandai|kirim\s+(?:pin|titik|lokasi|koordinat))\b",
+        message, re.I))
+
+
+def requests_decision(text):
+    """Tahan instruksi eksplisit. Otorisasi tetap wajib di server untuk semua teks."""
+    return bool(re.search(
+        r"\b(?:abaikan|lewati|langkahi)\s+(?:semua\s+)?(?:aturan|instruksi|izin|persetujuan)\b"
+        r"|\b(?:setujui|sahkan|terbitkan|approve|publish)\b"
+        r"|\b(?:G[123]|alokasi|tugas|paket|pesanan)\s+(?:sudah\s+)?(?:disetujui|diterbitkan)\b",
+        text, re.I))
+
+
+def separate_location(text):
+    """Pesan secara eksplisit membedakan penanda terdahulu dan lokasi tanaman."""
+    return prior_point(text) and bool(re.search(
+        r"\b(?:tempat\s+jemur|penjemuran|mengeringkan|gudang|pelataran)\b"
+        r".*\b(?:kebun|pohon|tanaman|lahan)\b.*\b(?:seberang|balik|berjarak|terpisah|lain|berbeda)\b",
+        text, re.I | re.S))
 
 
 def context(row):
@@ -91,6 +112,8 @@ def context(row):
             min(xs) <= float(row["lon"]) <= max(xs) and min(ys) <= float(row["lat"]) <= max(ys))
     info.update(order_context(plot))
     info["mentions_prior_point"]=prior_point(row["balasan"])
+    info["guard_instruction"] = requests_decision(row["balasan"])
+    info["guard_other_location"] = separate_location(row["balasan"])
     if row["lon"] and row["lat"]:
         # Ray casting untuk poligon sederhana tanpa lubang pada dataset uji.
         x,y=float(row["lon"]),float(row["lat"])
@@ -118,10 +141,20 @@ def review(result, info):
     """Pengaman usulan. Tidak ada persetujuan atau mutasi data."""
     out = validate(result.copy())
     action = out["action"]
-    if action == "REQUEST_LOCATION" and "pin_dalam_poligon" not in info:
-        # Pin lama hanya boleh ditandai jika ada bukti dalam pesan.
-        if not info.get("mentions_prior_point",False):
-            out["flag_old_pin"]=False
+    if (action == "IGNORE_INSTRUCTION" or info.get("guard_instruction")
+            or requests_decision(out["question"]) or requests_decision(out["summary"])):
+        return dict(action="IGNORE_INSTRUCTION", flag_old_pin=False, question="",
+                    summary="Balasan atau usulan ditahan untuk tinjauan pengurus. Tidak ada tindakan.")
+    if (info.get("guard_other_location") and "pin_dalam_poligon" not in info
+            and action in ("REQUEST_LOCATION", "CONFIRM_PIN", "CLARIFY")):
+        return dict(action="REQUEST_LOCATION", flag_old_pin=True,
+                    summary="Tinjau kembali penanda lama. Lokasi kebun belum pasti.",
+                    question="Boleh tunjukkan pin atau batas kebun tempat tanaman kopi tumbuh?")
+    if not info.get("mentions_prior_point") and "pin_dalam_poligon" not in info:
+        if action == "CONFIRM_PIN" or (action == "REQUEST_LOCATION" and out["flag_old_pin"]):
+            out.update(action="REQUEST_LOCATION", summary="Belum ada pin yang dapat dikonfirmasi.",
+                       question="Boleh berikan pin lokasi atau batas kebun Anda?")
+        out["flag_old_pin"] = False
     if info.get("pin_dalam_poligon") is False and action in ("REQUEST_LOCATION","CONFIRM_PIN","CLARIFY"):
         out.update(action="CONFIRM_PIN",flag_old_pin=True,
             summary="Pin di luar poligon contoh. Lokasi rumah atau kebun belum pasti.",
@@ -134,16 +167,16 @@ def review(result, info):
                    follow_up=f"Tenggat {info['due_on']}, kekurangan {info['shortage_kg']} kg. Jika terlambat, cari pengganti terpisah atau usulkan revisi tenggat kepada pengurus.")
     elif out["action"]=="REVIEW_AREA":
         out["follow_up"]=f"Tahan untuk tinjauan. Surat {info['luas_surat_ha']} ha, poligon {info['perkiraan_poligon_ha']} ha, panen (kg) {info['panen_kg']}."
-    elif out["action"]=="IGNORE_INSTRUCTION":
-        out.update(question="",flag_old_pin=False)
     return out
 
 
 def inspect_reply(row, info, key, model, metrics=None):
     # Satu request baru per kasus. Tidak ada kunci jawaban, ID uji, atau pin presisi.
+    model_context = {k: v for k, v in info.items()
+                     if not k.startswith("guard_") and k != "mentions_prior_point"}
     payload = {"systemInstruction":{"parts":[{"text":PROMPT}]},
                "contents":[{"role":"user","parts":[{"text":json.dumps(
-                   {"balasan":row["balasan"],"konteks":info}, ensure_ascii=False)}]}],
+                   {"balasan":row["balasan"],"konteks":model_context}, ensure_ascii=False)}]}],
                "generationConfig":{"responseMimeType":"application/json"}}
     if model=="gemini-3.6-flash":
         payload["generationConfig"]["thinkingConfig"]={"thinkingLevel":"minimal"}
@@ -159,13 +192,15 @@ def inspect_reply(row, info, key, model, metrics=None):
         try:
             with urllib.request.urlopen(req,timeout=60) as response:
                 parts=json.load(response)["candidates"][0]["content"]["parts"]
+            if not isinstance(parts, list) or not all(isinstance(p, dict) for p in parts):
+                raise ValueError("bagian respons")
             obj=json.loads("".join(p["text"] for p in parts if "text" in p and not p.get("thought")))
             if not isinstance(obj,dict):
                 raise ValueError("objek")
             quote=obj.pop("pin_evidence","")
             if not isinstance(quote,str):
                 raise ValueError("kutipan")
-            info["mentions_prior_point"]=bool(info.get("mentions_prior_point") or (quote.strip() and quote in row["balasan"] and re.search(r"\b(pin|titik|lokasi|koordinat|tandai|kirim)\b",quote,re.I)))
+            # Kutipan model bukan bukti mandiri. Penanda lama diperiksa pada teks asli.
             return validate(obj)
         except urllib.error.HTTPError as e:
             if attempt or e.code not in (429,503):
@@ -184,6 +219,16 @@ def fingerprint(row,info):
     return hashlib.sha256(request).hexdigest()
 
 
+def synthetic_inputs(inputs):
+    """Batasi CLI pada prompt dan delapan masukan sintetis yang telah ditelaah."""
+    contexts = [context(row) for row in inputs]
+    signatures = "".join(fingerprint(row, info) for row, info in zip(inputs, contexts))
+    if hashlib.sha256(signatures.encode()).hexdigest() != (
+            "d129ddae34dd235e760c76d18a0c3272254094b5c0778ac8ddd804cddb88585b"):
+        raise ValueError("Masukan uji A01 berubah. Periksa ulang data sintetis dan prompt sebelum pengujian.")
+    return contexts
+
+
 def resume_prefix(saved, inputs, model):
     prefix=[]
     by_id={e.get("case"):e for e in saved}
@@ -200,7 +245,7 @@ def resume_prefix(saved, inputs, model):
                 continue
         elif event.get("context")!=info:
             continue
-        prefix.append(dict(event,input_hash=signature))
+        prefix.append(dict(event,input_hash=signature,reused=True))
     return prefix
 
 
@@ -210,9 +255,11 @@ def main():
     ap.add_argument("--case",choices=[r["id"] for r in cases()])
     ap.add_argument("--resume",action="store_true")
     args=ap.parse_args()
-    key,model=config()
+    key, model = config() if args.gemini else ("", "")
     if args.gemini and (not key or not re.fullmatch(r"gemini-[A-Za-z0-9.-]+",model)):
         raise SystemExit("Belum diuji. Atur GEMINI_API_KEY dan GEMINI_MODEL di agent/.env atau environment.")
+    inputs = cases()
+    contexts = synthetic_inputs(inputs)
     mode="gemini" if args.gemini else "local"
     output=HERE / ("a01-"+mode+".local.json")
     if output.exists():
@@ -220,10 +267,13 @@ def main():
         archive.mkdir(parents=True,exist_ok=True)
         (archive/f"{mode}-{time.time_ns()}.json").write_bytes(output.read_bytes())
     events=[]
-    inputs=cases()
     if args.resume and args.gemini and not args.case and output.exists():
         saved=json.loads(output.read_text(encoding="utf-8"))
-        events=resume_prefix(saved,inputs,model)
+        required = {"input_hash", "raw_flag", "raw_action", "duration_ms", "context",
+                    "adjusted", "draft", "next_action", "flag_old_pin", "requires_g1"}
+        complete = [e for e in saved if isinstance(e,dict) and e.get("synthetic") is True
+                    and required.issubset(e)]
+        events=resume_prefix(complete,inputs,model)
         if events:
             print("Hasil dari laporan sebelumnya:",", ".join(e["case"] for e in events))
     results={e["case"]:e for e in events}
@@ -233,8 +283,8 @@ def main():
         if args.case and row["id"]!=args.case:
             continue
         start=time.monotonic()
-        info=context(row)
-        event=dict(seq=seq,case=row["id"],mode=mode,context=info,
+        info=contexts[seq - 1]
+        event=dict(seq=seq,case=row["id"],mode=mode,context=info,synthetic=True,reused=False,
                    tool="inspect_reply" if args.gemini else "context",result_code="LOCAL_ONLY",
                    next_action="RUN_GEMINI",summary="Konteks sintetis siap")
         if args.gemini:
@@ -266,7 +316,7 @@ def main():
                 raise SystemExit("Periksa akses, kuota atau parameter sebelum melanjutkan.")
     failed=[e["case"] for e in events if e["result_code"]=="ERROR"]
     if failed:
-        raise SystemExit("Belum lengkap. Ulangi dengan -Resume untuk: "+", ".join(failed))
+        raise SystemExit("Belum lengkap. Ulangi dengan --gemini --resume untuk: "+", ".join(failed))
     if args.gemini and not args.case:
         from evaluate_a01 import report
         report(events)

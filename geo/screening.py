@@ -39,6 +39,8 @@ def validate_plot_feature(feature):
     code = properties.get("plot_code")
     if not isinstance(code, str) or not code.strip():
         raise ValueError("plot_code harus diisi.")
+    if code != code.strip():
+        raise ValueError(f"Spasi di awal atau akhir kode kebun: {code!r}")
     deed_ha = properties.get("deed_ha")
     if not _is_number(deed_ha) or deed_ha <= 0:
         raise ValueError(f"{code}: deed_ha harus berupa angka positif.")
@@ -82,17 +84,21 @@ def validate_plot_features(features):
 
 def _validate_rasters(forest, loss):
     for dataset in (forest, loss):
+        if dataset.driver != "GTiff" or dataset.tags().get("TIFFTAG_IMAGEDESCRIPTION") != "SYNTHETIC TEST DATA ONLY":
+            raise ValueError("Raster harus bertanda sintetis B01.")
+        if dataset.shape != (400, 400):
+            raise ValueError("Raster sintetis B01 harus berukuran 400 × 400.")
         if (dataset.crs != CRS.from_epsg(4326) or dataset.dtypes != ("uint8",)
                 or dataset.nodata != NODATA):
             raise ValueError(f"{dataset.name}: raster sintetis harus EPSG:4326, uint8 satu band, NoData 255.")
     if forest.shape != loss.shape or forest.transform != loss.transform:
         raise ValueError("Raster tutupan dan kehilangan sintetis harus memakai grid yang sama.")
     # Validate the whole demo grid, including pixels outside the requested plots.
-    for layer, raster, max_code in (("tutupan", forest, 1), ("kehilangan", loss, 99)):
+    for layer, raster, allowed in (("tutupan", forest, {0, 1}), ("kehilangan", loss, {0, 20, 22, 23})):
         for _, window in raster.block_windows(1):
-            codes = raster.read(1, window=window, masked=True).compressed()
-            if (codes > max_code).any():
-                raise ValueError(f"Kode piksel raster {layer} tidak valid. Periksa apakah layer tertukar.")
+            codes = raster.read(1, window=window).ravel()
+            if not set(codes.tolist()) <= allowed | {NODATA}:
+                raise ValueError(f"Kode piksel {layer} tidak valid. Periksa apakah layer tertukar.")
 
 
 def _hectares(geometries):
@@ -198,12 +204,25 @@ def _check_plot(code, polygon, deed_ha, forest, loss):
     }
 
 
-def check_synthetic_plots(features, forest_path, loss_path):
-    """Return serializable screening results for WGS84 Polygon Features."""
+def _screen_synthetic(features, forest_path, loss_path, *, validate_only):
     plots = validate_plot_features(features)
+    if Path(forest_path).samefile(loss_path):
+        raise ValueError("Raster tutupan dan kehilangan harus berbeda.")
     with rasterio.open(forest_path) as forest, rasterio.open(loss_path) as loss:
         _validate_rasters(forest, loss)
+        if validate_only:
+            return plots
         return [_check_plot(*plot, forest, loss) for plot in plots]
+
+
+def validate_synthetic_inputs(features, forest_path, loss_path):
+    """Check the B01 v1.3 fixture pair and return validated plot tuples."""
+    return _screen_synthetic(features, forest_path, loss_path, validate_only=True)
+
+
+def check_synthetic_plots(features, forest_path, loss_path):
+    """Return serializable screening results for WGS84 Polygon Features."""
+    return _screen_synthetic(features, forest_path, loss_path, validate_only=False)
 
 
 def main():

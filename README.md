@@ -2,7 +2,13 @@
 
 SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot yang asalnya dapat ditelusuri. Skenario demo memakai 100 lot sintetis. Dari 14 ton stok, hanya 8,5 ton yang siap dipertimbangkan saat pesanan 10 ton masuk.
 
-**Status proyek** — Modul pemilihan lot, penyaringan geospasial sintetis, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
+**Status integrasi lokal.** Antarmuka [Gayo](web/README.md) memakai alur C02. [Lab sintetis](api/README.md) menyambungkan B01, A01–A05, K03, K04 dan klien web melalui FastAPI lokal. Pengurus dapat melihat jejak agen dari web. Keputusan dan penerbitan hanya diuji dalam skenario terisolasi. Hasil ini tidak menyatakan kepatuhan EUDR.
+
+| Mode | Sumber | Batas |
+|---|---|---|
+| Demo Gayo | Data sintetis dalam memori tab | Simulasi G1 dan tinjauan bukti. Muat ulang untuk menghapus perubahan. |
+| Lab | FastAPI di loopback, LangGraph, SQLite sementara, raster sintetis | Web hanya membaca. Uji tulis dijalankan oleh QA terpisah. |
+| API tim | Alamat dan sesi yang harus disediakan tim | Tanpa data pengganti jika koneksi gagal. Kontrak penuh dan otorisasi produksi masih perlu diverifikasi. |
 
 ## Penguatan v1.3
 
@@ -31,7 +37,7 @@ Dalam rancangan aplikasi, pengurus menyetujui tindak lanjut (G1), menetapkan lot
 
 ## Teknologi dan prasyarat
 
-Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requirements.txt). Modul planner memakai pustaka standar. Ekspor menggunakan Shapely, ReportLab dan pypdf. Pillow digunakan untuk pemeriksaan data uji. Rencana integrasi mencakup FastAPI, MongoDB, LangGraph, Gemini, Next.js dan Leaflet.
+Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requirements.txt). Modul planner memakai pustaka standar. Ekspor menggunakan Shapely, ReportLab dan pypdf. Pillow digunakan untuk pemeriksaan data uji. Gunakan Node.js 24 untuk klien dan pengujian HTTP lintas proses. Pengujian di sini memakai SQLite lokal. MongoDB dan Gemini langsung memerlukan akses terpisah.
 
 ### Konfigurasi
 
@@ -49,7 +55,9 @@ Aktifkan lingkungan virtual dengan `.\.venv\Scripts\Activate.ps1` di PowerShell 
 
 ```sh
 python -m pip install -r requirements.txt
+python -m unittest discover -s agent -v
 python -m unittest discover -s qa -v
+python -m qa.lab_walkthrough
 python -m qa.demo_k04
 python -m qa.demo_revisi
 python -m qa.k05
@@ -78,4 +86,4 @@ Belum ada akun atau URL aplikasi bersama terverifikasi di repo. Riki akan menamb
 
 ## Lisensi dan atribusi
 
-Tim belum menetapkan lisensi untuk kode proyek. Pustaka pihak ketiga mengikuti lisensi masing-masing. Data kebun, petani, pesanan dan raster adalah simulasi. ChatGPT dan Codex membantu pengembangan ide, pembuatan data dan kode modul pemilihan lot serta ekspor, pengujian dan dokumentasi. Catat kontribusi tiap anggota dan penggunaan alat dalam peninjauan tim.
+Tim belum menetapkan lisensi untuk kode proyek. Pustaka pihak ketiga mengikuti lisensi masing-masing. Data kebun, petani, pesanan dan raster adalah simulasi. ChatGPT dan Codex membantu pengembangan ide, pembuatan data dan kode modul pemilihan lot serta ekspor, integrasi lab, penyelarasan Gayo, pengujian dan dokumentasi. Catat kontribusi tiap anggota dan penggunaan alat dalam peninjauan tim.

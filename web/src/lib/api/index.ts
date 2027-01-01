@@ -1,4 +1,4 @@
-import { httpClient } from "@/lib/api/http-client";
+import { httpClient, LOCAL_LAB } from "@/lib/api/http-client";
 import type {
   Approval,
   CreateOrderInput,
@@ -10,7 +10,9 @@ import type {
 } from "@/lib/types";
 import { ApiError } from "@/lib/types";
 
-export const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+export const IS_DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true"
+  && process.env.NEXT_PUBLIC_SYNTHETIC_LAB !== "true";
+export const IS_SYNTHETIC = IS_DEMO_MODE || LOCAL_LAB;
 
 async function loadDemoFixture() {
   return import("@/lib/api/demo-fixture");
@@ -26,16 +28,14 @@ export async function getMe(): Promise<UserMe> {
 
 export async function getStockSummary(): Promise<StockSummary> {
   if (IS_DEMO_MODE) {
-    const f = await loadDemoFixture();
-    return f.DEMO_STOCK_SUMMARY;
+    return (await import("./demo-session")).readDemo().stock;
   }
   return httpClient.getStockSummary();
 }
 
 export async function getLots(): Promise<LotItem[]> {
   if (IS_DEMO_MODE) {
-    const f = await loadDemoFixture();
-    return f.DEMO_LOTS;
+    return (await import("./demo-session")).readDemo().lots;
   }
   return httpClient.getLots();
 }
@@ -51,7 +51,8 @@ export async function getPlotCheck(plotCode: string): Promise<PlotCheck> {
 export async function getOrders(): Promise<Order[]> {
   if (IS_DEMO_MODE) {
     const f = await loadDemoFixture();
-    return f.listDemoOrders();
+    const order = (await import("./demo-session")).readDemo().order;
+    return f.listDemoOrders().map((item) => item.id === order.id ? order : item);
   }
   return httpClient.getOrders();
 }
@@ -75,16 +76,16 @@ export async function createOrder(
 
 export async function getActiveApprovals(): Promise<Approval[]> {
   if (IS_DEMO_MODE) {
-    const f = await loadDemoFixture();
-    return f.DEMO_APPROVALS.filter((a) => a.active);
+    const active = (await import("./demo-session")).readDemo().approval;
+    return active?.active ? [active] : [];
   }
   return httpClient.getActiveApprovals();
 }
 
 export async function getInventory() {
   if (IS_DEMO_MODE) {
-    const f = await loadDemoFixture();
-    return { items: f.DEMO_LOTS, summary: f.DEMO_STOCK_SUMMARY };
+    const { lots, stock } = (await import("./demo-session")).readDemo();
+    return { items: lots, summary: stock };
   }
   return httpClient.getInventory();
 }

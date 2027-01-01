@@ -24,6 +24,13 @@ jobs:
           cache-dependency-path: requirements.txt
       - name: Instal dependensi
         run: python -m pip install -r requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Uji agen tanpa layanan eksternal
+        run: python -m unittest discover -s agent -v
+      - name: Uji data dan alur G1 Gayo
+        run: node --test web/task-demo.test.mjs
       - name: Uji modul
         run: python -m unittest discover -s qa -v
       - name: Uji ulang dari stok sintetis hingga dokumen

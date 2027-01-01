@@ -1,5 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { useSession } from "@/components/AppShell";
+import { httpClient, LOCAL_LAB } from "@/lib/api/http-client";
+import { parseTrace, type TraceEvent } from "@/lib/trace";
+import type { Approval, Order } from "@/lib/types";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -33,7 +38,7 @@ import {
 async function loadDraft() {
   if (!IS_DEMO_MODE) return null;
   const [orders, lots, approvals] = await Promise.all([getOrders(), getLots(), getActiveApprovals()]);
-  const approval = approvals.find((a) => a.active && a.gate === "G1" && a.id === "demo-g1-01");
+  const approval = approvals.find((a) => a.active && a.gate === "G1" && a.order_id === "demo-order-01");
   const order = orders.find((o) => o.id === approval?.order_id);
   if (!order || !approval) return null;
   const cases = readiness(order, lots).candidates.sort((a, b) => a.plot_code.localeCompare(b.plot_code));
@@ -292,7 +297,7 @@ function CaseBook({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadDr
   );
 }
 
-export default function Tasks() {
+function Drafts() {
   const { data, failed, retry } = useResource(loadDraft);
   if (failed) return <Unavailable message="Draf tugas belum dapat dimuat" retry={retry} />;
   if (data === undefined) return <Loading label="Memuat tugas" />;
@@ -302,9 +307,129 @@ export default function Tasks() {
         <Heading title="Tugas" subtitle="Tindak lanjut lapangan" />
         <section className="g-panel g-empty">
           <ClipboardList size={26} />
-          <h2>{IS_DEMO_MODE ? "Belum ada tugas yang menunggu" : "Layanan tugas belum terhubung"}</h2>
+          <h2>Tidak ada draf G1 yang menunggu.</h2>
+          <p>Buka simulasi untuk memeriksa penugasan dan bukti.</p>
         </section>
       </div>
     );
   return <CaseBook data={data} />;
+}
+
+const TaskDemo = dynamic(() => import("@/components/TaskDemo"), {
+  ssr: false, loading: () => <p role="status">Menyiapkan simulasi…</p>,
+});
+
+function LabTrace({ order }: { order: Order }) {
+  const [events, setEvents] = useState<TraceEvent[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const items = parseTrace(await httpClient.readLabTrace(order.id));
+        if (!cancelled) setEvents(items);
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    }
+    void load();
+    return () => { cancelled = true; };
+  }, [order.id]);
+  if (failed) return <p role="alert">Jejak belum bisa diverifikasi. Muat ulang halaman untuk mencoba lagi.</p>;
+  if (!events) return <p role="status">Membaca jejak agen…</p>;
+  const labels: Record<string,string> = {
+    get_inventory:"Stok koperasi", check_documents:"Kelengkapan bukti",
+    check_forest_overlap:"Pemeriksaan peta", draft_recovery:"Usulan tindak lanjut",
+    G1:"Keputusan pengurus", optimize_order:"Perhitungan lot",
+  };
+  return <article className="py-5">
+    <h2 className="text-lg font-bold">Jejak agen · {order.buyer_alias}</h2>
+    <p className="mt-1 text-sm w-muted">Data sintetis dari LangGraph dan dua peta uji. Tanpa panggilan Gemini.</p>
+    <ol className="mt-3 divide-y divide-slate-100">
+      {events.map((e) => <li key={e.seq} className="flex items-start gap-3 py-3">
+        <span className="tabular-nums text-slate-500">{String(e.seq).padStart(2, "0")}</span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{labels[e.tool] ?? e.tool}</p>
+          <p className="break-words text-sm text-slate-700">{e.summary}</p>
+          <p className="mt-1 break-all text-xs text-slate-500">{e.tool} · {e.result_code} · {e.duration_ms} ms</p>
+        </div>
+      </li>)}
+    </ol>
+  </article>;
+}
+
+function ReadOnlyG1() {
+  const [summary, setSummary] = useState<{ orders: Order[]; approvals: Approval[] } | null>(null);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getOrders(), getActiveApprovals()]).then(([orders, approvals]) => {
+      if (!Array.isArray(orders) || !Array.isArray(approvals)) throw new Error("Format belum sesuai.");
+      const active = approvals.filter((a) => a.gate === "G1" && a.active === true);
+      if (active.some((a) => !a.id || !a.subject_id || !Number.isInteger(a.revision) ||
+          typeof a.summary !== "string" || typeof a.due_on !== "string" ||
+          !orders.some((o) => o.id === a.order_id && o.buyer_alias && Number.isInteger(o.order_version)))) {
+        throw new Error("Draf belum cocok dengan pesanan.");
+      }
+      if (!cancelled) setSummary({ orders, approvals: active });
+    }).catch(() => { if (!cancelled) setError(true); });
+    return () => { cancelled = true; };
+  }, [retry]);
+
+  if (error) return (
+    <section role="alert" className="g-panel space-y-3 p-5">
+      <p>Data izin belum dapat dicocokkan. Periksa koneksi dan kontrak pesanan di server.</p>
+      <button className="g-btn g-primary" onClick={() => {
+        setError(false); setRetry((value) => value + 1);
+      }}>Coba lagi</button>
+    </section>
+  );
+  if (!summary) return <p role="status">Memeriksa persetujuan aktif…</p>;
+  return (
+    <section className="g-panel divide-y divide-slate-200 px-5">
+      {summary.approvals.length === 0 && <p className="py-5">Tidak ada G1 aktif pada respons ini.</p>}
+      {summary.approvals.map((approval) => {
+        const order = summary.orders.find((item) => item.id === approval.order_id)!;
+        return (
+          <article key={approval.id} className="space-y-2 py-5">
+            <p className="text-sm font-semibold text-brand">{order.buyer_alias} · Pesanan v{order.order_version} · G1 revisi {approval.revision}</p>
+            <h2 className="text-lg font-bold">{approval.summary}</h2>
+            <p className="text-sm w-muted">Tenggat {formatDateId(approval.due_on)}</p>
+            <p className="break-all text-sm w-muted">ID draf {approval.subject_id}</p>
+          </article>
+        );
+      })}
+      {LOCAL_LAB && summary.orders.map((order) => <LabTrace order={order} key={order.id} />)}
+      <p className="py-4 text-sm w-muted">Cocokkan penerima dan versi draf dengan pengurus. Keputusan G1, daftar tugas dan tinjauan bukti menunggu kontrak server tim.</p>
+    </section>
+  );
+}
+
+
+export default function Tasks() {
+  const user = useSession();
+  const [simulate, setSimulate] = useState(false);
+  if (!user) return null;
+  if (IS_DEMO_MODE && user.is_demo && user.role === "MANAGER") {
+    return (
+      <>
+        <div className="w-taskviews" role="group" aria-label="Tampilan tugas sintetis">
+          <button type="button" className="g-btn" aria-pressed={!simulate}
+            onClick={() => setSimulate(false)}>Draf & catatan</button>
+          <button type="button" className="g-btn" aria-pressed={simulate}
+            onClick={() => setSimulate(true)}>Simulasi G1 & bukti</button>
+        </div>
+        {simulate ? <TaskDemo /> : <Drafts />}
+      </>
+    );
+  }
+  return (
+    <div className="workspace">
+      <Heading title="Tugas lapangan" subtitle={LOCAL_LAB ? "Lab sintetis · Hanya baca" : "API · Hanya baca"} />
+      {user.role === "MANAGER" ? <ReadOnlyG1 /> :
+        <p className="g-panel g-empty">Daftar tugas Anda menunggu koneksi layanan penugasan.</p>}
+    </div>
+  );
 }

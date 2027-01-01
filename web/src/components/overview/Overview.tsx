@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSession } from "@/components/AppShell";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
@@ -15,7 +16,8 @@ import {
   RefreshCcw,
   UserRoundCheck,
 } from "lucide-react";
-import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE } from "@/lib/api";
+import { approvalSummary } from "@/lib/approval-summary";
+import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, IS_SYNTHETIC } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
 import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
 import { STOCK_GROUPS } from "@/lib/stock-labels";
@@ -37,6 +39,7 @@ export function OverviewLoading() {
 }
 
 export default function Overview() {
+  const user = useSession();
   const [data, setData] = useState<ViewData>();
   const [error, setError] = useState(false);
   const [attempt, retry] = useState(0);
@@ -77,14 +80,16 @@ export default function Overview() {
     );
   if (!data) return <OverviewLoading />;
   const { items, summary, orders, approvals } = data;
-  const order = orders.find((o) => o.id === params.get("order")) ?? orders[0];
-  const review = order && approvals.find((a) => a.order_id === order.id && a.gate === "G1" && a.active);
+  const selected = orders.find((o) => o.id === params.get("order"));
+  const { activeOrder, activeG1: review, unresolved } = approvalSummary(selected ? [selected] : orders,
+    selected ? approvals.filter((a) => a.order_id === selected.id) : approvals);
+  const order = activeOrder ?? undefined;
   const { target, available, shortage, percent, candidates } = readiness(order, items);
   const count = new Set(candidates.map((l) => l.farmer_code)).size;
   const orderURL = (o: Order) => "/?order=" + encodeURIComponent(o.id);
   function exportOverview() {
     const rows: (string | number)[][] = [
-      ["SiapEUDR", IS_DEMO_MODE ? "Simulasi internal" : "Ringkasan internal"],
+      ["SiapEUDR", IS_SYNTHETIC ? "Simulasi internal" : "Ringkasan internal"],
       ["Status stok", "Berat (kg)"],
       ...STOCK_GROUPS.map((g) => [labels[g], summary[g]]),
       ["Total", summary.total],
@@ -120,7 +125,7 @@ export default function Overview() {
         <div>
           <h1>Ringkasan</h1>
           <p>
-            <Landmark size={16} aria-hidden /> Koperasi Arabika Gayo
+            <Landmark size={16} aria-hidden /> {user?.cooperative_name}
           </p>
         </div>
         <div className="g-actions">
@@ -199,7 +204,7 @@ export default function Overview() {
                         : review.summary
                       : order.budget_idr === null
                         ? "Anggaran belum diisi."
-                        : "Belum ada usulan G1 yang menunggu."}
+                        : unresolved ? "Cocokkan ulang draf G1 dengan pesanan." : "Belum ada usulan G1 yang menunggu."}
                   </span>
                 </div>
                 {review ? (
@@ -272,7 +277,7 @@ export default function Overview() {
       {review && params.get("review") === review.id && (
         <Review
           approval={review}
-          lots={candidates}
+          lots={IS_SYNTHETIC ? candidates : []}
           order={order}
           shortage={shortage}
           close={() => router.replace(orderURL(order), { scroll: false })}

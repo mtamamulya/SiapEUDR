@@ -89,7 +89,12 @@ class DemoOrder:
         self.event("optimize_order",self.result["solver_status"],
                    f"{self.result['available_kg']} kg kandidat, kurang {self.result['shortfall_kg']} kg",start)
         if self.delta:
-            self.event("compare_plans","OK",str(self.delta),start)
+            days=(date.fromisoformat(self.selected["ready_on"])-date.fromisoformat(previous["ready_on"])).days
+            self.event("compare_plans","OK",
+                       f"Tanggal siap {previous['ready_on']} ke {self.selected['ready_on']} ({days:+d} hari). "
+                       f"Selisih biaya Rp{self.delta['selisih_biaya_idr']:+d}, "
+                       f"petani {self.delta['selisih_petani']:+d}. "
+                       f"Keluar {', '.join(self.delta['lot_keluar'])}. Masuk {', '.join(self.delta['lot_masuk'])}.",start)
 
     def review_evidence(self,ids,role):
         with self.lock:
