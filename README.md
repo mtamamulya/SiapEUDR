@@ -2,7 +2,7 @@
 
 SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot yang asalnya dapat ditelusuri. Skenario demo memakai 100 lot sintetis. Dari 14 ton stok, hanya 8,5 ton yang siap dipertimbangkan saat pesanan 10 ton masuk.
 
-**Status proyek** — Modul pemilihan lot, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
+**Status proyek** — Modul pemilihan lot, penyaringan geospasial sintetis, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
 
 ## Penguatan v1.3
 
@@ -49,7 +49,7 @@ Aktifkan lingkungan virtual dengan `.\.venv\Scripts\Activate.ps1` di PowerShell 
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest discover -s qa -p "test_k*.py" -v
+python -m unittest discover -s qa -v
 python -m qa.demo_k04
 python -m qa.demo_revisi
 python -m qa.k05
