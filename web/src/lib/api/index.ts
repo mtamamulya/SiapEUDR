@@ -80,3 +80,11 @@ export async function getActiveApprovals(): Promise<Approval[]> {
   }
   return httpClient.getActiveApprovals();
 }
+
+export async function getInventory() {
+  if (IS_DEMO_MODE) {
+    const f = await loadDemoFixture();
+    return { items: f.DEMO_LOTS, summary: f.DEMO_STOCK_SUMMARY };
+  }
+  return httpClient.getInventory();
+}

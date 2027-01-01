@@ -133,6 +133,15 @@ export default function BuatPesananPage() {
 
   function applyParsedText(sourceText: string) {
     const parsed = parseOrderText(sourceText);
+    if (parsed.buyerAlias && parsed.buyerAlias !== buyerAlias.trim().toUpperCase()) {
+      setBudgetRaw("");
+      setDueOn("");
+      setTargetRaw("");
+      setGrade(parsed.grade ?? "");
+      setCommodity(parsed.commodity ?? "");
+      setPriority(parsed.priority ?? "INCLUSIVE");
+      setStartOn(parsed.startOn ?? "2026-12-29");
+    }
     if (parsed.buyerAlias) setBuyerAlias(parsed.buyerAlias);
     if (parsed.country) setCountry(parsed.country);
     if (parsed.commodity) setCommodity(parsed.commodity);

@@ -40,6 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const httpClient = {
   getMe: () => request<UserMe>("/me"),
+  getInventory: () => request<{ summary: StockSummary; items: LotItem[] }>("/lots"),
   getStockSummary: async () => {
     const res = await request<{ summary: StockSummary }>("/lots");
     return res.summary;
