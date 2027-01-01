@@ -50,7 +50,7 @@ def summarize(lots,docs,geo,draft):
             k="reserved_kg"
         elif (r["commodity"],r["grade"])!=(draft["commodity"],draft["grade"]):
             k="other_kg"
-        elif geo.get(r["plot_id"],{}).get("status")!="CLEAR":
+        elif r.get("held",False) or geo.get(r["plot_id"],{}).get("status")!="CLEAR":
             k="held_kg"
         elif evidence=="MISSING":
             k="missing_kg"

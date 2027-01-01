@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from pydantic import BaseModel
 
 from api.database import (IdempotencyKey, database, failure, fingerprint, idempotent_write,
-                          object_id, public_document, utc_now)
+                          object_id, public_document, stock_fence, utc_now)
 from api.sessions import Manager
 from domain.stock_import import InvalidImport, MAX_BYTES, prepare_stock_import
 
@@ -209,6 +209,8 @@ def commit_import(import_id: str, request: Request, user: Manager, key: Idempote
         payload = batch["payload"]
         plots, checks = _write_plots(db, payload, versions, common, session)
         counts = _write_lots(db, payload["lots"], plots, checks, common, session)
+        if counts["added_lots"]:
+            stock_fence(db, user["coop_id"], session)
         _write_harvest_history(db, payload["history"], plots, common, session)
         result = {"id": str(batch_id), "status": "COMMITTED", **counts}
         db.imports.update_one(query, {"$set": {"status": "COMMITTED", "result": result,

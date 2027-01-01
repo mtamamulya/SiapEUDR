@@ -38,6 +38,8 @@ class OrderDraft(BaseModel):
 
 
 class OrderView(OrderDraft):
+    model_config = ConfigDict(extra="ignore")
+
     id: str
     coop_id: str
     status: Literal["DRAFT", "CHECKING", "WAITING_DATA", "READY", "ALLOCATED", "PUBLISHED", "BLOCKED"]
@@ -103,7 +105,7 @@ def revise_order(order_id: str, changes: dict, user: Manager, key: IdempotencyKe
     def revise(session):
         query = {"_id": identifier, "coop_id": user["coop_id"]}
         current = _lookup(db, query, session)
-        if current["version"] != version or current["status"] != "DRAFT":
+        if current["version"] != version or current["status"] in ("ALLOCATED", "PUBLISHED"):
             raise failure(409, "STALE_ORDER", "Versi pesanan berubah. Muat ulang sebelum merevisi.")
         fields = {key: current[key] for key in OrderDraft.model_fields}
         try:
@@ -111,8 +113,10 @@ def revise_order(order_id: str, changes: dict, user: Manager, key: IdempotencyKe
         except ValidationError as error:
             raise failure(422, "INVALID_ORDER", "Periksa masukan revisi pesanan.",
                           errors=error.errors(include_context=False, include_input=False, include_url=False)) from None
-        order = db.orders.find_one_and_update({**query, "version": version, "status": "DRAFT"},
-                                              {"$set": {**draft, "updated_at": utc_now()}, "$inc": {"version": 1}},
+        order = db.orders.find_one_and_update({**query, "version": version, "status": current["status"]},
+                                              {"$set": {**draft, "status": "DRAFT", "updated_at": utc_now()},
+                                               "$unset": {"latest_run_id": "", "pending_approval_id": ""},
+                                               "$inc": {"version": 1}},
                                               return_document=True, session=session)
         if not order:
             raise failure(409, "STALE_ORDER", "Versi pesanan berubah. Muat ulang sebelum merevisi.")

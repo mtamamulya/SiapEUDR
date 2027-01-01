@@ -1,6 +1,6 @@
 # API • Riki
 
-[B02](../docs/prd/PRD-Riki.md) menyediakan sesi, impor stok, hasil pemeriksaan peta, riwayat panen, dan draf pesanan. Kontrak OpenAPI tersedia di `/openapi.json` dan Swagger UI di `/docs`. Contoh masukan pesanan ada di [contoh integrasi](../contoh-integrasi.json).
+[B02](../docs/prd/PRD-Riki.md) menyediakan sesi, impor stok, hasil pemeriksaan peta, riwayat panen, dan draf pesanan. [B03](B03.md) menambahkan pemeriksaan pesanan, persetujuan G1, tugas, tinjauan bukti privat, dan pilihan planner. Kontrak OpenAPI tersedia di `/openapi.json` dan Swagger UI di `/docs`. Contoh masukan pesanan ada di [contoh integrasi](../contoh-integrasi.json).
 
 ## Menjalankan pengujian terisolasi
 

@@ -1,6 +1,6 @@
 """MongoDB configuration, indexes, and idempotent write transactions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from hashlib import sha256
 import json
@@ -27,14 +27,18 @@ class Settings:
     database_name: str = "siapeudr"
     demo_mode: bool = False
     raster_dir: Path = DEMO_DATA
+    task_token_secret: str | None = field(default=None, repr=False)
 
     @classmethod
     def from_env(cls):
         uri = os.environ.get("SIAPEUDR_MONGO_URI")
         if not uri:
             raise RuntimeError("Tetapkan SIAPEUDR_MONGO_URI untuk instance MongoDB SiapEUDR.")
+        secret = os.environ.get("SIAPEUDR_TASK_TOKEN_SECRET") or None
+        if secret is not None and len(secret) < 32:
+            raise RuntimeError("SIAPEUDR_TASK_TOKEN_SECRET harus memiliki minimal 32 karakter.")
         return cls(uri, os.environ.get("SIAPEUDR_DB_NAME", "siapeudr"),
-                   os.environ.get("SIAPEUDR_DEMO_MODE") == "1")
+                   os.environ.get("SIAPEUDR_DEMO_MODE") == "1", task_token_secret=secret)
 
 
 def open_client(settings):
@@ -58,6 +62,23 @@ def initialize_database(db):
     db.orders.create_index([("coop_id", 1), ("created_at", -1), ("_id", -1)])
     db.imports.create_index([("coop_id", 1), ("created_at", -1)])
     db.request_keys.create_index([("coop_id", 1), ("user_id", 1), ("route", 1), ("key", 1)], unique=True)
+    db.runs.create_index([("coop_id", 1), ("order_id", 1), ("created_at", -1)])
+    db.snapshots.create_index([("coop_id", 1), ("order_id", 1), ("fingerprint", 1)], unique=True)
+    db.plans.create_index([("coop_id", 1), ("order_id", 1), ("run_id", 1)], unique=True)
+    db.tool_events.create_index([("coop_id", 1), ("order_id", 1), ("seq", 1)], unique=True)
+    db.approvals.create_index([("coop_id", 1), ("order_id", 1), ("subject_id", 1)], unique=True)
+    db.task_lists.create_index([("coop_id", 1), ("order_id", 1), ("order_version", 1)], unique=True)
+    db.task_lists.create_index("items._id", unique=True)
+    db.task_lists.create_index([("coop_id", 1), ("assignee_id", 1), ("created_at", -1)])
+    db.task_access.create_index("expires_at", expireAfterSeconds=0)
+    db.task_access.create_index([("coop_id", 1), ("item_id", 1), ("revoked_at", 1)])
+    db.replies.create_index([("coop_id", 1), ("item_id", 1), ("created_at", -1)])
+    db.evidence.create_index([("coop_id", 1), ("plot_id", 1), ("kind", 1), ("revision", 1)], unique=True)
+    db.evidence.create_index([("coop_id", 1), ("lot_id", 1), ("kind", 1)], unique=True,
+                             partialFilterExpression={"status": "PENDING"})
+    db.evidence.create_index([("coop_id", 1), ("item_id", 1), ("created_at", -1)])
+    db.evidence_files.create_index([("coop_id", 1), ("evidence_id", 1)], unique=True)
+    db.audit_events.create_index([("coop_id", 1), ("order_id", 1), ("created_at", 1)])
 
 
 def database(request: Request):
@@ -87,6 +108,11 @@ def public_document(document, exclude=()):
 def fingerprint(value):
     normalized = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return sha256(normalized.encode("utf-8")).hexdigest()
+
+
+def stock_fence(db, coop_id, session):
+    """Serialize stock changes with G1's final snapshot check per cooperative."""
+    db.coops.update_one({"_id": coop_id}, {"$inc": {"stock_fence": 1}}, session=session)
 
 
 def idempotent_write(db, user, route, key, payload_fingerprint, action):
