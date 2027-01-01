@@ -2,7 +2,7 @@
 
 SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot yang asalnya dapat ditelusuri. Skenario demo memakai 100 lot sintetis. Dari 14 ton stok, hanya 8,5 ton yang siap dipertimbangkan saat pesanan 10 ton masuk.
 
-**Status proyek** — Modul pemilihan lot, penyaringan geospasial sintetis, ekspor PDF dan GeoJSON, serta alat QA berjalan lokal. Agen, API, penyimpanan privat dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
+**Status proyek** — Modul pemilihan lot, penyaringan geospasial sintetis, API stok dan pesanan, serta ekspor PDF dan GeoJSON berjalan lokal. Agen, penyimpanan privat, dan antarmuka masih perlu diintegrasikan. Hasil simulasi tidak menyatakan kepatuhan EUDR.
 
 ## Penguatan v1.3
 
@@ -35,7 +35,7 @@ Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requ
 
 ### Konfigurasi
 
-Pengujian lokal tidak memerlukan akun, variabel lingkungan, kunci Gemini, koneksi basis data atau layanan berbayar. Saat menambahkan layanan, sertakan contoh variabel di `.env.example` dengan nilai kosong dan simpan rahasia di luar Git.
+Pengujian modul planner dan ekspor dapat dijalankan langsung. Untuk menjalankan API dan tes impor dengan replica set MongoDB lokal, ikuti [panduan B02](api/README.md). Nama variabel konfigurasi tersedia di [.env.example](.env.example).
 
 ### Menjalankan dari salinan baru
 
