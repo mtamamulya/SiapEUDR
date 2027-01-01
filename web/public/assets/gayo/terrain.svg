@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1600" preserveAspectRatio="none">
+<title>Ilustrasi medan untuk kebun simulasi</title>
+<defs>
+ <pattern id="wood" width="21" height="17" patternUnits="userSpaceOnUse">
+  <path d="m3 7 2-3 2 3m6 7 2-3 2 3" fill="none" stroke="#7ba48b" stroke-width=".85" opacity=".29"/>
+ </pattern>
+ <pattern id="acre" width="9" height="14" patternTransform="rotate(-25)" patternUnits="userSpaceOnUse"><path stroke="#aec19d" stroke-width=".9" d="M0 0v14m4-14v14"/></pattern>
+ <path id="ridge" d="M-16-212C65-242 110-190 160-180S215-100 180-40C152 5 198 70 121 96S84 170 4 172C-77 170-84 137-154 125S-222 24-193-21C-179-63-213-83-195-121S-143-133-98-152Q-82-187-16-212Z"/>
+ <g id="hill"><use xlink:href="#ridge" transform="scale(1.55)" fill="#dfebd5"/>
+ <use xlink:href="#ridge" transform="scale(1.18)" fill="#d1e4cb"/>
+ <use xlink:href="#ridge" transform="scale(.78)" fill="#c3dfc4"/>
+ <use xlink:href="#ridge" transform="scale(.74)" fill="url(#wood)"/>
+ <g fill="none" stroke="#98b49a" stroke-width="1" opacity=".42">
+ <use xlink:href="#ridge" transform="rotate(-14.4) scale(0.220)"/>
+<use xlink:href="#ridge" transform="rotate(-12.6) scale(0.312)"/>
+<use xlink:href="#ridge" transform="rotate(-10.8) scale(0.404)"/>
+<use xlink:href="#ridge" transform="rotate(-9) scale(0.496)"/>
+<use xlink:href="#ridge" transform="rotate(-7.2) scale(0.588)"/>
+<use xlink:href="#ridge" transform="rotate(-5.4) scale(0.680)"/>
+<use xlink:href="#ridge" transform="rotate(-3.6) scale(0.772)"/>
+<use xlink:href="#ridge" transform="rotate(-1.8) scale(0.864)"/>
+<use xlink:href="#ridge" transform="rotate(0) scale(0.956)"/>
+<use xlink:href="#ridge" transform="rotate(1.8) scale(1.048)"/>
+<use xlink:href="#ridge" transform="rotate(3.6) scale(1.140)"/>
+<use xlink:href="#ridge" transform="rotate(5.4) scale(1.232)"/>
+<use xlink:href="#ridge" transform="rotate(7.2) scale(1.324)"/>
+<use xlink:href="#ridge" transform="rotate(9) scale(1.416)"/>
+<use xlink:href="#ridge" transform="rotate(10.8) scale(1.508)"/>
+<use xlink:href="#ridge" transform="rotate(12.6) scale(1.600)"/>
+ </g></g>
+ <path id="creek" d="M401 0 Q338 185 580 313 C975 506 1110 259 1118 459 S1059 588 1102 663 S1043 791 1132 910 S1102 1107 895 1131 S630 1128 653 1256 S599 1478 509 1600"/>
+ <path id="road" d="M278 0 Q497 225 441 472 C396 656 540 640 524 751 S410 932 671 1042 C815 1102 1179 928 1261 1000 S1304 1336 1600 1403"/>
+ <path id="road2" d="M0 914 C359 892 305 698 526 722 S679 582 833 568 Q1022 548 1070 671 T1324 819 Q1480 834 1600 621"/>
+ <g id="tracks" fill="none">
+  <path d="M507 882Q534 758 671 754T937 598M624 1019Q752 932 890 997T1242 965M518 696L449 607 414 452M877 1040L936 851 1118 743M630 680L725 884 816 923 907 872M806 569L748 368M1040 616Q974 647 1017 781L978 937M130 1382L380 1078 455 950 488 735"/>
+ </g>
+</defs>
+<rect width="1600" height="1600" fill="#eef0dd"/>
+<use xlink:href="#hill" transform="translate(430 530) rotate(12) scale(1.09 1.36)"/>
+<use xlink:href="#hill" transform="translate(944 1228) rotate(-36) scale(1.36 1.15)"/>
+<use xlink:href="#hill" transform="translate(1371 692) rotate(35) scale(1.05 1.3)"/>
+<use xlink:href="#hill" transform="translate(270 1096) rotate(-15) scale(1.5 .95)"/>
+<use xlink:href="#hill" transform="translate(839 389) rotate(-48) scale(.6 1.04)"/>
+<g fill="#e4e8c7" stroke="#faf9ee" stroke-width="2">
+<path d="M525 734L632 680 698 826 630 854 527 849Z"/>
+<path d="M630 680L738 609 804 731 698 826Z"/>
+<path d="M895 996L938 850 1015 781 1136 903 1102 959Z"/>
+<path d="M761 884L945 848 898 986 824 991Z"/>
+<path d="M612 859L686 835 738 884 665 948Z"/>
+<path d="M934 709L1035 660 1059 743 1007 795Z"/>
+</g>
+<g fill="url(#acre)" opacity=".73"><path d="M332 934L399 897 478 980 428 1011ZM561 505L520 611 604 655 623 612ZM587 904L606 848 667 949 632 1004ZM1191 619L1344 576 1286 720 1206 668ZM789 625L878 587 909 636 812 695Z"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<use xlink:href="#creek" stroke="#cce0df" stroke-width="14"/>
+<use xlink:href="#creek" stroke="#a6d4e3" stroke-width="8"/>
+<use xlink:href="#tracks" stroke="#fffdf4" stroke-width="3"/>
+<use xlink:href="#road2" stroke="#d6cdab" stroke-width="7"/>
+<use xlink:href="#road2" stroke="#fffef8" stroke-width="5"/>
+<use xlink:href="#road" stroke="#d1c5a1" stroke-width="10"/>
+<use xlink:href="#road" stroke="#fff9db" stroke-width="7"/>
+</g></svg>
