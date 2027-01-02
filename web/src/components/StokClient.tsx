@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import { getInventory, USE_LOCAL_MAP } from "@/lib/api";
 import { formatKg } from "@/lib/format";
-import { EVIDENCE_STATUS_LABEL, GEO_STATUS_META, STOCK_GROUPS, isStockGroup } from "@/lib/stock-labels";
+import { GEO_STATUS_META, STOCK_GROUPS, isStockGroup } from "@/lib/stock-labels";
 import type { StockGroup, LotItem } from "@/lib/types";
 import type { GeoFeatureCollection } from "@/lib/geo-preview";
-import { downloadSheet, labels, quantity, total } from "./overview/shared";
+import { downloadReport } from "@/lib/download";
+import { stockReport } from "@/components/overview/reports";
+import { labels, quantity, total } from "./overview/shared";
 import { Sheet, LotDetails } from "./overview/FollowUp";
 import { Heading, SearchBox, Status, Loading, Unavailable, useResource } from "./workspace/Common";
 import { PlotMap, useGeo } from "./workspace/PlotMap";
@@ -91,20 +93,7 @@ export default function StokClient() {
     router.replace(next === "all" ? "/stok" : "/stok?group=" + next, { scroll: false });
   }
   function exportLots() {
-    downloadSheet("SiapEUDR-stok-" + group, [
-      ["Lot", "Petani", "Kebun", "Berat (kg)", "Status", "Peta", "Bukti", "Tanggal siap", "Catatan"],
-      ...matches.map((l) => [
-        l.lot_code,
-        l.farmer_code,
-        l.plot_code,
-        l.weight_kg,
-        labels[l.group],
-        GEO_STATUS_META[l.geo_status].label,
-        EVIDENCE_STATUS_LABEL[l.evidence_status],
-        l.ready_on,
-        l.hold_reason ?? "",
-      ]),
-    ]);
+    downloadReport("stok-" + group, stockReport(matches));
   }
   const codeSort = sort === "code" ? "ascending" : sort === "desc" ? "descending" : "none";
   const weightSort = sort === "light" ? "ascending" : sort === "heavy" ? "descending" : "none";
@@ -123,7 +112,7 @@ export default function StokClient() {
             <button
               className="g-btn g-download"
               aria-label="Unduh stok sesuai filter"
-              title="Unduh stok sesuai filter (CSV)"
+              title="Unduh stok sesuai filter (Excel .xlsx)"
               disabled={!matches.length}
               onClick={exportLots}
             >

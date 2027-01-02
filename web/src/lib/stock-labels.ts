@@ -52,25 +52,26 @@ export const STOCK_GROUP_META: Record<
   },
 };
 
+function geoLabel(code: GeoCheckStatus, description: string) {
+  return { label: code + " · " + description, shortLabel: code, description };
+}
+
 export const GEO_STATUS_META: Record<
   GeoCheckStatus,
-  { label: string; shortLabel: string; badgeClass: string; dotClass: string }
+  { label: string; shortLabel: string; description: string; badgeClass: string; dotClass: string }
 > = {
   CLEAR: {
-    label: "CLEAR · Tidak ada sinyal tahan",
-    shortLabel: "CLEAR",
+    ...geoLabel("CLEAR", "Tidak ada sinyal tahan"),
     badgeClass: "bg-[#ECF7F1] text-[#166534]",
     dotClass: "bg-[#1F4A3A]",
   },
   REVIEW: {
-    label: "REVIEW · Perlu tinjauan",
-    shortLabel: "REVIEW",
+    ...geoLabel("REVIEW", "Perlu tinjauan"),
     badgeClass: "bg-[#FDF5E8] text-[#9A5B13]",
     dotClass: "bg-[#C67D24]",
   },
   UNKNOWN: {
-    label: "UNKNOWN · Data belum penuh",
-    shortLabel: "UNKNOWN",
+    ...geoLabel("UNKNOWN", "Data belum penuh"),
     badgeClass: "bg-[#F1F3F6] text-[#334155]",
     dotClass: "bg-[#64748B]",
   },

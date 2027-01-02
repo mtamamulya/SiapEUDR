@@ -15,14 +15,20 @@ npm run dev -- --hostname 127.0.0.1 --port 3010
 
 Buka [ringkasan](http://127.0.0.1:3010/). Mode simulasi memakai 100 lot sintetis. Pesanan yang dibuat selama pengujian tersimpan di memori tab sampai halaman dimuat ulang.
 
-Untuk memeriksa perhitungan, buka **Tinjau usulan** pada pesanan DE-01. Hilangkan centang L088. Lima lot tersisa berpotensi menambah 1.400 kg sehingga masih kurang 100 kg. Unduhan CSV hanya untuk tinjauan internal. Pilihan di panel tinjauan hanya memengaruhi perhitungan dan CSV. Gunakan halaman Tugas untuk mensimulasikan keputusan G1 atas enam kasus.
+Untuk memeriksa perhitungan, buka **Tinjau usulan** pada pesanan DE-01. Hilangkan centang L088. Lima lot tersisa berpotensi menambah 1.400 kg sehingga masih kurang 100 kg. Pilihan di panel tinjauan hanya memengaruhi perhitungan dan daftar tinjauan Excel untuk penggunaan internal. Gunakan halaman Tugas untuk mensimulasikan keputusan G1 atas enam kasus.
+
+## Unduhan Excel
+
+Kelima laporan internal menggunakan Excel (.xlsx). Baris pertama berisi nama kolom, disusul satu baris per entri. Ringkasan memisahkan pesanan dan komposisi stok pada dua lembar jika ada pesanan. Unduhan stok dan pesanan mengikuti filter di layar, termasuk hasil pada halaman berikutnya. Daftar tinjauan hanya memuat pilihan yang dicentang. Draf tugas memuat seluruh kasus terkait dan catatan yang sudah disimpan.
+
+Berkas dibuat di browser. Nama berkas simulasi berakhiran `-sintetis.xlsx` dan nama lembar memuat penanda simulasi. Pengunduhan tidak mengubah persetujuan G1, G2 atau G3. Impor tetap menggunakan CSV dan GeoJSON. Lampiran privat B03 mempertahankan isi dan jenis berkas yang dikirim server.
 
 ## Memeriksa halaman eksperimen
 
 - **Stok & kebun**. Pilih kelompok Ditahan dan cari L095. Pilih baris untuk memusatkan peta pada P095, lalu buka detail kebun. Luas surat dan luas poligon berbeda. Tombol panah pada baris membuka rincian lot. Di ponsel, gunakan pilihan daftar dan peta.
 - **Impor data**. Coba `../data/stok-demo.csv` atau `public/data/kebun-demo.geojson`. CSV menampilkan contoh isi. GeoJSON menampilkan bentuk sementara. Latar ilustrasi hanya berlaku untuk poligon demo. Peta jalan eksternal dinonaktifkan secara bawaan. Opsi `NEXT_PUBLIC_OSM_TILES=true` hanya berlaku untuk peta contoh. Berkas lokal tidak dipasangkan ke stok.
 - **Pesanan**. Buat draf NL-02 dengan target 10 ton dan tenggat 30 Desember 2026. Pesanan itu memiliki 8.200 kg siap sebelum tenggat, sedangkan DE-01 memiliki 8.500 kg. Perhitungan setiap pesanan berdiri sendiri sampai ada alokasi.
-- **Tugas**. Tinjau enam kasus simulasi DE-01 dan simpan catatan pengurus untuk satu kebun. Pindah ke kasus lain, lalu kembali. Catatan yang disimpan dapat diunduh dalam CSV. Memuat ulang tab menghapus draf lokal. Buka [Simulasi G1 & bukti](C03-UJI-LOKAL.md) untuk mencoba penolakan, penugasan ulang dan tinjauan. Perubahan hanya memengaruhi sesi demo.
+- **Tugas**. Tinjau enam kasus simulasi DE-01 dan simpan catatan pengurus untuk satu kebun. Pindah ke kasus lain, lalu kembali. Catatan yang disimpan dapat diunduh dalam Excel. Memuat ulang tab menghapus draf lokal. Buka [Simulasi G1 & bukti](C03-UJI-LOKAL.md) untuk mencoba penolakan, penugasan ulang dan tinjauan. Perubahan hanya memengaruhi sesi demo.
 
 ## Lab sintetis dengan FastAPI
 

@@ -24,7 +24,9 @@ import {
 import { getActiveApprovals, getOrders, getLots, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatKg } from "@/lib/format";
 import { type LotItem } from "@/lib/types";
-import { downloadSheet, readiness, total, destination } from "@/components/overview/shared";
+import { downloadReport } from "@/lib/download";
+import { draftReport } from "@/components/overview/reports";
+import { readiness, total, destination } from "@/components/overview/shared";
 import {
   Heading,
   Loading,
@@ -167,18 +169,7 @@ function CaseBook({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadDr
     setNotes({ ...notes, [lot.id]: next[lot.id] });
   }
   function download() {
-    downloadSheet("SiapEUDR-draf-tugas", [
-      ["Draf internal", order.buyer_alias, "Menunggu G1"],
-      ["Petani", "Kebun", "Lot", "Berat (kg)", "Tenggat", "Catatan tersimpan"],
-      ...cases.map((l) => [
-        l.farmer_code,
-        l.plot_code,
-        l.lot_code,
-        l.weight_kg,
-        approval.due_on,
-        saved[l.id] ?? "",
-      ]),
-    ]);
+    downloadReport("draf-tugas", draftReport(cases, order, approval, saved));
   }
   return (
     <div className="workspace">
@@ -191,7 +182,7 @@ function CaseBook({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadDr
           </>
         }
         actions={
-          <button className="g-btn" onClick={download}>
+          <button className="g-btn" title="Unduh draf tugas (Excel .xlsx)" onClick={download}>
             <Download /> Unduh draf
           </button>
         }

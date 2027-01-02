@@ -16,7 +16,9 @@ import {
 import type { Order, Approval, LotItem } from "@/lib/types";
 import { formatDateId, formatKg } from "@/lib/format";
 import { EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
-import { labels, total, downloadSheet } from "./shared";
+import { labels, total } from "./shared";
+import { downloadReport } from "@/lib/download";
+import { reviewReport } from "@/components/overview/reports";
 
 export function Sheet({
   title,
@@ -129,12 +131,7 @@ export function Review({
   const chosen = lots.filter((l) => marked.includes(l.id));
   const delta = shortage - total(chosen);
   function exportList() {
-    downloadSheet("SiapEUDR-daftar-tinjauan", [
-      ["Daftar tinjauan internal", order.buyer_alias],
-      ["Batas", approval.due_on],
-      ["Kode petani", "Lot", "Kebun", "Potensi (kg)"],
-      ...chosen.map((l) => [l.farmer_code, l.lot_code, l.plot_code, l.weight_kg]),
-    ]);
+    downloadReport("daftar-tinjauan", reviewReport(chosen, order, approval));
   }
   return (
     <Sheet title="Tinjau usulan" close={close}>
@@ -198,7 +195,7 @@ export function Review({
               </label>
             ))}
           </div>
-          <button onClick={exportList} disabled={!chosen.length} className="g-btn g-primary">
+          <button title="Unduh daftar tinjauan (Excel .xlsx)" onClick={exportList} disabled={!chosen.length} className="g-btn g-primary">
             <Download />
             Unduh daftar tinjauan
           </button>

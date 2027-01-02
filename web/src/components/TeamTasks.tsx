@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { downloadProof } from "@/lib/download";
 import { useSearchParams } from "next/navigation";
 import { Heading, Loading, Unavailable, useResource } from "./workspace/Common";
 import { formatKg, formatDateId } from "@/lib/format";
@@ -55,11 +56,7 @@ function Case({task, manager, act, busy}:{task:Task; manager:boolean; act:Action
         <button className="g-btn" disabled={busy} onClick={async()=>{
           try {
             const blob=await readProof(proof.id);
-            const link=document.createElement("a");
-            link.href=URL.createObjectURL(blob);
-            link.download="bukti-"+proof.id;
-            link.click();
-            setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+            downloadProof(proof.id, blob);
             setDownloadError(false);
           } catch { setDownloadError(true); }
         }}>Unduh untuk diperiksa</button>

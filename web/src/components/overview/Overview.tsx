@@ -17,13 +17,14 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { approvalSummary } from "@/lib/approval-summary";
-import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, IS_SYNTHETIC, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
+import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
 import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
-import { STOCK_GROUPS } from "@/lib/stock-labels";
+import { downloadReport } from "@/lib/download";
+import { overviewReport } from "@/components/overview/reports";
 import { StockPanel, OrderPanel } from "./Panels";
 import { FollowUp, Review, Sheet, LotDetails } from "./FollowUp";
-import { readiness, destination, downloadSheet, labels, quantity, total } from "./shared";
+import { readiness, destination, quantity, total } from "./shared";
 
 type ViewData = { summary: StockSummary; items: LotItem[]; orders: Order[]; approvals: Approval[] };
 
@@ -88,35 +89,7 @@ export default function Overview() {
   const count = new Set(candidates.map((l) => l.farmer_code)).size;
   const orderURL = (o: Order) => "/?order=" + encodeURIComponent(o.id);
   function exportOverview() {
-    const rows: (string | number)[][] = [
-      ["SiapEUDR", IS_SYNTHETIC ? "Simulasi internal" : "Ringkasan internal"],
-      ["Status stok", "Berat (kg)"],
-      ...STOCK_GROUPS.map((g) => [labels[g], summary[g]]),
-      ["Total", summary.total],
-    ];
-    if (order)
-      rows.push(
-        [],
-        [
-          "Pembeli",
-          "Target (kg)",
-          "Siap hingga tenggat (kg)",
-          "Kekurangan awal (kg)",
-          "Tenggat",
-          "Anggaran (Rp)",
-          "Status",
-        ],
-        [
-          order.buyer_alias,
-          target,
-          available,
-          shortage,
-          order.due_on,
-          order.budget_idr ?? "Belum diisi",
-          ORDER_STATUS_LABEL[order.status],
-        ],
-      );
-    downloadSheet("SiapEUDR-ringkasan", rows);
+    downloadReport("ringkasan", ...overviewReport(summary, order, { available, shortage }));
   }
 
   return (
@@ -132,8 +105,8 @@ export default function Overview() {
           <button
             className="g-btn g-download"
             onClick={exportOverview}
-            title="Unduh ringkasan internal (CSV)"
-            aria-label="Unduh ringkasan CSV"
+            title="Unduh ringkasan internal (Excel .xlsx)"
+            aria-label="Unduh ringkasan Excel"
           >
             <Download />
             <span>Unduh ringkasan</span>

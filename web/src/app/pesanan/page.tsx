@@ -17,7 +17,9 @@ import { approvalSummary } from "@/lib/approval-summary";
 import { getOrders, getActiveApprovals, getLots } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, ORDER_STATUS_LABEL, PRIORITY_LABEL } from "@/lib/format";
 import type { Order, Approval, LotItem, OrderStatus } from "@/lib/types";
-import { coffee, destination, readiness, quantity, downloadSheet } from "@/components/overview/shared";
+import { coffee, destination, readiness, quantity } from "@/components/overview/shared";
+import { downloadReport } from "@/lib/download";
+import { orderReport } from "@/components/overview/reports";
 import { DestinationMap } from "@/components/overview/Panels";
 import {
   Heading,
@@ -176,32 +178,7 @@ export default function OrdersPage() {
         .includes(query.trim().toLowerCase()),
   );
   function exportOrders() {
-    downloadSheet("SiapEUDR-pesanan", [
-      [
-        "Pembeli",
-        "Negara",
-        "Komoditas",
-        "Mutu",
-        "Target (kg)",
-        "Kekurangan (kg)",
-        "Anggaran (Rp)",
-        "Tenggat",
-        "Status",
-        "Versi",
-      ],
-      ...shown.map((o) => [
-        o.buyer_alias,
-        destination(o.country),
-        o.commodity,
-        o.grade,
-        o.target_kg,
-        lots ? readiness(o, lots).shortage : "",
-        o.budget_idr ?? "",
-        o.due_on,
-        ORDER_STATUS_LABEL[o.status],
-        o.order_version,
-      ]),
-    ]);
+    downloadReport("pesanan", orderReport(shown, lots));
   }
   return (
     <div className="workspace">
@@ -220,7 +197,7 @@ export default function OrdersPage() {
               disabled={!shown.length}
               onClick={exportOrders}
               aria-label="Unduh daftar pesanan"
-              title="Unduh daftar pesanan (CSV)"
+              title="Unduh daftar pesanan (Excel .xlsx)"
             >
               <Download />
               <span>Unduh daftar</span>
