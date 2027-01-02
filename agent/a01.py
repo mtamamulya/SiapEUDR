@@ -55,9 +55,9 @@ def config():
 
 
 def attempts_for(model):
-    """Dua percobaan. "utama,cadangan" memakai model kedua saat model pertama penuh."""
-    names = [name.strip() for name in model.split(",")]
-    return names if len(names) == 2 else names * 2
+    """Satu nama dicoba dua kali. Daftar berkoma dicoba berurutan saat layanan penuh."""
+    names = model.split(",")
+    return names if len(names) > 1 else names * 2
 
 
 def rows(name):
@@ -189,7 +189,8 @@ def inspect_reply(row, info, key, model, metrics=None):
     payload["generationConfig"]["responseJsonSchema"] = {
         "type": "object", "properties": props, "required": list(props),
     }
-    for attempt, name in enumerate(attempts_for(model)):
+    names = attempts_for(model)
+    for attempt, name in enumerate(names):
         if metrics is not None:
             metrics.update(attempts=attempt+1, model=name)
             metrics.pop("thinking_level", None)
@@ -219,10 +220,10 @@ def inspect_reply(row, info, key, model, metrics=None):
             # Kutipan model bukan bukti mandiri. Penanda lama diperiksa pada teks asli.
             return validate(obj)
         except urllib.error.HTTPError as e:
-            if attempt or e.code not in (429,500,503):
+            if attempt==len(names)-1 or e.code not in (429,500,503):
                 raise
         except (urllib.error.URLError,TimeoutError):
-            if attempt:
+            if attempt==len(names)-1:
                 raise
         finally:
             if metrics is not None:

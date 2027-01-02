@@ -26,7 +26,7 @@ MAX_BODY = 16_384
 
 
 class Budget:
-    """Batas permintaan Gemini. Satu permintaan dapat memakai dua percobaan ke Google."""
+    """Batas permintaan Gemini. Satu permintaan dapat memakai sampai tiga percobaan ke Google."""
     def __init__(self, per_session, per_day, today=lambda: datetime.now(UTC).date()):
         self.per_session, self.per_day, self.today = per_session, per_day, today
         self.lock, self.day, self.used = Lock(), None, 0

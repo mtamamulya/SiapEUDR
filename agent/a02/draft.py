@@ -34,7 +34,8 @@ jumlah tanpa satuan, tanggal yang tidak pasti, atau terlalu banyak pilihan.
 Jangan menyimpulkan negara dari alias, mengisi default, atau memberi persetujuan."""
 
 def extract(text, key, model, *, grounded=False, metrics=None):
-    if not key or not all(re.fullmatch(r"gemini-[a-zA-Z0-9.-]+",name) for name in attempts_for(model)):
+    names=attempts_for(model)
+    if not key or not all(re.fullmatch(r"gemini-[a-zA-Z0-9.-]+",name) for name in names):
         raise ValueError("Periksa kunci atau model Gemini.")
     config={"responseMimeType":"application/json"}
     prompt = PROMPT
@@ -52,7 +53,7 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
         }
     payload={"systemInstruction":{"parts":[{"text":prompt}]},
              "contents":[{"role":"user","parts":[{"text":text}]}],"generationConfig":config}
-    for i, name in enumerate(attempts_for(model)):
+    for i, name in enumerate(names):
         if metrics is not None:
             metrics.update(attempts=i + 1, model=name)
         config.pop("thinkingConfig", None)
@@ -94,10 +95,10 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
                     result.pop(k,None)
             return result
         except urllib.error.HTTPError as e:
-            if i or e.code not in (429, 500, 503):
+            if i == len(names) - 1 or e.code not in (429, 500, 503):
                 raise
         except (TimeoutError, urllib.error.URLError):
-            if i:
+            if i == len(names) - 1:
                 raise
         time.sleep(2)
 

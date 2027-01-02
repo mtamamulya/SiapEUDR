@@ -25,7 +25,7 @@ def settings():
     except (OSError, UnicodeError):
         return "", ""
     if (not key or any(ch.isspace() for ch in key) or not key.isascii()
-            or not re.fullmatch(r"gemini-[A-Za-z0-9.-]{1,64}(?:,gemini-[A-Za-z0-9.-]{1,64})?", model)):
+            or not re.fullmatch(r"gemini-[A-Za-z0-9.-]{1,64}(?:,gemini-[A-Za-z0-9.-]{1,64}){0,2}", model)):
         return "", ""
     return key, model
 
