@@ -92,12 +92,24 @@
 .g-demo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d9932c; }
 .g-shell .g-demo:is(:hover, [aria-expanded="true"]), .g-shell .g-bell[aria-expanded="true"] { background: #eef3ec; }
 .g-shell .g-bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: var(--g-forest); }
-.g-bell b { position: absolute; top: 2px; right: -1px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--c-ceri); border-radius: 9px; box-shadow: 0 0 0 2px #fff; }
+.g-bell b { position: absolute; top: 4px; right: 1px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; font-size: 11px; font-weight: 700; line-height: 1; color: #fff; background: var(--c-ceri); border-radius: 9px; box-shadow: 0 0 0 2px #fff; }
+.g-bell:has(b) svg { translate: -2px 2px; }
+.g-account > .g-pop { top: calc(100% + 22px); }
 .g-nav a svg { flex: none; }
 .g-pop.k-data { width: min(310px, 92vw); }
 .g-pop.k-data p { display: block; line-height: 1.5; }
 .g-pop a.k-perlu { flex-direction: row; align-items: flex-start; gap: 12px; color: var(--g-ink); background: #fdf3dc; transition: background-color 150ms ease; }
 .g-pop a.k-perlu:hover { background: #fbeac6; }
+.g-pop a.k-perlu[data-dibaca="true"] { background: #f4f7f2; }
+.g-pop a.k-perlu[data-dibaca="true"]:hover { background: #ebf1e8; }
+.k-perlu[data-dibaca="true"] small { color: var(--g-muted); }
+.k-perlu em { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 13px; font-style: normal; font-weight: 600; color: #a5311c; }
+.k-perlu em::before { content: ""; width: 8px; height: 8px; background: var(--c-ceri); border-radius: 50%; }
+.k-perlu[data-dibaca="true"] em { color: var(--g-green); }
+.k-perlu[data-dibaca="true"] em::before { content: none; }
+.g-pop[aria-label="Pemberitahuan"] { width: min(364px, 92vw); }
+.g-pop .k-tandai { white-space: nowrap; min-height: 40px; margin-left: auto; padding: 0 6px; font-size: 14px; font-weight: 600; color: var(--g-green); border-radius: 8px; }
+.g-pop .k-tandai:hover { background: #eef3ec; }
 .k-perlu > b { display: grid; place-items: center; flex: none; width: 34px; height: 34px; font-size: 14px; color: #fff; background: var(--g-green); border-radius: 9px; }
 .k-perlu strong, .k-langkah strong { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .k-perlu small { display: block; margin-top: 3px; color: #6d4d16; }
@@ -144,6 +156,7 @@
 @media (max-width: 900px) { .k-tata { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 530px) {
   .g-shell .g-demo { padding-inline: 7px; font-size: 13px; }
+  .g-account > .g-pop { top: calc(100% + 16px); }
   .k-siapa { gap: 16px; } .k-siapa > span { width: 64px; height: 64px; font-size: 25px; } .k-siapa h2 { font-size: 22px; }
   .k-rinci { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .k-kerja > header { align-items: flex-start; flex-direction: column; }

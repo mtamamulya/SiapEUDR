@@ -169,3 +169,20 @@ test("Gayo mengikuti revisi tugas, tinjauan dan tenggat tanpa menghubungi server
     process.env=env;
   }
 });
+
+test("Pemberitahuan: dilihat, dibaca, dan revisi baru dicatat per akun", async () => {
+  const {bacaCatatan, kunci, simpanCatatan, tandai} = await import("./src/lib/pemberitahuan.ts");
+  const isi = new Map();
+  globalThis.localStorage = {getItem:k=>isi.get(k) ?? null, setItem:(k,v)=>isi.set(k,v)};
+  try {
+    const g1 = {id:"sim-a", gate:"G1", revision:1}, revisi = {...g1, id:"sim-b", revision:2};
+    const dilihat = tandai(bacaCatatan("a"), "dilihat", [g1]);
+    assert.deepEqual(dilihat, {dilihat:[kunci(g1)], dibaca:[]});
+    simpanCatatan("a", tandai(dilihat, "dibaca", [g1]));
+    assert.deepEqual(bacaCatatan("a"), {dilihat:[kunci(g1)], dibaca:[kunci(g1)]});
+    assert.equal(bacaCatatan("a").dilihat.includes(kunci(revisi)), false);
+    assert.deepEqual(bacaCatatan("b").dibaca, []);
+    isi.set("siapeudr:pemberitahuan:a", "rusak");
+    assert.deepEqual(bacaCatatan("a").dibaca, []);
+  } finally { delete globalThis.localStorage; }
+});

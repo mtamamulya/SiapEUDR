@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, Suspense, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { HALAMAN } from "@/components/workspace/muatan";
 import { warm } from "@/components/workspace/Common";
@@ -8,6 +8,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
+  Check,
   ChevronDown,
   CircleUserRound,
   ClipboardCheck,
@@ -30,6 +31,7 @@ import { AGENT_LAB, LOCAL_LAB, ONLINE_LAB } from "@/lib/api/http-client";
 import { canOpen, validateSession } from "@/lib/access";
 import { ApiError, type UserMe, type Approval } from "@/lib/types";
 import { formatDateId } from "@/lib/format";
+import { bacaCatatan, kunci, simpanCatatan, tandai, type Catatan } from "@/lib/pemberitahuan";
 
 const routes = [
   { href: "/ringkasan", icon: LayoutDashboard, title: "Ringkasan" },
@@ -92,7 +94,9 @@ function AccountMenu({ user, close }: { user: UserMe; close: () => void }) {
 }
 
 /** Isi lonceng: keputusan yang menunggu, lalu tiga langkah agen terakhir. */
-function Kabar({ open, alerts, failed, retry, close }: { open: boolean; alerts: Approval[]; failed: boolean; retry: () => void; close: () => void }) {
+function Kabar({ open, alerts, dibaca, baca, failed, retry, close }: {
+  open: boolean; alerts: Approval[]; dibaca: string[]; baca: (a: Approval) => void; failed: boolean; retry: () => void; close: () => void;
+}) {
   const [agen, setAgen] = useState<Snapshot>();
   useEffect(() => {
     if (!open || !AGENT_LAB) return;
@@ -102,12 +106,15 @@ function Kabar({ open, alerts, failed, retry, close }: { open: boolean; alerts: 
   }, [open, alerts]);
   return <>
     {failed ? <button className="g-btn" onClick={retry}>Coba muat ulang</button>
-      : alerts.length ? alerts.map((a) => (
-        <Link key={a.id} className="k-perlu" onClick={close}
+      : alerts.length ? alerts.map((a) => {
+        const sudah = dibaca.includes(kunci(a));
+        return <Link key={kunci(a)} className="k-perlu" data-dibaca={sudah} onClick={() => { baca(a); close(); }}
           href={AGENT_LAB ? "/agen" : "/ringkasan?order=" + encodeURIComponent(a.order_id) + "&review=" + encodeURIComponent(a.id)}>
           <b aria-hidden>{/^G\d$/.test(a.gate) ? a.gate : "!"}</b>
-          <span><strong>{a.summary.replace(/^Simulasi · /, "")}</strong><small>Menunggu keputusanmu. Tenggat {formatDateId(a.due_on).replaceAll(" ", "\u00a0")}.</small></span>
-        </Link>))
+          <span><strong>{a.summary.replace(/^Simulasi · /, "")}</strong><small>Menunggu keputusanmu. Tenggat {formatDateId(a.due_on).replaceAll(" ", "\u00a0")}.</small>
+            <em>{sudah ? <><Check size={14} /> Sudah dibaca</> : "Belum dibaca"}</em></span>
+        </Link>;
+      })
       : <p>Tidak ada keputusan yang menunggu{agen ? ". Status pesanan: " + tahap(agen).toLowerCase() : ""}.</p>}
     {agen && agen.events.length > 0 && <div className="k-langkah">
       <h3>Langkah agen terakhir</h3>
@@ -122,18 +129,35 @@ function Header({ user }: { user: UserMe }) {
   const [alerts, setAlerts] = useState<Approval[]>([]);
   const [loadProfile, reload] = useState(0);
   const [noticeError, setNoticeError] = useState(false);
+  const [catatan, setCatatan] = useState<Catatan>(() => bacaCatatan(user.id));
   const [open, setOpen] = useState<"profile" | "inbox" | "data" | null>(null);
   const controls = useRef<HTMLDivElement>(null);
   const inbox = useRef<HTMLButtonElement>(null);
   const profile = useRef<HTMLButtonElement>(null);
   const about = useRef<HTMLButtonElement>(null);
+  // Dibaca ulang sebelum ditulis supaya tab lain yang terbuka tidak saling menimpa.
+  const catat = useCallback((jenis: keyof Catatan, daftar: Approval[]) => {
+    setCatatan((lama) => {
+      const simpanan = bacaCatatan(user.id);
+      const baru = tandai({ dilihat: [...simpanan.dilihat, ...lama.dilihat], dibaca: [...simpanan.dibaca, ...lama.dibaca] }, jenis, daftar);
+      simpanCatatan(user.id, baru);
+      return baru;
+    });
+  }, [user.id]);
+  useEffect(() => {
+    const samakan = () => setCatatan(bacaCatatan(user.id));
+    window.addEventListener("storage", samakan);
+    return () => window.removeEventListener("storage", samakan);
+  }, [user.id]);
   useEffect(() => {
     let live = true;
     if (user.role !== "MANAGER") return;
     function refresh() {
       getActiveApprovals().then((list) => {
         if (live) {
-          setAlerts(list.filter((a) => a.active));
+          const aktif = list.filter((a) => a.active);
+          setAlerts(aktif);
+          if (inbox.current?.getAttribute("aria-expanded") === "true") catat("dilihat", aktif);
           setNoticeError(false);
         }
       }).catch(() => { if (live) setNoticeError(true); });
@@ -146,7 +170,7 @@ function Header({ user }: { user: UserMe }) {
       window.removeEventListener("siapeudr:demo", refresh);
       window.removeEventListener("siapeudr:changed", refresh);
     };
-  }, [loadProfile, user, path]);
+  }, [loadProfile, user, path, catat]);
   useEffect(() => {
     if (!open) return;
     function outside(e: Event) {
@@ -189,6 +213,8 @@ function Header({ user }: { user: UserMe }) {
     .join("")
     .toUpperCase();
   const at = place(path);
+  const baru = alerts.filter((a) => !catatan.dilihat.includes(kunci(a))).length;
+  const belum = alerts.some((a) => !catatan.dibaca.includes(kunci(a)));
   return (
     <header className={AGENT_LAB ? "g-head a-lab" : "g-head"}>
       <div className="g-width g-bar">
@@ -223,12 +249,15 @@ function Header({ user }: { user: UserMe }) {
             <button
               ref={inbox}
               className="g-icon g-bell"
-              aria-label={"Pemberitahuan, " + alerts.length + " menunggu"}
+              aria-label={"Pemberitahuan, " + baru + " baru, " + alerts.length + " menunggu keputusan"}
               aria-expanded={open === "inbox"}
-              onClick={() => setOpen(open === "inbox" ? null : "inbox")}
+              onClick={() => {
+                if (open !== "inbox") catat("dilihat", alerts);
+                setOpen(open === "inbox" ? null : "inbox");
+              }}
             >
               <Bell size={24} aria-hidden />
-              {alerts.length > 0 && <b aria-hidden>{alerts.length}</b>}
+              {baru > 0 && <b aria-hidden>{baru}</b>}
             </button>
           )}
           <button
@@ -260,11 +289,12 @@ function Header({ user }: { user: UserMe }) {
           <section className="g-pop" aria-label="Pemberitahuan" data-open={open === "inbox"} inert={open !== "inbox"}>
             <div className="g-flex">
               <strong>Pemberitahuan</strong>
+              {belum && <button className="k-tandai" onClick={() => catat("dibaca", alerts)}>Tandai semua dibaca</button>}
               <button className="g-icon" aria-label="Tutup" onClick={() => setOpen(null)}>
                 <X size={17} />
               </button>
             </div>
-            <Kabar open={open === "inbox"} alerts={alerts} failed={noticeError} retry={() => reload((v) => v + 1)} close={() => setOpen(null)} />
+            <Kabar open={open === "inbox"} alerts={alerts} dibaca={catatan.dibaca} baca={(a) => catat("dibaca", [a])} failed={noticeError} retry={() => reload((v) => v + 1)} close={() => setOpen(null)} />
           </section>
         </div>
       </div>
@@ -337,7 +367,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="g-shell">
       <a className="g-skip" href="#utama">Langsung ke isi</a>
-      {user && <Suspense fallback={<div className="g-head" />}><Header user={user} /></Suspense>}
+      {user && <Suspense fallback={<div className="g-head" />}><Header key={user.id} user={user} /></Suspense>}
       <main className="g-width g-main" id="utama">
         {user ? (
           <Suspense fallback={<p role="status">Memuat halaman…</p>}>
