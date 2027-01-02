@@ -1,4 +1,4 @@
-"""Demo daring DE-01. Satu lab sintetis sementara per pengunjung, tanpa login.
+"""Demo daring DE-01. Satu lab sintetis sementara per akun atau pengunjung demo.
 
 python -m api.online melayani web statis (web/dist) dan API dari origin yang sama."""
 from collections import OrderedDict
@@ -7,7 +7,6 @@ from datetime import UTC, datetime
 import os
 from pathlib import Path
 import re
-from secrets import token_hex
 from threading import Lock
 from time import monotonic
 from urllib.parse import urlsplit
@@ -17,6 +16,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StaticError
 from starlette.staticfiles import StaticFiles
 
+from api.accounts import Accounts, add_accounts, open_store
 from api.agent_lab import Lab, add_routes
 
 COOKIE = "siapeudr_demo"
@@ -59,7 +59,7 @@ class VisitorLab(Lab):
 
 class Seat:
     def __init__(self):
-        self.lock, self.lab, self.seen = Lock(), None, 0
+        self.lock, self.lab, self.seen, self.asked = Lock(), None, 0, 0
 
 
 class Visitors:
@@ -88,7 +88,19 @@ class Visitors:
         with seat.lock:
             if seat.lab is None:
                 seat.lab = VisitorLab(self.budget)
+                seat.lab.asked = seat.asked
             return seat.lab
+
+    def reset(self, sid):
+        """Mulai simulasi dari awal. Kuota Gemini yang sudah terpakai tetap dihitung."""
+        with self.lock:
+            old = self.seats.pop(sid, None)
+            if old and old.lab:
+                seat = Seat()
+                seat.seen, seat.asked = self.clock(), old.lab.asked
+                self.seats[sid] = seat
+        if old:
+            self.drop(old)
 
     @staticmethod
     def drop(seat):
@@ -128,10 +140,12 @@ def number(name, default):
     return int(os.getenv(name) or default)
 
 
-def create_online(web=WEB, visitors=None):
+def create_online(web=WEB, visitors=None, accounts=None):
     visitors = visitors or Visitors(
         Budget(number("SIAPEUDR_GEMINI_PER_SESSION", 12), number("SIAPEUDR_GEMINI_PER_DAY", 150)),
         number("SIAPEUDR_SESSIONS", 200), number("SIAPEUDR_SESSION_MINUTES", 120) * 60)
+
+    accounts = accounts or Accounts(open_store(os.getenv("SIAPEUDR_ACCOUNTS_URI", "").strip()))
 
     @asynccontextmanager
     async def lifespan(_):
@@ -142,15 +156,9 @@ def create_online(web=WEB, visitors=None):
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
-    def current(request: Request):
-        sid = request.cookies.get(COOKIE, "")
-        if not SESSION.fullmatch(sid):
-            raise HTTPException(401, "Sesi demo belum dimulai. Izinkan cookie lalu muat ulang halaman.")
-        return visitors.get(sid)
-
     @app.middleware("http")
     async def boundary(request: Request, call_next):
-        api = request.url.path.startswith(("/lab/", "/v1/"))
+        api = request.url.path.startswith(("/lab/", "/v1/", "/auth/"))
         if request.method == "POST":
             origin, size = request.headers.get("origin"), request.headers.get("content-length", "")
             if not origin or urlsplit(origin).netloc != request.headers.get("host"):
@@ -166,18 +174,15 @@ def create_online(web=WEB, visitors=None):
         elif request.url.path.startswith("/_next/static/"):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         elif response.headers.get("content-type", "").startswith("text/html"):
-            # Halaman memberi identitas sesi. Lab baru dibuat saat API pertama dipanggil.
             response.headers["Cache-Control"] = "no-store"
-            if not SESSION.fullmatch(request.cookies.get(COOKIE, "")):
-                secure = "https" in (request.url.scheme, request.headers.get("x-forwarded-proto"))
-                response.set_cookie(COOKIE, token_hex(16), httponly=True, samesite="lax", secure=secure)
         return response
 
     @app.get("/healthz")
     def health():
         return {"status": "ok"}
 
-    add_routes(app, current)
+    # Rute akun didaftarkan lebih dulu agar /v1/me menampilkan orang yang masuk.
+    add_routes(app, add_accounts(app, accounts, visitors, COOKIE, SESSION))
     app.mount("/", Pages(directory=web))
     return app
 

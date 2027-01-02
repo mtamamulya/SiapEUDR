@@ -29,6 +29,8 @@ class OnlineTest(unittest.TestCase):
         c = self.enterContext(httpx.Client(base_url=self.url, trust_env=False, timeout=30,
                                            headers={"Origin": self.url}))
         self.assertEqual(c.get("/agen").text, "agen")
+        self.assertEqual(c.get("/lab/state").status_code, 401)
+        self.assertEqual(c.post("/auth/demo").status_code, 200)
         return c
 
     def act(self, c, action, **kwargs):
@@ -82,9 +84,10 @@ class OnlineTest(unittest.TestCase):
         self.assertEqual(bare.get("/lab/state").status_code, 401)
         self.assertEqual(bare.get("/healthz").json(), {"status": "ok"})
         self.assertEqual(self.visitors.seats, {})
-        page = bare.get("/", headers={"X-Forwarded-Proto": "https"})
+        self.assertNotIn("set-cookie", bare.get("/").headers)
+        demo = bare.post("/auth/demo", headers={"X-Forwarded-Proto": "https", "Origin": self.url})
         for flag in ("HttpOnly", "Secure", "SameSite=lax"):
-            self.assertIn(flag, page.headers["set-cookie"])
+            self.assertIn(flag, demo.headers["set-cookie"])
         self.assertEqual(bare.get("/tidak-ada").status_code, 404)
         self.assertEqual(bare.get("/agen/__next.agen.__PAGE__.txt").text, "segmen")
         self.assertEqual(bare.get("/..%2f..%2fagent%2f.env").status_code, 404)
