@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ClipboardList, FileCheck2, FileText,
   GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "@/components/ikon";
-import { readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
+import { lastAgent, readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { ONLINE_LAB } from "@/lib/api/http-client";
 import { formatDateId, formatKg } from "@/lib/format";
 import { quantity, destination, coffee } from "@/components/overview/shared";
 import { Composer } from "./Composer";
 import { FollowUps } from "./FollowUps";
 import { Recommendation } from "./Recommendation";
+import { Loading } from "@/components/workspace/Common";
 
 const tools = {
   get_inventory: ["Memeriksa stok", PackageSearch],
@@ -18,6 +19,9 @@ const tools = {
   inspect_reply: ["Menafsirkan balasan petani", MapPinned],
   check_forest_overlap: ["Memeriksa peta kebun", MapPinned],
   draft_recovery: ["Menyusun tindak lanjut", GitBranch],
+  propose_contact: ["Mengusulkan kontak petani", GitBranch],
+  propose_field_visit: ["Mengusulkan kunjungan petugas", GitBranch],
+  ask_manager: ["Meminta arahan pengurus", ClipboardList],
   optimize_order: ["Menghitung kombinasi lot", Workflow],
   preview_package: ["Menyiapkan berkas", FileText],
   compare_plans: ["Membandingkan rencana", GitBranch],
@@ -48,9 +52,11 @@ function Timeline({data}: {data: Snapshot}) {
         <details>
           <summary><strong>{name}</strong><ChevronDown size={15} aria-hidden />
             <span>{results[event.result_code] ?? event.summary.replace(/\b(\d+) kg/g, (_, kg) => formatKg(Number(kg)))}</span>
+            {event.reason && <em className="a-why"><Sparkles size={13} aria-hidden /><b>Dipilih Gemini.</b> {event.reason}</em>}
           </summary>
           <div>Langkah {event.seq} · {event.duration_ms} ms<br /><code>{event.tool} · {event.result_code}</code>
-            <br />Berikutnya · <code>{event.next_action}</code></div>
+            <br />Berikutnya · <code>{event.next_action}</code>
+            {event.model && <><br />Model · <code>{event.model}</code></>}</div>
         </details>
       </li>;
     })}</ol>
@@ -82,9 +88,10 @@ function OrderSummary({data}: {data: Snapshot}) {
 }
 
 export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
-  const [data, setData] = useState<Snapshot>();
+  const [data, setData] = useState<Snapshot | undefined>(lastAgent);
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
+  const [thinking, setThinking] = useState(false);
   const [reading, setReading] = useState(false);
   const [choice, choose] = useState<Engine>();
   const engine = choice ?? (data?.gemini_model ? "gemini" : "local");
@@ -101,6 +108,7 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
   async function run(command?: Command) {
     if (working || (!data && command)) return;
     setWorking(true);
+    setThinking(command?.engine === "gemini" && (command.action === "CONFIRM" || command.action === "REJECT"));
     setError("");
     try {
       const next = await readAgent(data && command ? {...command, token: data.token} : undefined);
@@ -109,9 +117,9 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       if (command?.action === "CONFIRM") window.scrollTo(0, 0);
     } catch (e) {
       setError(e instanceof Error && !(e instanceof TypeError) ? e.message : "Koneksi terputus. Muat ulang untuk memeriksa hasil.");
-    } finally { setWorking(false); }
+    } finally { setWorking(false); setThinking(false); }
   }
-  const status = data?.paused ? "Agen dijeda" : data?.inspecting ? "Memeriksa balasan" :
+  const status = data?.paused ? "Agen dijeda" : data?.inspecting ? "Agen sedang bekerja" :
     data?.gate ? data.gate.gate === "CONFIRM_DATE" ? "Konfirmasi tenggat" : "Menunggu " + data.gate.gate
     : data?.stage === "WAITING_DATA" ? Object.values(data.proofs).includes("PENDING_REVIEW") ? "Perlu validasi" : "Menunggu bukti"
     : data?.stage === "PUBLISHED" ? "Paket terbit"
@@ -121,7 +129,7 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       <div><h1>{tasks ? "Tugas pengurus" : "Asisten AI"}</h1>
         <p><Sprout size={18} aria-hidden />Koperasi Arabika Gayo <span>·</span> Lab sintetis</p></div>
       <div className="a-state" role="status">
-        {working ? <><LoaderCircle className="a-spin" size={16} /> Memproses…</> :
+        {working ? <><LoaderCircle className="a-spin" size={16} /> {thinking ? "Gemini menyusun rencana…" : "Memproses…"}</> :
           data ? <><i />{status}</> : "Memuat sesi…"}
         <button className="g-icon" aria-label="Muat ulang sesi" disabled={working || reading} onClick={() => run()}><RefreshCw size={17} /></button>
       </div>
@@ -132,13 +140,14 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       <p>Stok tetap. Melanjutkan sesi hanya memeriksa status. Setelah itu kamu bisa mencoba ulang balasan.</p>
       <button className="g-link" disabled={working} onClick={() => run({action:"RESUME"})}>Lanjutkan sesi</button>
     </div>}
+    {!data && !error && <Loading label="Memuat sesi agen" />}
     {data && tasks && <FollowUps key={[data.order.id, data.stage, JSON.stringify(data.proofs)].join("/")}
       data={data} run={run} busy={locked} engine={engine} choose={choose} />}
     {data && !tasks && <div className="a-layout">
       <section className="g-panel a-order" aria-label="Tinjauan pesanan" aria-busy={working}>
         <OrderSummary data={data} />
         <Recommendation key={[data.order.id, data.stage, data.gate?.revision, JSON.stringify(data.proofs)].join("/")}
-          data={data} run={run} busy={locked} />
+          data={data} run={run} busy={locked} engine={engine} />
       </section>
       <aside>
         <Composer key={"instruksi-" + data.order.id} data={data} run={run} busy={locked} start={newOrder}

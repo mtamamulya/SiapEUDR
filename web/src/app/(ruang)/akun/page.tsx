@@ -75,7 +75,7 @@ export default function AkunPage() {
         <section className="g-panel k-bagian">
           <h2>Kamu memakai demo tanpa akun</h2>
           <p>Simulasi ini hanya terlihat di peramban ini dan dilepas setelah dua jam tidak dipakai. Dengan akun, kamu bisa
-            memakai nama dan koperasimu sendiri serta membuka simulasi yang sama dari perangkat lain selama masih berjalan.</p>
+            memakai nama dan koperasimu sendiri serta melanjutkan simulasi yang sama dari perangkat lain.</p>
           {ONLINE_LAB && <div className="k-kirim"><Link className="g-btn g-primary" href="/masuk?mode=daftar">Buat akun</Link></div>}
         </section>
       )}

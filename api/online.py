@@ -14,7 +14,6 @@ from tempfile import TemporaryDirectory
 from threading import Lock, Thread
 from time import monotonic
 from urllib.parse import urlsplit
-from uuid import uuid4
 from zlib import compress, decompress
 
 from fastapi import FastAPI, HTTPException, Request
@@ -23,7 +22,7 @@ from starlette.exceptions import HTTPException as StaticError
 from starlette.staticfiles import StaticFiles
 
 from api.accounts import Accounts, add_accounts
-from api.agent_lab import Lab, add_routes
+from api.agent_lab import READ_REPLY, Lab, add_routes
 from api.store import StoreOffline, open_store
 from api.workspace import Workspace
 
@@ -32,6 +31,7 @@ SESSION = re.compile("[a-f0-9]{32}")
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 MAX_BODY = 16_384
 log = logging.getLogger("uvicorn.error")
+PLAN_COST = 4  # satu rencana biasanya empat langkah, masing-masing satu permintaan
 
 
 class Budget:
@@ -40,14 +40,14 @@ class Budget:
         self.per_session, self.per_day, self.today = per_session, per_day, today
         self.lock, self.day, self.used = Lock(), None, 0
 
-    def take(self, lab):
+    def take(self, lab, cost=1):
         with self.lock:
             if self.day != self.today():
                 self.day, self.used = self.today(), 0
-            if lab.asked >= self.per_session or self.used >= self.per_day:
+            if lab.asked + cost > self.per_session or self.used + cost > self.per_day:
                 raise HTTPException(429, "Kuota Gemini demo habis. Lanjutkan dengan aturan lokal.")
-            lab.asked += 1
-            self.used += 1
+            lab.asked += cost
+            self.used += cost
 
 
 class VisitorLab(Lab):
@@ -57,22 +57,21 @@ class VisitorLab(Lab):
         self.saving = Lock()
         super().__init__()
 
-    def start(self, draft):
+    def start(self, draft, ask=None):
         kept, self.kept = self.kept, None
         if kept:
             folder = TemporaryDirectory(prefix="siap-agen-")
             try:
                 path = Path(folder.name) / "lab.sqlite"
                 path.write_bytes(decompress(kept["body"]))
-                self.folder, self.space, self.oid = folder, Workspace(path), kept["order_id"]
-                self.clarification, self.token = None, uuid4().hex
+                self.install((folder, Workspace(path), kept["order_id"]))
                 self.snapshot()
                 return
             except Exception:  # simpanan dari versi lama tidak menghalangi pengguna memulai lagi
                 log.warning("Progres tersimpan tidak cocok lagi. Simulasi dimulai dari awal.")
                 vars(self).pop("folder", None)
                 folder.cleanup()
-        super().start(draft)
+        super().start(draft, ask)
 
     def store(self):
         if not self.save:
@@ -91,13 +90,16 @@ class VisitorLab(Lab):
         return super().parse(body)
 
     def change(self, cmd):
-        if cmd.engine == "gemini":
+        if cmd.engine == "gemini" and cmd.action in READ_REPLY:
             self.budget.take(self)
         before = self.token
         result = super().change(cmd)
         if self.token != before:
             self.store()
         return result
+
+    def charge(self):
+        self.budget.take(self, PLAN_COST)
 
 
 class Seat:
@@ -207,7 +209,7 @@ def number(name, default):
 
 def create_online(web=WEB, visitors=None, accounts=None, ahead=False):
     visitors = visitors or Visitors(
-        Budget(number("SIAPEUDR_GEMINI_PER_SESSION", 12), number("SIAPEUDR_GEMINI_PER_DAY", 150)),
+        Budget(number("SIAPEUDR_GEMINI_PER_SESSION", 30), number("SIAPEUDR_GEMINI_PER_DAY", 300)),
         number("SIAPEUDR_SESSIONS", 200), number("SIAPEUDR_SESSION_MINUTES", 120) * 60)
 
     accounts = accounts or Accounts(open_store(os.getenv("SUPABASE_DB_URL", "").strip()))

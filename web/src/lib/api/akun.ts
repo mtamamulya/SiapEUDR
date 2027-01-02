@@ -19,9 +19,15 @@ async function kirim<T>(path: string, body?: object, method = "POST"): Promise<T
   return data as T;
 }
 
-export const bukaDemo = () => kirim<UserMe>("demo");
-export const masuk = (username: string, password: string) => kirim<UserMe>("masuk", { username, password });
-export const daftar = (isi: { username: string; password: string; name: string; cooperative: string }) => kirim<UserMe>("daftar", isi);
+/** Orang yang masuk berganti, jadi data milik sesi sebelumnya dibuang dari layar. */
+async function berganti(path: string, body?: object) {
+  const user = await kirim<UserMe>(path, body);
+  window.dispatchEvent(new Event("siapeudr:signed-out"));
+  return user;
+}
+export const bukaDemo = () => berganti("demo");
+export const masuk = (username: string, password: string) => berganti("masuk", { username, password });
+export const daftar = (isi: { username: string; password: string; name: string; cooperative: string }) => berganti("daftar", isi);
 export const keluar = () => kirim<null>("keluar");
 export const simpanProfil = (name: string, cooperative: string) => kirim<UserMe>("profil", { name, cooperative });
 export const gantiSandi = (password: string, new_password: string) => kirim<UserMe>("sandi", { password, new_password });

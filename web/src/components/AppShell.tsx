@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import { HALAMAN } from "@/components/workspace/muatan";
+import { warm } from "@/components/workspace/Common";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -135,6 +137,20 @@ function Header({ user }: { user: UserMe }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  useEffect(() => {
+    if (user.role !== "MANAGER" || USE_TEAM) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const later = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { void warm(HALAMAN); }, 1200);
+    };
+    later();
+    window.addEventListener("siapeudr:changed", later);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("siapeudr:changed", later);
+    };
+  }, [user]);
   const initials = user.name
     .trim()
     .split(/\s+/)

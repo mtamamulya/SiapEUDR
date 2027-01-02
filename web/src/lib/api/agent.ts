@@ -39,7 +39,7 @@ export interface Snapshot {
   action: "FIELD_TASK" | "SIMULATED_CONTACT_BATCH" | null;
   clarification: (Source & {lot: string; action: string; summary: string; question: string;
     follow_up?: string; pin_inside: boolean | null; flag_old_pin: boolean}) | null;
-  gate: { gate: "G1" | "G2" | "G3" | "CONFIRM_DATE"; revision: number; mode?: "CONTACT" | "FIELD" } | null;
+  gate: { gate: "G1" | "G2" | "G3" | "CONFIRM_DATE"; revision: number; mode?: "CONTACT" | "FIELD"; reason?: string; model?: string } | null;
   cases: {farmer_id: string; lot_ids: string[]; potential_kg: number; due_on: string}[];
   proofs: Record<string, "PENDING_REVIEW" | "ACCEPT" | "REJECT">;
   plans: Plan[];
@@ -64,8 +64,12 @@ async function request<T>(path: string, body?: object): Promise<T> {
 export const parseDraft = (text: string, engine: Engine) => request<Instruction>("parse", {text, engine});
 export async function readAgent(command?: Command & {token: string}) {
   const data = await request<Snapshot>(command ? "act" : "state", command);
-  return {...data, events: parseTrace(data.events)};
+  return latest = {...data, events: parseTrace(data.events)};
 }
+// Cuplikan terakhir supaya halaman agen langsung terisi saat dibuka lagi, lalu diperbarui dari server.
+let latest: Snapshot | undefined;
+export const lastAgent = () => latest;
+if (typeof window !== "undefined") window.addEventListener("siapeudr:signed-out", () => { latest = undefined; });
 export function fileURL(order: Order, name: string) {
   return base + "files/" + encodeURIComponent(order.id) + "/" + encodeURIComponent(name);
 }

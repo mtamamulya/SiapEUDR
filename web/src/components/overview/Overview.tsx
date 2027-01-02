@@ -19,21 +19,16 @@ import {
   UserRoundCheck,
 } from "@/components/ikon";
 import { approvalSummary } from "@/lib/approval-summary";
-import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
-import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
+import { IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
+import type { LotItem, Order } from "@/lib/types";
 import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
 import { downloadReport } from "@/lib/download";
 import { overviewReport } from "@/components/overview/reports";
 import { StockPanel, OrderPanel } from "./Panels";
 import { FollowUp, Review, Sheet, LotDetails } from "./FollowUp";
+import { loadOverview } from "@/components/workspace/muatan";
 import { useResource } from "@/components/workspace/Common";
 import { readiness, destination, quantity, total } from "./shared";
-
-type ViewData = { summary: StockSummary; items: LotItem[]; orders: Order[]; approvals: Approval[] };
-async function loadOverview(): Promise<ViewData> {
-  const [inventory, orders, approvals] = await Promise.all([getInventory(), getOrders(), getActiveApprovals()]);
-  return { ...inventory, orders, approvals };
-}
 
 export function OverviewLoading() {
   return (

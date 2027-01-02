@@ -70,25 +70,31 @@ def run_check(state,tools,name):
         raise PermissionError("Konfirmasi MANAGER untuk versi ini diperlukan")
     log=state.get("events",[])
     names=["get_inventory","check_documents","check_forest_overlap"]
-    if len(log)>=len(names) or names[len(log)]!=name:
+    done=[e["tool"] for e in log]
+    # Stok selalu pertama. Dokumen dan peta boleh ditukar karena keduanya hanya membutuhkan stok.
+    if name not in names or name in done or (name==names[0])!=(not done):
         raise ValueError("Urutan alat tidak valid")
+    left=[n for n in names if n not in done and n!=name]
     start=time.monotonic()
     try:
         if name==names[0]:
             inv=tools.get_inventory(state["order_id"],state["version"])
             update=dict(snapshot_id=inv["snapshot_id"],lots=inv["lots"])
             summary=f"{len(inv['lots'])} lot, {inv['total_kg']} kg"
-            next_action=names[1]
         elif name==names[1]:
             docs=tools.check_documents(state["snapshot_id"],[r["lot_id"] for r in state["lots"]])
             update=dict(documents=docs)
             summary=f"{list(docs.values()).count('MISSING')} lot kurang bukti"
-            next_action=names[2]
         else:
             geo=tools.check_forest_overlap(sorted({r["plot_id"] for r in state["lots"]}),tools.layer_version)
-            totals=summarize(state["lots"],state["documents"],geo,state["draft"])
+            update=dict(geo=geo)
+            summary=f"{sum(g['status']!='CLEAR' for g in geo.values())} kebun ditahan untuk ditinjau"
+        next_action=left[0] if left else None
+        if not left:
+            known={**state,**update}
+            totals=summarize(known["lots"],known["documents"],known["geo"],known["draft"])
             phase="WAITING_DATA" if totals["shortage_kg"] else "READY"
-            update=dict(totals=totals,stage=phase)
+            update.update(totals=totals,stage=phase)
             summary=f"{totals['ready_kg']} kg siap awal, kurang {totals['shortage_kg']} kg"
             next_action="REVIEW_SHORTAGE" if phase=="WAITING_DATA" else "REVIEW_PLAN"
         code="OK"

@@ -6,15 +6,16 @@
 
 - Pengunjung tidak perlu login. Cookie acak membuka satu lab sementara miliknya sendiri, jadi keputusan seorang juri tidak mengubah layar orang lain.
 - Lab disimpan dalam memori dan berkas sementara. Lab dilepas setelah 120 menit tanpa aktivitas, saat lebih dari 200 sesi aktif, atau saat server dimulai ulang. Jalankan satu proses saja.
-- Gemini dibatasi 12 permintaan per sesi dan 150 per hari (UTC). Satu permintaan dapat memakai sampai tiga percobaan ke Google. Saat kuota habis, aturan lokal tetap berjalan.
+- Saat Gemini dipilih, konfirmasi pesanan dan penolakan G1 dijalankan sebagai putaran agen (`agent/pilot.py`). Gemini memilih satu alat per langkah lewat function calling: membaca stok, memeriksa dokumen, memeriksa peta, mengusulkan kontak atau kunjungan, atau meminta arahan. Kode menolak pilihan yang melanggar urutan, kelayakan, atau jumlah kg, lalu Gemini memperbaikinya. Tidak ada alat untuk menyetujui G1, G2, atau G3.
+- Gemini dibatasi 30 permintaan per sesi dan 300 per hari (UTC). Satu rencana agen dihitung empat permintaan. Satu permintaan dapat memakai sampai tiga percobaan ke Google. Saat kuota habis, aturan lokal tetap berjalan.
 - Lab lokal `api.agent_lab` di port 8041 tetap khusus loopback.
 
 | Variabel | Bawaan | Kegunaan |
 |---|---|---|
 | `GEMINI_API_KEY` | kosong | Kunci server. Jangan ditulis di repo. Tanpa kunci, hanya aturan lokal yang aktif. |
 | `GEMINI_MODEL` | kosong | Nama model, atau daftar berkoma sampai tiga. Daftar dicoba berurutan saat layanan penuh (429, 500, 503, atau waktu habis). |
-| `SIAPEUDR_GEMINI_PER_SESSION` | 12 | Batas permintaan Gemini per pengunjung. |
-| `SIAPEUDR_GEMINI_PER_DAY` | 150 | Batas permintaan Gemini seluruh demo. |
+| `SIAPEUDR_GEMINI_PER_SESSION` | 30 | Batas permintaan Gemini per pengunjung. |
+| `SIAPEUDR_GEMINI_PER_DAY` | 300 | Batas permintaan Gemini seluruh demo. |
 | `SIAPEUDR_SESSIONS` | 200 | Jumlah lab yang disimpan bersamaan. |
 | `SIAPEUDR_SESSION_MINUTES` | 120 | Masa menganggur sebelum lab dilepas. |
 | `PORT` | 8080 | Port server. |

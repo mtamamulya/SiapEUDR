@@ -15,12 +15,12 @@ import {
   SlidersHorizontal,
 } from "@/components/ikon";
 import { approvalSummary } from "@/lib/approval-summary";
-import { getOrders, getActiveApprovals, getLots } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, ORDER_STATUS_LABEL, PRIORITY_LABEL } from "@/lib/format";
 import type { Order, Approval, LotItem, OrderStatus } from "@/lib/types";
 import { coffee, destination, readiness, quantity } from "@/components/overview/shared";
 import { downloadReport } from "@/lib/download";
 import { orderReport } from "@/components/overview/reports";
+import { loadOrders } from "@/components/workspace/muatan";
 import { DestinationMap } from "@/components/overview/Panels";
 import {
   Heading,
@@ -30,15 +30,6 @@ import {
   OrderStatusLabel,
   useResource,
 } from "@/components/workspace/Common";
-
-async function loadOrders() {
-  const [orders, lots, approvals] = await Promise.all([
-    getOrders(),
-    getLots().catch(() => null),
-    getActiveApprovals().catch(() => null),
-  ]);
-  return { orders, lots, approvals };
-}
 
 function OrderRecord({
   order,

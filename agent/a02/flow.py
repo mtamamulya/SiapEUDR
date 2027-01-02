@@ -17,6 +17,7 @@ class State(TypedDict,total=False):
     lots:list
     snapshot_id:str
     documents:dict
+    geo:dict
     totals:dict
 
 

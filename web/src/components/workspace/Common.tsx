@@ -120,10 +120,21 @@ export function Unavailable({
 }
 
 // Hasil terakhir tiap pemuat, agar perpindahan halaman langsung menampilkan isi lalu memperbaruinya.
-// Dikosongkan saat pengguna keluar supaya data tidak terbawa ke orang berikutnya.
+// Dikosongkan saat keputusan berubah, dan saat pengguna berganti supaya data tidak terbawa ke orang berikutnya.
 let kept = new WeakMap<object, unknown>();
 if (typeof window !== "undefined") {
-  window.addEventListener("siapeudr:signed-out", () => { kept = new WeakMap(); });
+  for (const event of ["siapeudr:signed-out", "siapeudr:changed"]) {
+    window.addEventListener(event, () => { kept = new WeakMap(); });
+  }
+}
+
+/** Ambil data halaman lain lebih dulu saat peramban senggang. Kegagalan ditangani halaman itu sendiri. */
+export async function warm(loaders: (() => Promise<unknown>)[]) {
+  for (const load of loaders) {
+    if (kept.has(load)) continue;
+    const store = kept;
+    await load().then((data) => { if (!store.has(load)) store.set(load, data); }).catch(() => undefined);
+  }
 }
 
 // The caller provides a stable loader, with no fallback to demo records on API errors.

@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
-from agent import a01
+from agent import a01, pilot
 from agent.a02.draft import DEMO, FIELDS, normalize
 from agent.a03.service import digest
 from agent.a04.service import answer
@@ -23,6 +23,7 @@ from api.workspace import EXAMPLE, FIELD, MANAGER, Workspace, Conflict
 
 ORIGIN = "http://127.0.0.1:3041"
 READ_REPLY = ("INSPECT", "INSPECT_CONTACT")
+PLANNING = ("CONFIRM", "REJECT")
 
 
 class Instruction(StrictInput):
@@ -53,16 +54,24 @@ class Lab:
         self.last = None
         self.start(EXAMPLE)
 
-    def start(self, draft):
+    def start(self, draft, ask=None):
+        self.install(self.prepare(draft, ask))
+
+    @staticmethod
+    def prepare(draft, ask=None):
         # Sesi baru hanya saat lab mulai atau setelah konfirmasi draf.
         folder = TemporaryDirectory(prefix="siap-agen-")
         try:
             space = Workspace(Path(folder.name) / "lab.sqlite")
             oid = space.create(MANAGER, draft, uuid4().hex)["id"]
-            space.confirm(MANAGER, oid, dict(order_id=oid, version=1, decision="CONFIRM"))
+            space.confirm(MANAGER, oid, dict(order_id=oid, version=1, decision="CONFIRM"), ask)
         except Exception:
             folder.cleanup()
             raise
+        return folder, space, oid
+
+    def install(self, prepared):
+        folder, space, oid = prepared
         old = getattr(self, "folder", None)
         self.folder, self.space, self.oid = folder, space, oid
         self.clarification = None
@@ -87,7 +96,7 @@ class Lab:
                           stage=session["stage"], cases=cases, events=w.trace(MANAGER, oid, 0),
                           clarification=self.clarification, gemini_model=language.settings()[1].split(",")[0] or None,
                           paused=None, inspecting=self.inspecting,
-                          gate={k: gate[k] for k in ("gate", "revision", "mode") if k in gate} if gate else None,
+                          gate={k: gate[k] for k in ("gate", "revision", "mode", *(("reason", "model") if "model" in gate else ())) if k in gate} if gate else None,
                           action=None, proofs={}, plans=[], selected=None, package=None, delta=None,
                           available=inventory["ready"], reserve_date=None)
             if session["action"]:
@@ -121,8 +130,9 @@ class Lab:
                 return self.snapshot()
             if cmd.token != self.token:
                 raise Conflict("Sesi berubah")
-            if cmd.action not in READ_REPLY and (cmd.engine != "local" or cmd.reply or cmd.sample_pin):
-                raise HTTPException(422, "Model hanya digunakan untuk penafsiran teks.")
+            if cmd.action not in READ_REPLY and (cmd.reply or cmd.sample_pin
+                    or (cmd.engine != "local" and cmd.action not in PLANNING)):
+                raise HTTPException(422, "Model hanya digunakan untuk penafsiran teks dan penyusunan rencana.")
             if self.space.db.get(self.oid)["action"]:
                 state = self.space.store.status(self.oid)
                 if (state["paused"] or state["inflight"]) and cmd.action != "RESUME":
@@ -131,23 +141,38 @@ class Lab:
                 draft, missing = normalize(cmd.values or {})
                 if missing or set(cmd.values or {}) != set(FIELDS) or draft != EXAMPLE:
                     raise HTTPException(422, "Hanya contoh DE-01 lengkap yang dapat dijalankan di lab.")
-                self.start(draft)
-            elif cmd.action in READ_REPLY:
+                if cmd.engine == "local":
+                    self.start(draft)
+            thinking = cmd.engine == "gemini" and (cmd.action == "CONFIRM" or self.replanning(cmd))
+            if cmd.action in READ_REPLY or thinking:
                 self.inspecting = True
+            elif cmd.action == "CONFIRM":
+                pass
             else:
                 with self.space.db.tx():
                     self.perform(cmd)
                 self.token = uuid4().hex
-            if cmd.action not in READ_REPLY:
+            if not self.inspecting:
                 self.last = fingerprint
                 return self.snapshot()
         # Lepaskan kunci dan transaksi saat menunggu jaringan. Mutasi kedua ditolak.
         try:
-            result = self.inspect_reply(cmd)
+            result = self.plan(cmd) if thinking else self.inspect_reply(cmd)
         except Exception:
             with self.lock:
                 self.inspecting = False
             raise
+        if thinking:
+            with self.lock:
+                self.inspecting = False
+                if cmd.action == "CONFIRM":
+                    self.install(result)
+                else:
+                    with self.space.db.tx():
+                        self.perform(cmd, result)
+                    self.token = uuid4().hex
+                self.last = fingerprint
+                return self.snapshot()
         with self.lock:
             self.inspecting = False
             self.clarification = result
@@ -155,7 +180,32 @@ class Lab:
             self.token = uuid4().hex
             return self.snapshot()
 
-    def perform(self, cmd):
+    def replanning(self, cmd):
+        """Hanya penolakan G1 yang meminta rencana baru dari Gemini, paling banyak dua kali."""
+        gate = self.space.pending(self.oid)
+        if cmd.action != "REJECT" or not gate or gate["gate"] != "G1" or gate["revision"] > 2:
+            return False
+        if not cmd.reason.strip():
+            raise HTTPException(422, "Isi alasan keputusan pengurus.")
+        return True
+
+    def charge(self):
+        """Lab lokal tidak memiliki kuota."""
+
+    def plan(self, cmd):
+        """Gemini memilih alat dan usulan. Penerapan tetap lewat perform dan gerbang G1."""
+        if cmd.action == "CONFIRM":
+            language.credentials("")
+            self.charge()
+            return language.think("", lambda ask: self.prepare(EXAMPLE, ask))
+        reason = cmd.reason.strip()
+        language.credentials(reason)
+        self.charge()
+        session = self.space.db.get(self.oid)
+        lots = self.space.source.read(session["order"])[1]
+        return language.think(reason, lambda ask: pilot.replan(ask, session, lots, reason))
+
+    def perform(self, cmd, plan=None):
         w, oid = self.space, self.oid
         gate, action, reason = w.pending(oid), cmd.action, cmd.reason.strip()
         if action in ("REJECT", "ACCEPT", "RETURN") and not reason:
@@ -187,7 +237,7 @@ class Lab:
             w.store.apply(oid, "decision", answer(gate, action, reason), MANAGER.role)
             return
         body = {k: gate[k] for k in ("subject_id", "revision", "order_version")}
-        w.decide(MANAGER, "sim-" + gate["subject_id"], dict(body, decision=action, reason=reason), cmd.token)
+        w.decide(MANAGER, "sim-" + gate["subject_id"], dict(body, decision=action, reason=reason), cmd.token, plan)
 
     def inspect_reply(self, cmd):
         """C03 menyajikan hasil A01 dalam cakupan penugasan yang sudah disetujui."""

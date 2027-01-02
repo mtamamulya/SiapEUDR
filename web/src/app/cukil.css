@@ -191,6 +191,7 @@
 
 @media (max-width: 1010px) {
   .p-hero::before { width: 74%; }
+  .p-pembuka h1 { font-size: 78px; }
   .p-gudang, .p-aturan .p-bagian { grid-template-columns: minmax(0, 1fr); }
   .p-jawab > p:not(.p-angka) { min-height: 0; }
 }
@@ -210,6 +211,7 @@
   .p-tepi { height: 20px; }
   .p-hero { min-height: 100svh; background-image: linear-gradient(180deg, #06372f00 0%, #06372f2b 22%, #06372fd9 52%, #06372f 78%), url("/assets/gayo/highlands.webp"); background-size: auto, auto 74%; background-position: 0 0, 72% 0; }
   .p-pembuka { margin-bottom: 0; padding-block: 190px 56px; }
+  .p-pembuka h1 { font-size: clamp(46px, 13.4vw, 72px); }
   .p-pembuka > p { font-size: 17px; margin-block: 18px 24px; }
   .p-stok { padding-block: 52px 84px; }
   .p-aturan, .p-kerja { padding-block: 54px 78px; }
