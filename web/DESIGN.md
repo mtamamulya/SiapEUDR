@@ -8,7 +8,7 @@ Pembuka dan empat langkah cara kerja memakai `position: sticky`, jadi panel beri
 
 ## Ikon
 
-Semua ikon berasal dari [Phosphor Icons](https://phosphoricons.com) (MIT) dengan ketebalan regular, lewat satu berkas, yaitu `src/components/ikon.tsx`. Pakai ikon hanya bila membantu orang mengenali menu, tindakan, atau status.
+Semua ikon berasal dari [Phosphor Icons](https://phosphoricons.com) (MIT) lewat satu berkas, yaitu `src/components/ikon.tsx`. Ikon di bawah 28 px memakai garis bold agar tegas, ikon yang lebih besar memakai regular, dan menu aktif memakai versi fill. Asisten AI memakai robot, Stok dan kebun memakai tanaman. Pakai ikon hanya bila membantu orang mengenali menu, tindakan, atau status.
 
 ## Gerak
 

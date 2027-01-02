@@ -33,6 +33,8 @@ export const simpanProfil = (name: string, cooperative: string) => kirim<UserMe>
 export const gantiSandi = (password: string, new_password: string) => kirim<UserMe>("sandi", { password, new_password });
 export const hapusAkun = (password: string) => kirim<null>("hapus", { password });
 export const ulangSimulasi = () => kirim<null>("ulang");
+export type InfoSesi = { persistent: boolean; joined_at: string | null; quota: { left: number; limit: number } };
+export const infoSesi = () => kirim<InfoSesi>("sesi", undefined, "GET");
 export const infoAkun = () => kirim<{ persistent: boolean }>("info", undefined, "GET");
 
 /** Hanya alamat di dalam aplikasi, agar tautan masuk tidak bisa dipakai untuk mengalihkan orang ke situs lain. */

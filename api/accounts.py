@@ -209,6 +209,13 @@ def add_accounts(app, accounts, visitors, demo_cookie, demo_pattern):
     def info():
         return dict(persistent=accounts.store.persistent)
 
+    @app.get("/auth/sesi")
+    def session(request: Request):
+        """Isi halaman Akun yang tidak ada di /v1/me."""
+        lab, user = current(request), identity(request)[1]
+        return dict(persistent=accounts.store.persistent, joined_at=user["created_at"].isoformat() if user else None,
+                    quota=dict(left=visitors.budget.left(lab), limit=visitors.budget.per_session))
+
     @app.post("/auth/demo")
     def demo(request: Request, response: Response):
         if not demo_pattern.fullmatch(request.cookies.get(demo_cookie, "")):

@@ -49,6 +49,12 @@ class Budget:
             lab.asked += cost
             self.used += cost
 
+    def left(self, lab):
+        """Sisa yang benar-benar bisa dipakai sesi ini, termasuk batas harian seluruh demo."""
+        with self.lock:
+            used = self.used if self.day == self.today() else 0
+            return max(0, min(self.per_session - lab.asked, self.per_day - used))
+
 
 class VisitorLab(Lab):
     """Lab satu pengunjung. `save` dipasang untuk akun agar progresnya ikut tersimpan."""

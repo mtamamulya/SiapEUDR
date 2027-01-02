@@ -1,19 +1,20 @@
-// Satu pintu untuk semua ikon. Gambarnya dari Phosphor Icons (MIT), satu gaya dan satu ketebalan garis.
+// Satu pintu untuk semua ikon. Gambarnya dari Phosphor Icons (MIT), satu gaya. Ikon kecil memakai garis tebal agar
+// tetap tegas, ikon besar memakai garis biasa, dan menu aktif memakai versi terisi.
 import type { Icon, IconProps } from "@phosphor-icons/react";
 import {
   ArrowCounterClockwiseIcon, ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, ArrowsClockwiseIcon, BellIcon,
   CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpDownIcon, ChartBarIcon,
-  ChartPieSliceIcon, CheckIcon, CircleNotchIcon, ClipboardTextIcon, CoffeeBeanIcon, CornersOutIcon,
+  ChartPieSliceIcon, CheckIcon, CircleNotchIcon, ClipboardTextIcon, RobotIcon, CornersOutIcon,
   DownloadSimpleIcon, EraserIcon, EyeIcon, EyeSlashIcon, FileMagnifyingGlassIcon, FileTextIcon, FilesIcon,
-  FlaskIcon, GitBranchIcon, GlobeIcon, InfoIcon, ListChecksIcon, ListIcon, LockIcon, MagnifyingGlassIcon,
-  MapPinAreaIcon, MapPinIcon, MapTrifoldIcon, NotePencilIcon, PackageIcon, PlusIcon, SealCheckIcon,
+  FlaskIcon, GitBranchIcon, GlobeIcon, InfoIcon, ListIcon, LockIcon, MagnifyingGlassIcon,
+  MapPinAreaIcon, MapPinIcon, PlantIcon, NotePencilIcon, PackageIcon, PlusIcon, SealCheckIcon,
   SignOutIcon, SlidersHorizontalIcon, SquaresFourIcon, StackIcon, TrashIcon, TreeStructureIcon,
   UploadSimpleIcon, UserCheckIcon, UserCircleIcon, XIcon,
 } from "@phosphor-icons/react/dist/ssr";
 
 function ikon(Gambar: Icon, arah?: "kiri" | "kanan") {
   function Ikon({ size = 24, className, ...rest }: IconProps) {
-    return <Gambar size={size} weight="regular" aria-hidden={rest["aria-label"] ? undefined : true} data-arah={arah} {...rest}
+    return <Gambar size={size} weight={Number(size) >= 28 ? "regular" : "bold"} aria-hidden={rest["aria-label"] ? undefined : true} data-arah={arah} {...rest}
       className={"ikon" + (className ? " " + className : "")} />;
   }
   return Ikon;
@@ -39,9 +40,9 @@ export const List = ikon(ListIcon);
 export const SlidersHorizontal = ikon(SlidersHorizontalIcon);
 export const Scan = ikon(CornersOutIcon);
 export const Layers = ikon(StackIcon);
-export const Sparkles = ikon(CoffeeBeanIcon);
+export const Sparkles = ikon(RobotIcon);
 export const LayoutDashboard = ikon(SquaresFourIcon);
-export const Map = ikon(MapTrifoldIcon);
+export const Map = ikon(PlantIcon);
 export const Package = ikon(PackageIcon);
 export const PackageOpen = ikon(PackageIcon);
 export const PackageSearch = ikon(MagnifyingGlassIcon);
@@ -57,7 +58,7 @@ export const FileCheck2 = ikon(SealCheckIcon);
 export const FileSearch = ikon(FileMagnifyingGlassIcon);
 export const Files = ikon(FilesIcon);
 export const ClipboardList = ikon(ClipboardTextIcon);
-export const ClipboardCheck = ikon(ListChecksIcon);
+export const ClipboardCheck = ikon(ClipboardTextIcon);
 export const ClipboardPaste = ikon(ClipboardTextIcon);
 export const NotebookPen = ikon(NotePencilIcon);
 export const CalendarDays = ikon(CalendarBlankIcon);

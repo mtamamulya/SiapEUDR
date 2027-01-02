@@ -56,6 +56,20 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(self.register("ama.uji")[1].status_code, 409)
         self.assertNotIn(SANDI, str(self.store.users))
 
+    def test_session_details(self):
+        self.assertEqual(self.client().get("/auth/sesi").status_code, 401)
+        a, _ = self.register()
+        before = a.get("/auth/sesi").json()
+        self.assertEqual((before["persistent"], before["quota"]), (False, dict(left=2, limit=2)))
+        self.assertEqual(before["joined_at"], self.store.user("ama.uji")["created_at"].isoformat())
+        self.visitors.budget.take(next(iter(self.visitors.seats.values())).lab)
+        self.assertEqual(a.get("/auth/sesi").json()["quota"]["left"], 1)
+        self.visitors.budget.used = self.visitors.budget.per_day  # batas harian ikut dihitung
+        self.assertEqual(a.get("/auth/sesi").json()["quota"]["left"], 0)
+        demo = self.client()
+        demo.post("/auth/demo")
+        self.assertIsNone(demo.get("/auth/sesi").json()["joined_at"])
+
     def test_logout_expiry_and_reset(self):
         a, _ = self.register()
         token = a.cookies[COOKIE]

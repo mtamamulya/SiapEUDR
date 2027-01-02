@@ -7,12 +7,10 @@ import { warm } from "@/components/workspace/Common";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ArrowUpRight,
   Bell,
   ChevronDown,
   CircleUserRound,
   ClipboardCheck,
-  FlaskConical,
   LayoutDashboard,
   LoaderCircle,
   LogOut,
@@ -22,6 +20,8 @@ import {
   Sparkles,
   X,
 } from "@/components/ikon";
+import { readAgent, type Snapshot } from "@/lib/api/agent";
+import { hasil, langkah, tahap } from "@/components/agent/aktivitas";
 import { getMe, IS_SYNTHETIC, USE_TEAM, getActiveApprovals } from "@/lib/api";
 import { keluar, ulangSimulasi } from "@/lib/api/akun";
 import { TeamLogin, SignOut } from "./TeamSession";
@@ -91,15 +91,42 @@ function AccountMenu({ user, close }: { user: UserMe; close: () => void }) {
   );
 }
 
+/** Isi lonceng: keputusan yang menunggu, lalu tiga langkah agen terakhir. */
+function Kabar({ open, alerts, failed, retry, close }: { open: boolean; alerts: Approval[]; failed: boolean; retry: () => void; close: () => void }) {
+  const [agen, setAgen] = useState<Snapshot>();
+  useEffect(() => {
+    if (!open || !AGENT_LAB) return;
+    let live = true;
+    readAgent().then((data) => { if (live) setAgen(data); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [open, alerts]);
+  return <>
+    {failed ? <button className="g-btn" onClick={retry}>Coba muat ulang</button>
+      : alerts.length ? alerts.map((a) => (
+        <Link key={a.id} className="k-perlu" onClick={close}
+          href={AGENT_LAB ? "/agen" : "/ringkasan?order=" + encodeURIComponent(a.order_id) + "&review=" + encodeURIComponent(a.id)}>
+          <b aria-hidden>{/^G\d$/.test(a.gate) ? a.gate : "!"}</b>
+          <span><strong>{a.summary.replace(/^Simulasi · /, "")}</strong><small>Menunggu keputusanmu. Tenggat {formatDateId(a.due_on).replaceAll(" ", "\u00a0")}.</small></span>
+        </Link>))
+      : <p>Tidak ada keputusan yang menunggu{agen ? ". Status pesanan: " + tahap(agen).toLowerCase() : ""}.</p>}
+    {agen && agen.events.length > 0 && <div className="k-langkah">
+      <h3>Langkah agen terakhir</h3>
+      <ol>{agen.events.slice(-3).reverse().map((e) => <li key={e.seq}><strong>{langkah(e)[0]}</strong><small>{hasil(e)}</small></li>)}</ol>
+      <Link className="k-semua" href="/agen#aktivitas" onClick={close}>Lihat semua aktivitas</Link>
+    </div>}
+  </>;
+}
+
 function Header({ user }: { user: UserMe }) {
   const path = usePathname();
   const [alerts, setAlerts] = useState<Approval[]>([]);
   const [loadProfile, reload] = useState(0);
   const [noticeError, setNoticeError] = useState(false);
-  const [open, setOpen] = useState<"profile" | "inbox" | null>(null);
+  const [open, setOpen] = useState<"profile" | "inbox" | "data" | null>(null);
   const controls = useRef<HTMLDivElement>(null);
   const inbox = useRef<HTMLButtonElement>(null);
   const profile = useRef<HTMLButtonElement>(null);
+  const about = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     let live = true;
     if (user.role !== "MANAGER") return;
@@ -127,7 +154,7 @@ function Header({ user }: { user: UserMe }) {
     }
     function escape(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        (open === "inbox" ? inbox : profile).current?.focus();
+        (open === "inbox" ? inbox : open === "data" ? about : profile).current?.focus();
         setOpen(null);
       }
     }
@@ -180,7 +207,7 @@ function Header({ user }: { user: UserMe }) {
               transitionTypes={at === index ? undefined : [index > at ? "maju" : "mundur"]}
               onClick={() => setOpen(null)}
             >
-              <Icon aria-hidden size={22} />
+              <Icon aria-hidden size={22} weight={at === index ? "fill" : "bold"} />
               {title}
               {at === index && <i className="g-tanda" aria-hidden />}
             </Link>
@@ -188,10 +215,9 @@ function Header({ user }: { user: UserMe }) {
         </nav>
         <div ref={controls} className="g-account">
           {IS_SYNTHETIC && (
-            <span className="g-demo">
-              <FlaskConical size={17} aria-hidden />
+            <button ref={about} className="g-demo" aria-expanded={open === "data"} onClick={() => setOpen(open === "data" ? null : "data")}>
               {LOCAL_LAB ? "Lab sintetis · baca" : "Data simulasi"}
-            </span>
+            </button>
           )}
           {user.role === "MANAGER" && (
             <button
@@ -201,8 +227,8 @@ function Header({ user }: { user: UserMe }) {
               aria-expanded={open === "inbox"}
               onClick={() => setOpen(open === "inbox" ? null : "inbox")}
             >
-              <Bell size={23} aria-hidden />
-              {alerts.length > 0 && <i>{alerts.length}</i>}
+              <Bell size={24} aria-hidden />
+              {alerts.length > 0 && <b aria-hidden>{alerts.length}</b>}
             </button>
           )}
           <button
@@ -215,6 +241,10 @@ function Header({ user }: { user: UserMe }) {
             <span>{initials || <CircleUserRound size={20} />}</span>
             <ChevronDown aria-hidden size={14} />
           </button>
+          {IS_SYNTHETIC && <section className="g-pop k-data" aria-label="Tentang data simulasi" data-open={open === "data"} inert={open !== "data"}>
+            <strong>Semua data di sini contoh</strong>
+            <p>Pesanan, lot, petani, dan kebun dibuat untuk demo. Keputusanmu hanya mengubah simulasi milikmu sendiri, dan tidak ada pesan yang dikirim ke petani.</p>
+          </section>}
           <section className="g-pop" aria-label="Akun" data-open={open === "profile"} inert={open !== "profile"}>
             <div className="k-orang">
               <span aria-hidden><CircleUserRound size={34} /></span>
@@ -234,31 +264,7 @@ function Header({ user }: { user: UserMe }) {
                 <X size={17} />
               </button>
             </div>
-            {noticeError ? (
-              <button className="g-btn" onClick={() => reload((v) => v + 1)}>
-                Coba muat ulang
-              </button>
-            ) : alerts.length ? (
-              alerts.map((a) => (
-                <Link
-                  key={a.id}
-                  href={
-                    AGENT_LAB ? "/agen" : "/ringkasan?order=" + encodeURIComponent(a.order_id) + "&review=" + encodeURIComponent(a.id)
-                  }
-                  onClick={() => setOpen(null)}
-                >
-                  <strong>
-                    {a.summary}
-                    <ArrowUpRight size={16} />
-                  </strong>
-                  <small>
-                    {a.gate} · Tenggat {formatDateId(a.due_on)}
-                  </small>
-                </Link>
-              ))
-            ) : (
-              <p>Belum ada keputusan yang menunggu.</p>
-            )}
+            <Kabar open={open === "inbox"} alerts={alerts} failed={noticeError} retry={() => reload((v) => v + 1)} close={() => setOpen(null)} />
           </section>
         </div>
       </div>
