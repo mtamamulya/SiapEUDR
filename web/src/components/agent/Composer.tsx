@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
 import { parseDraft, type Draft, type Instruction, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
+import { EngineSwitch } from "./EngineSwitch";
 
 const labels: Record<keyof Draft, string> = {
   buyer_alias: "Alias pembeli", country: "Kode negara", commodity: "Komoditas", grade: "Mutu",
@@ -40,15 +41,10 @@ export function Composer({data, busy, run, start, engine, choose, reading, setRe
         input.current?.focus();
       }}>{text === data.example ? "Kosongkan" : "Isi contoh"}</button>
     </header>
-    <div className="a-engine" role="group" aria-label="Pembaca instruksi dan balasan petani">
-      <button disabled={busy || !data.gemini_model} aria-pressed={engine === "gemini"} onClick={() => choose("gemini")}>
-        Gemini
-      </button>
-      <button disabled={busy} aria-pressed={engine === "local"} onClick={() => choose("local")}>Aturan lokal</button>
-    </div>
+    <EngineSwitch data={data} engine={engine} choose={choose} busy={busy} label="Pembaca instruksi" />
     <p className="a-source">{!data.gemini_model ? "Gemini belum dikonfigurasi. Muat ulang setelah server siap." :
-      engine === "gemini" ? "Instruksi dan balasan yang kamu minta periksa dikirim ke Google. Gunakan teks sintetis saja." :
-      "Instruksi dan balasan diperiksa di komputer ini."}</p>
+      engine === "gemini" ? "Instruksi yang kamu minta baca dikirim ke Google. Gunakan teks sintetis saja." :
+      "Instruksi dibaca dengan aturan tetap di server, tanpa Google."}</p>
     <textarea ref={input} aria-label="Instruksi pesanan sintetis" maxLength={900} value={text} disabled={reading}
       onChange={event => setText(event.target.value)} placeholder="Misalnya, siapkan 10 ton Arabika mutu A untuk DE-01 di Jerman…" />
     <div className="g-flex"><span>{engine === "gemini" ? data.gemini_model : "Pembaca lokal"}</span>

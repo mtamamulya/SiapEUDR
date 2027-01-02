@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "lucide-react";
-import { fileURL, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
+import { fileURL, type Command, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatIdr, formatKg } from "@/lib/format";
+import { countProofs } from "./FollowUps";
 
-type Props = {data: Snapshot; busy: boolean; run: (command: Command) => void; engine: Engine};
+type Props = {data: Snapshot; busy: boolean; run: (command: Command) => void};
 const strategy = {INCLUSIVE: "Inklusif", FAST: "Cepat", BALANCED: "Seimbang"};
-const proofStatus = {PENDING_REVIEW: "Perlu validasi", ACCEPT: "Diterima", REJECT: "Dikembalikan"};
 
 function Cases({data}: {data: Snapshot}) {
   return <details className="a-cases">
@@ -20,83 +20,15 @@ function Cases({data}: {data: Snapshot}) {
   </details>;
 }
 
-function ReplyCheck({data, run, engine}: Props) {
-  const open = data.cases.flatMap(c => c.lot_ids).filter(code => data.proofs[code] !== "ACCEPT").sort();
-  const result = data.clarification;
-  const [lot, setLot] = useState(result && open.includes(result.lot) ? result.lot : open[0]);
-  const [reply, setReply] = useState("");
-  const [pin, setPin] = useState(false);
-  const field = data.action === "FIELD_TASK";
-  return <details className="a-cases a-clarify" open>
-    <summary>Tafsirkan balasan petani <ChevronDown size={17} /></summary>
-    <label>{field ? "Lot dalam tugas lapangan" : "Lot dalam kontak simulasi"}
-      <select value={lot} onChange={e => { setLot(e.target.value); setPin(false); setReply(""); }}>
-        {open.map(code => <option key={code}>{code}</option>)}
-      </select>
-    </label>
-    <label>Balasan sintetis tanpa data pribadi
-      <textarea maxLength={500} value={reply} placeholder="Misalnya, surat baru bisa saya serahkan minggu depan…"
-        onChange={e => setReply(e.target.value)} />
-    </label>
-    {lot === "L085" && <label className="a-pin"><input type="checkbox" checked={pin}
-      onChange={e => setPin(e.target.checked)} /> Sertakan pin simulasi R02 untuk pemeriksaan peta lokal</label>}
-    <p className="a-note">{engine === "gemini" ? "Balasan sintetis dan ringkasan kasus dikirim ke Google tanpa koordinat pin." :
-      "Aturan lokal hanya membantu klarifikasi lokasi. Ubah pembaca di panel instruksi untuk memakai Gemini."}</p>
-    <div className="a-actions">
-      <button className="g-btn" disabled={!reply.trim() || (engine === "gemini" && !data.gemini_model)}
-        onClick={() => run({action: field ? "INSPECT" : "INSPECT_CONTACT", lots: [lot], reply, engine, sample_pin: pin})}>
-        {engine === "gemini" ? "Periksa dengan Gemini" : "Periksa secara lokal"}
-      </button>
-      <button className="g-link" onClick={() => setReply(pin ? "Ini pin dari ponsel saya. Kayaknya tadi masih di rumah." :
-        lot === "L089" ? "Saya belum bisa menyerahkan surat sebelum minggu depan." :
-        "Titik kemarin tempat jemur, kebun saya di seberang sungai.")}>
-        Isi contoh
-      </button>
-    </div>
-    {result && result.lot === lot && <div role="status">
-      <p><strong>{result.lot} · {result.flag_old_pin ? "Tinjau pin lama" : "Hasil pemeriksaan terakhir"}</strong><br />{result.summary}</p>
-      {result.pin_inside !== null && <p>Peta lokal · Pin uji {result.pin_inside ? "di dalam" : "di luar"} poligon.</p>}
-      {result.follow_up && <p>{result.follow_up}</p>}
-      {result.question && <p>Draf klarifikasi · “{result.question}”</p>}
-      <p className="a-note">{result.model ?? "Aturan lokal"} · {result.action} · Poligon dan stok tetap. Kontak baru perlu G1 tersendiri.</p>
-    </div>}
-  </details>;
-}
-
-function Evidence({data, run, busy, engine}: Props) {
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [reason, setReason] = useState("");
-  const lots = data.cases.flatMap(c => c.lot_ids);
-  const missing = lots.filter(lot => !data.proofs[lot] || data.proofs[lot] === "REJECT");
-  const pending = lots.filter(lot => data.proofs[lot] === "PENDING_REVIEW");
+function Progress({data}: {data: Snapshot}) {
+  const count = countProofs(data);
   return <>
-    <h2>{pending.length ? "Periksa bukti yang masuk" : "Menunggu kelengkapan bukti"}</h2>
-    <p>{data.action === "FIELD_TASK" ? "Satu tugas lapangan disetujui." : "Kontak disimulasikan tanpa mengirim pesan."} Stok siap hanya bertambah setelah pengurus menerima bukti.</p>
-    <ReplyCheck data={data} run={run} busy={busy} engine={engine} />
-    {missing.length > 0 && <button className="g-btn" onClick={() => run({action: "SUBMIT", lots: missing})}>
-      Simulasikan {missing.length} bukti masuk</button>}
-    {pending.length > 0 && <label className="a-all"><input type="checkbox" checked={chosen.length === pending.length}
-      onChange={e => setChosen(e.target.checked ? pending : [])} /> Pilih semua bukti tertunda</label>}
-    <div className="a-checks">{data.cases.map(row => row.lot_ids.map(lot => {
-      const status = data.proofs[lot];
-      return <label key={lot}>
-        <input type="checkbox" disabled={status !== "PENDING_REVIEW"} checked={chosen.includes(lot) || status === "ACCEPT"}
-          onChange={e => setChosen(e.target.checked ? [...chosen, lot] : chosen.filter(code => code !== lot))} />
-        <span><strong>{lot}</strong> · {row.farmer_id} · {formatKg(row.potential_kg)}</span>
-        <small>{proofStatus[status] ?? "Belum masuk"}</small>
-      </label>;
-    }))}</div>
-    {pending.length > 0 && <>
-      <label className="a-reason">Alasan keputusan
-        <input value={reason} maxLength={250} onChange={e => setReason(e.target.value)} placeholder="Contoh, bukti simulasi cocok dengan lot." />
-      </label>
-      <div className="a-actions">
-        <button className="g-btn g-primary" disabled={!chosen.length || !reason.trim()}
-          onClick={() => run({action: "ACCEPT", lots: chosen, reason})}><Check />Terima {chosen.length} bukti</button>
-        <button className="g-btn" disabled={!chosen.length || !reason.trim()}
-          onClick={() => run({action: "RETURN", lots: chosen, reason})}>Kembalikan</button>
-      </div>
-    </>}
+    <h2>{count.pending ? count.pending + " bukti perlu diperiksa" : "Menunggu bukti dari petani"}</h2>
+    <p><b>{count.accepted} dari {count.total} bukti diterima.</b> {data.action === "FIELD_TASK" ? "Satu tugas lapangan disetujui." :
+      "Kontak disimulasikan tanpa mengirim pesan."} Stok siap hanya bertambah setelah pengurus menerima bukti.</p>
+    <p>{data.available < data.order.target_kg ? "Masih kurang " + formatKg(data.order.target_kg - data.available) +
+      " untuk pesanan ini. Agen menyusun pilihan lot setelah stok cukup." : "Stok sudah cukup."}</p>
+    <div className="a-actions"><Link className="g-btn g-primary" href="/tugas">Buka tugas petani <ArrowRight /></Link></div>
   </>;
 }
 
@@ -166,7 +98,7 @@ export function Recommendation(props: Props) {
       <p className="a-note">{field ? "Belum ada tugas yang dibuat. Tolak untuk menghentikan tindak lanjut." :
         "Kontak hanya disimulasikan. Jika ditolak, agen akan mengusulkan tugas lapangan."}</p>
     </>}
-    {stage === "WAITING_DATA" && <Evidence {...props} />}
+    {stage === "WAITING_DATA" && <Progress data={data} />}
     {stage === "WAIT_G2" && <Plans {...props} />}
     {stage === "WAIT_CONFIRM_DATE" && data.reserve_date && <>
       <h2>Majukan tenggat ke {formatDateId(data.reserve_date)}?</h2>

@@ -9,6 +9,7 @@ import { ONLINE_LAB } from "@/lib/api/http-client";
 import { formatDateId, formatKg } from "@/lib/format";
 import { quantity, destination, coffee } from "@/components/overview/shared";
 import { Composer } from "./Composer";
+import { FollowUps } from "./FollowUps";
 import { Recommendation } from "./Recommendation";
 
 const tools = {
@@ -131,11 +132,13 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       <p>Stok tetap. Melanjutkan sesi hanya memeriksa status. Setelah itu kamu bisa mencoba ulang balasan.</p>
       <button className="g-link" disabled={working} onClick={() => run({action:"RESUME"})}>Lanjutkan sesi</button>
     </div>}
-    {data && <div className="a-layout">
+    {data && tasks && <FollowUps key={[data.order.id, data.stage, JSON.stringify(data.proofs)].join("/")}
+      data={data} run={run} busy={locked} engine={engine} choose={choose} />}
+    {data && !tasks && <div className="a-layout">
       <section className="g-panel a-order" aria-label="Tinjauan pesanan" aria-busy={working}>
         <OrderSummary data={data} />
         <Recommendation key={[data.order.id, data.stage, data.gate?.revision, JSON.stringify(data.proofs)].join("/")}
-          data={data} run={run} busy={locked} engine={engine} />
+          data={data} run={run} busy={locked} />
       </section>
       <aside>
         <Composer key={data.order.id} data={data} run={run} busy={locked} start={newOrder}

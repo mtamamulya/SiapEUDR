@@ -113,6 +113,10 @@
 .a-checks label, .a-all, .a-file { min-height: 46px; border-bottom: 1px solid var(--g-rule); font-size: 14px; cursor: pointer; }
 .a-checks small { margin-left: auto; font-size: 13px; }
 .a-all { font-weight: 580; }
+.a-proof { padding: 3px 10px; border-radius: 99px; background: var(--g-pale); color: #43584e; white-space: nowrap; }
+.a-proof.is-pending_review { background: #fcf0d6; color: #80510f; }
+.a-proof.is-accept { background: #e4f2e5; color: #1c6a48; }
+.a-proof.is-reject { background: #fde9df; color: #8a390b; }
 .a-recommend [type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; }
 .a-file { cursor: auto; padding-block: 10px; }
 .a-file small { display: block; color: var(--g-muted); font-size: 13px; }
@@ -133,6 +137,7 @@
 @media (max-width: 860px) {
   .a-layout { grid-template-columns: minmax(0,1fr); }
   .a-layout aside { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .a-layout aside.a-single { grid-template-columns: minmax(0,1fr); }
   .a-work { padding-bottom: 24px; }
 }
 @media (max-width: 740px) {
