@@ -120,6 +120,13 @@ class GeminiLab(unittest.TestCase):
         self.assertEqual([c.full_url.split("/")[-1].split(":")[0] for c in calls], ["gemini-utama", "gemini-3.6-flash"] * 2)
         self.google.side_effect = [failure(), failure(), response(dict(**SAMPLE, evidence=QUOTES))]
         self.assertEqual(self.post(DEMO).json()["attempts"], 3)
+        # Cadangan mengosongkan mutu: model utama ditanya lagi, dan jawaban cadangan tetap ada bila ia penuh.
+        blank = dict(SAMPLE, grade="", evidence=dict(QUOTES, grade=""))
+        self.google.side_effect = [failure(), response(blank), response(dict(**SAMPLE, evidence=QUOTES))]
+        self.assertEqual(self.post(DEMO).json()["missing"], [])
+        self.google.side_effect = [failure(), response(blank), failure()]
+        body = self.post(DEMO).json()
+        self.assertEqual((body["model"], len(body["missing"])), ("gemini-3.6-flash", 1))
         self.google.side_effect = [failure(), failure(), TimeoutError()]
         self.assertEqual(self.post(DEMO).status_code, 504)
         self.assertEqual(["thinkingConfig" in json.loads(c.data)["generationConfig"] for c in calls], [False, True] * 2)

@@ -53,6 +53,7 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
         }
     payload={"systemInstruction":{"parts":[{"text":prompt}]},
              "contents":[{"role":"user","parts":[{"text":text}]}],"generationConfig":config}
+    partial = None
     for i, name in enumerate(names):
         if metrics is not None:
             metrics.update(attempts=i + 1, model=name)
@@ -93,14 +94,25 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
             for k in ("quantity","budget","buyer_alias"):
                 if result.get(k,"").casefold() not in text.casefold():
                     result.pop(k,None)
+            # Jawaban model cadangan yang belum lengkap dicek sekali lagi ke model berikutnya.
+            if grounded and 0 < i < len(names) - 1 and not all(result.get(k) for k in FIELDS):
+                partial = result, name
+                continue
             return result
         except urllib.error.HTTPError as e:
             if i == len(names) - 1 or e.code not in (429, 500, 503):
+                if partial:
+                    break
                 raise
         except (TimeoutError, urllib.error.URLError):
             if i == len(names) - 1:
+                if partial:
+                    break
                 raise
         time.sleep(2)
+    if metrics is not None:
+        metrics["model"] = partial[1]
+    return partial[0]
 
 
 def amount(value, money=False):
