@@ -1,0 +1,66 @@
+.ruang { --kain: #17110e; --kain2: #221a15; --kosong: #3a2e27; --ilang: #d9351e; --using: #f5bd1f; --ijo: #2fa35b; --putih: #f8f3e9; --redup: #c9bbab;
+  min-height: 100dvh; background: var(--kain); color: var(--putih); display: grid; grid-template-columns: 216px 1fr; font-size: 17px; line-height: 1.45; accent-color: var(--using); }
+.ruang ::selection { background: var(--using); color: var(--kain); }
+.ruang :is(a, button, input, [role=button]):focus-visible { outline: 3px solid var(--using); outline-offset: 3px; }
+.sisi { position: sticky; top: 0; height: 100dvh; background: var(--ilang); color: #fff; display: flex; flex-direction: column; padding: 28px 34px 28px 24px; z-index: 2; }
+/* Tepi segitiga seperti pinggir kain, memisahkan menu dari isi. */
+.sisi::after { content: ""; position: absolute; inset: 0 -13px 0 auto; width: 26px;
+  background: linear-gradient(135deg, var(--ilang) 33.4%, transparent 0) 13px 0 / 26px 26px, linear-gradient(45deg, var(--ilang) 33.4%, transparent 0) 13px 0 / 26px 26px;
+  background: repeating-conic-gradient(from 45deg at 0 50%, var(--ilang) 0 90deg, transparent 0 360deg) 13px 0 / 13px 26px repeat-y; }
+.nama { font-size: 25px; font-weight: 700; letter-spacing: -.02em; }
+.menu { display: grid; gap: 4px; margin-top: 44px; }
+.menu a { padding: 9px 12px; margin-left: -12px; font-weight: 600; color: #fff; }
+.menu a:hover { background: #b82a16; }
+.menu a[aria-current] { background: var(--kain); color: var(--using); }
+.sim { margin-top: auto; font-size: 15px; }
+.utama { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); gap: 40px; padding: 28px 44px 28px 52px; align-items: center; max-width: 1380px; }
+.gambar { display: grid; justify-items: center; }
+.atas { justify-self: start; }
+.atas h1 { font-size: 29px; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
+.atas p { color: var(--redup); margin-top: 4px; }
+.kain { width: 100%; max-width: min(720px, calc(100dvh - 190px)); display: block; margin-top: 8px; }
+.kain text { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.lot { cursor: pointer; outline: none; }
+.gigi { transition: opacity 160ms ease-out, fill 160ms ease-out; }
+.lot:hover .gigi, .lot[data-pilih] .gigi, .lot:focus-visible .gigi { stroke: #fff; stroke-width: 3.5; paint-order: stroke; }
+.lot[data-redup] { opacity: .32; }
+.baca { font-size: 15px; color: var(--redup); max-width: 56ch; text-align: center; margin-top: 10px; }
+.putus h2 { font-size: 27px; line-height: 1.18; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.putus > p { color: var(--redup); margin-top: 10px; }
+.calon { margin: 20px 0 0; padding: 0; list-style: none; }
+.calon li { display: grid; grid-template-columns: 84px 52px 1fr 68px; gap: 10px; align-items: center; min-height: 44px; padding: 0 8px; margin: 0 -8px; }
+.calon li[data-pilih] { background: var(--kain2); }
+.calon label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 600; }
+.calon input { width: 19px; height: 19px; flex: none; }
+.calon button { color: var(--redup); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #6d5d52; min-height: 44px; text-align: left; cursor: pointer; }
+.calon button:hover { color: #fff; }
+.calon i { height: 12px; background: var(--using); clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 50%, calc(100% - 7px) 100%, 0 100%); transition: opacity 160ms ease-out; }
+.calon li:has(input:not(:checked)) i { opacity: .25; }
+.calon b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.putus .jumlah { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--putih); margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ilang); }
+.jumlah strong { font-size: 29px; letter-spacing: -.015em; font-variant-numeric: tabular-nums; margin-left: auto; }
+.jumlah span:last-child { flex-basis: 100%; text-align: right; color: var(--using); }
+.tombol { display: flex; align-items: center; justify-content: center; margin-top: 18px; min-height: 52px; background: var(--using); color: #17110e; font-weight: 700; font-size: 18px; transition: transform 140ms cubic-bezier(.23,1,.32,1), background 140ms; }
+.tombol:hover { background: #ffd04a; } .tombol:active { transform: scale(.98); }
+.putus .kecil { font-size: 15px; }
+.warna { margin: 24px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 28px; }
+.warna div { display: grid; grid-template-columns: 1fr auto; }
+.warna dt { display: flex; gap: 9px; align-items: center; }
+.warna svg { flex: none; }
+.warna dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.warna div[data-pilih] { grid-column: 1 / -1; order: -1; }
+.warna .arti { white-space: normal; grid-column: 1 / -1; font-weight: 400; color: var(--redup); font-size: 15px; }
+.susul { transition: opacity 200ms ease-out; }
+@media (max-width: 1080px) {
+  .ruang { grid-template-columns: 1fr; padding-bottom: 66px; }
+  .sisi { position: static; height: auto; flex-direction: row; align-items: center; padding: 14px 20px 18px; }
+  .sisi::after { inset: auto 0 -11px 0; width: auto; height: 12px; background: conic-gradient(from -45deg at 50% 100%, var(--ilang) 0 90deg, transparent 0) 0 0 / 24px 12px; transform: scaleY(-1); }
+  .sim { margin: 0 0 0 auto; text-align: right; font-size: 14px; line-height: 1.3; }
+  .menu { position: fixed; inset: auto 0 0; margin: 0; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; background: #0d0907; border-top: 3px solid var(--ilang); }
+  .menu a { margin: 0; padding: 0 2px; min-height: 62px; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.15; }
+  .menu a[aria-current] { background: var(--ilang); color: #fff; }
+  .utama { grid-template-columns: 1fr; padding: 28px 18px 28px; gap: 30px; max-width: 640px; margin: auto; width: 100%; }
+  .atas h1 { font-size: 26px; } .warna { grid-template-columns: 1fr; gap: 12px; }
+  .kain { margin: 12px -8px 0; width: calc(100% + 16px); max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ruang * { transition: none !important; } }
