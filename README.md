@@ -2,13 +2,24 @@
 
 SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot yang asalnya dapat ditelusuri. Skenario demo memakai 100 lot sintetis. Dari 14 ton stok, hanya 8,5 ton yang siap dipertimbangkan saat pesanan 10 ton masuk.
 
-**Status integrasi lokal.** Antarmuka [Gayo](web/README.md) memakai alur C02. [Lab sintetis](api/README.md) menyambungkan B01, A01–A05, K03, K04 dan klien web melalui FastAPI lokal. Pengurus dapat melihat jejak agen dari web. Keputusan dan penerbitan hanya diuji dalam skenario terisolasi. Hasil ini tidak menyatakan kepatuhan EUDR.
+**[Coba demo daring](https://siapeudr.onrender.com)**. Tekan **Coba demo**, tanpa daftar. Server gratis tidur saat sepi, jadi kunjungan pertama bisa menunggu sekitar satu menit.
+
+| Layanan | Dipakai untuk |
+|---|---|
+| Render | Menjalankan web dan API versi daring dalam satu server |
+| Supabase (PostgreSQL) | Akun pengurus, sesi masuk, dan progres pesanan tiap akun di versi daring |
+| Gemini | Memilih alat dan menyusun rencana tindak lanjut, serta membaca instruksi dan balasan petani |
+
+Saat Gemini dipilih, konfirmasi pesanan dan penolakan G1 dijalankan oleh [agen](agent/pilot.py). Gemini memilih satu alat per langkah: membaca stok, memeriksa dokumen, memeriksa peta, mengusulkan kontak atau kunjungan, atau meminta arahan. Kode memeriksa urutan, daftar petani, kelayakan, dan jumlah kg. Agen tidak memiliki alat untuk menyetujui G1, G2, atau G3. Tanpa Gemini, alur yang sama berjalan dengan aturan lokal.
+
+**Status integrasi.** Antarmuka [Gayo](web/README.md) memakai alur C02. [Lab sintetis](api/README.md) menyambungkan B01, A01–A05, K03, K04 dan klien web melalui FastAPI lokal. Pengurus dapat melihat jejak agen dari web. Keputusan dan penerbitan hanya diuji dalam skenario terisolasi. Hasil ini tidak menyatakan kepatuhan EUDR.
 
 | Mode | Sumber | Batas |
 |---|---|---|
+| Versi daring | [FastAPI dan LangGraph](docs/demo-daring.md), SQLite sementara per pengunjung, Supabase untuk akun | Data sintetis. Demo tanpa akun hilang setelah dua jam tidak dipakai. |
 | Demo Gayo | Data sintetis dalam memori tab | Simulasi G1 dan tinjauan bukti. Muat ulang untuk menghapus perubahan. |
 | Lab | FastAPI di loopback, LangGraph, SQLite sementara, raster sintetis | Web hanya membaca. Uji tulis dijalankan oleh QA terpisah. |
-| API tim | [FastAPI B02/B03](api/B03.md), MongoDB dan sesi Bearer | Tanpa data pengganti jika koneksi gagal. Kontrak penuh dan otorisasi produksi masih perlu diverifikasi. |
+| API tim | [FastAPI B02/B03](api/B03.md), MongoDB dan sesi Bearer | Belum dipindahkan ke Supabase dan belum dipasang daring. Tanpa data pengganti jika koneksi gagal. Kontrak penuh dan otorisasi produksi masih perlu diverifikasi. |
 
 ## Penguatan v1.3
 
@@ -37,11 +48,11 @@ Dalam rancangan aplikasi, pengurus menyetujui tindak lanjut (G1), menetapkan lot
 
 ## Teknologi dan prasyarat
 
-Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requirements.txt). Modul planner memakai pustaka standar. Ekspor menggunakan Shapely, ReportLab dan pypdf. Pillow digunakan untuk pemeriksaan data uji. Gunakan Node.js 24 untuk klien dan pengujian HTTP lintas proses. Pengujian di sini memakai SQLite lokal. MongoDB dan Gemini langsung memerlukan akses terpisah.
+Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requirements.txt). Modul planner memakai pustaka standar. Ekspor menggunakan Shapely, ReportLab dan pypdf. Pillow digunakan untuk pemeriksaan data uji. Gunakan Node.js 24 untuk klien dan pengujian HTTP lintas proses. Pengujian di sini memakai SQLite lokal. Supabase, MongoDB (khusus API tim), dan Gemini memerlukan akses terpisah.
 
 ### Konfigurasi
 
-Pengujian planner dan ekspor tersedia terpisah. Jalankan QA lengkap dengan paket Python di requirements.txt dan Node 24. Tes raster referensi serta transaksi MongoDB memerlukan sumber tambahan. Untuk menjalankan API dan tes impor dengan replica set MongoDB lokal, ikuti [panduan B02](api/README.md). Nama variabel konfigurasi tersedia di [.env.example](.env.example).
+Pengujian planner dan ekspor tersedia terpisah. Jalankan QA lengkap dengan paket Python di requirements.txt dan Node 24. Tes raster referensi serta transaksi MongoDB memerlukan sumber tambahan. Untuk menjalankan API dan tes impor dengan replica set MongoDB lokal, ikuti [panduan B02](api/README.md). Nama variabel konfigurasi tersedia di [.env.example](.env.example). Versi daring memakai `SUPABASE_DB_URL`. Langkah pengisiannya ada di [panduan demo daring](docs/demo-daring.md).
 
 ### Menjalankan dari salinan baru
 
@@ -82,7 +93,7 @@ Enam bukti diterima dalam simulasi ini. Dari 10.300 kg yang tersedia, INCLUSIVE 
 
 ## Akses demo
 
-Demo daring tidak memerlukan login. URL publik belum tersedia. Cara memasangnya ada di [panduan demo daring](docs/demo-daring.md).
+Buka [siapeudr.onrender.com](https://siapeudr.onrender.com) lalu tekan **Coba demo**. Tidak perlu akun. Untuk memakai nama koperasi sendiri dan melanjutkan dari perangkat lain, buat akun di halaman Masuk. Cara memasangnya ada di [panduan demo daring](docs/demo-daring.md).
 
 API tim belum memiliki akun uji bersama. Riki akan menambahkan petunjuk akses akun uji yang terisolasi setelah rilis. Jangan memasukkan kredensial produksi ke repo, tangkapan layar, log uji atau pull request.
 

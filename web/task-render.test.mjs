@@ -44,7 +44,7 @@ test("Identitas wajib cocok dengan mode, FIELD hanya membuka /tugas", async () =
   assert.throws(() => validateSession({...profile, role:"UNKNOWN"}, true));
   assert.equal(validateSession(profile, true), profile);
   assert.equal(canOpen(profile.role, "/tugas"), true);
-  for (const path of ["/","/stok","/pesanan","/pesanan/baru","/kebun/P095","/tugas/lain"]) {
+  for (const path of ["/","/ringkasan","/stok","/pesanan","/pesanan/baru","/kebun/P095","/tugas/lain"]) {
     assert.equal(canOpen("MANAGER",path),true);
     assert.equal(canOpen("FIELD",path),false);
   }

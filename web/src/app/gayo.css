@@ -76,7 +76,8 @@
 .g-head {
   background: white;
   border-bottom: 1px solid var(--g-rule);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 1100;
 }
 .g-bar {

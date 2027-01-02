@@ -13,7 +13,7 @@ $env:NEXT_PUBLIC_DEMO_MODE = "true"
 npm run dev -- --hostname 127.0.0.1 --port 3010
 ```
 
-Buka [ringkasan](http://127.0.0.1:3010/). Mode simulasi memakai 100 lot sintetis. Pesanan yang dibuat selama pengujian tersimpan di memori tab sampai halaman dimuat ulang.
+Buka [ringkasan](http://127.0.0.1:3010/ringkasan). Mode simulasi memakai 100 lot sintetis. Pesanan yang dibuat selama pengujian tersimpan di memori tab sampai halaman dimuat ulang.
 
 Untuk memeriksa perhitungan, buka **Tinjau usulan** pada pesanan DE-01. Hilangkan centang L088. Lima lot tersisa berpotensi menambah 1.400 kg sehingga masih kurang 100 kg. Pilihan di panel tinjauan hanya memengaruhi perhitungan dan daftar tinjauan Excel untuk penggunaan internal. Gunakan halaman Tugas untuk mensimulasikan keputusan G1 atas enam kasus.
 

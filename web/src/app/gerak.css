@@ -1,6 +1,6 @@
 /* Gerak. Halaman bertukar lewat View Transition, sedangkan bilah atas dan menu bawah tetap diam.
    Peramban tanpa dukungan langsung menampilkan halaman baru. */
-:root { --masuk: cubic-bezier(0.22, 1, 0.36, 1); --keluar: cubic-bezier(0.4, 0, 1, 1); interpolate-size: allow-keywords; }
+:root { --masuk: cubic-bezier(0.22, 1, 0.36, 1); --keluar: cubic-bezier(0.4, 0, 1, 1); interpolate-size: allow-keywords; scroll-padding-top: 88px; }
 .g-head { view-transition-name: kepala; }
 ::view-transition-group(kepala), ::view-transition-group(menu) { z-index: 10; animation-duration: 0s; }
 ::view-transition-group(penanda) { z-index: 11; animation: 320ms var(--masuk) both; }
