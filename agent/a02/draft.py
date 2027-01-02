@@ -31,23 +31,58 @@ Gunakan string kosong untuk yang tidak jelas, tidak disebut, saling bertentangan
 jumlah tanpa satuan, tanggal yang tidak pasti, atau terlalu banyak pilihan.
 Jangan menyimpulkan negara dari alias, mengisi default, atau memberi persetujuan."""
 
-def extract(text, key, model):
+def extract(text, key, model, *, grounded=False, metrics=None):
     if not key or not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+",model):
         raise ValueError("Periksa kunci atau model Gemini.")
     config={"responseMimeType":"application/json"}
     if model=="gemini-3.6-flash":
         config["thinkingConfig"]={"thinkingLevel":"minimal"}
-    payload={"systemInstruction":{"parts":[{"text":PROMPT}]},
+    prompt = PROMPT
+    if grounded:
+        prompt += """
+Tambahkan satu objek evidence. Untuk setiap isian, sertakan kutipan singkat persis dari teks
+yang mendukung isian itu, termasuk satuan, negara, dan penanda waktu bila relevan.
+Jangan gunakan alias pembeli sebagai bukti negara. Kutipan kosong jika tidak pasti.
+buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
+        fields = {name: {"type": "string"} for name in FIELDS}
+        evidence = {"type": "object", "properties": fields, "required": list(fields)}
+        config["responseJsonSchema"] = {
+            "type": "object", "properties": {**fields, "evidence": evidence},
+            "required": [*fields, "evidence"],
+        }
+    payload={"systemInstruction":{"parts":[{"text":prompt}]},
              "contents":[{"role":"user","parts":[{"text":text}]}],"generationConfig":config}
     req=urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         headers={"Content-Type":"application/json","x-goog-api-key":key},
         data=json.dumps(payload).encode())
     for i in range(2):
+        if metrics is not None:
+            metrics["attempts"] = i + 1
         try:
             with urllib.request.urlopen(req,timeout=60) as response:
-                parts=json.load(response)["candidates"][0]["content"]["parts"]
+                candidate=json.load(response)["candidates"][0]
+                if candidate.get("finishReason", "STOP") != "STOP":
+                    raise ValueError("Respons Gemini belum lengkap")
+                parts=candidate["content"]["parts"]
+            if not isinstance(parts, list) or not all(isinstance(p, dict) for p in parts):
+                raise ValueError("Bagian respons tidak lengkap")
             data=json.loads("".join(p["text"] for p in parts if not p.get("thought") and "text" in p))
+            if grounded and isinstance(data, dict):
+                evidence = data.pop("evidence", None)
+                if (not isinstance(evidence, dict) or set(evidence) != set(FIELDS) or set(data) != set(FIELDS)
+                        or not all(isinstance(v, str) for v in [*data.values(), *evidence.values()])):
+                    raise ValueError("Bukti isian draf tidak valid")
+                alias = data["buyer_alias"].strip().casefold()
+                for field, quote in evidence.items():
+                    quote = quote.strip()
+                    literal = data[field].strip()
+                    if (not quote or quote.casefold() not in text.casefold()
+                            or (field == "country" and quote.casefold() in alias)
+                            or (field in ("quantity","budget","buyer_alias") and
+                                (literal.casefold() not in quote.casefold() or not re.search(
+                                    r"(?<![\w-])" + re.escape(literal) + r"(?![\w-])", text, re.I)))):
+                        data[field] = ""
             if not isinstance(data,dict) or set(data)-FIELDS.keys():
                 raise ValueError("Struktur draf Gemini tidak dikenali")
             result={k:v.strip() for k,v in data.items() if isinstance(v,str)}
@@ -56,7 +91,7 @@ def extract(text, key, model):
                     result.pop(k,None)
             return result
         except urllib.error.HTTPError as e:
-            if i or e.code!=503:
+            if i or e.code not in (429, 503):
                 raise
         except (TimeoutError, urllib.error.URLError):
             if i:

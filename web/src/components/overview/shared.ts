@@ -1,4 +1,5 @@
 import type { LotItem, Order, StockGroup } from "@/lib/types";
+import { AGENT_LAB } from "@/lib/api/http-client";
 
 export const quantity = (weight: number) => new Intl.NumberFormat("id-ID").format(weight);
 export const labels: Record<StockGroup, string> = {
@@ -19,7 +20,8 @@ export const total = (lots: LotItem[]) => lots.reduce((sum, lot) => sum + lot.we
 export function readiness(order: Order | undefined, items: LotItem[]) {
   const target = order?.target_kg ?? 0;
   // Stok koperasi dan volume siap sebelum tenggat dapat berbeda.
-  const available = order
+  const committed = AGENT_LAB && order && (order.status === "ALLOCATED" || order.status === "PUBLISHED");
+  const available = committed ? target : order
     ? total(items.filter((l) => l.group === "ready" && l.ready_on <= order.due_on))
     : 0;
   const shortage = Math.max(0, target - available);

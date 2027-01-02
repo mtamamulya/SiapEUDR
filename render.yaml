@@ -1,0 +1,14 @@
+# Blueprint Render. Kunci diisi di dasbor Render, bukan di repo.
+services:
+  - type: web
+    name: siapeudr
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: eksperimen/agen-gayo
+    healthCheckPath: /healthz
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
