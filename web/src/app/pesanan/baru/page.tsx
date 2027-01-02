@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { LOCAL_LAB } from "@/lib/api/http-client";
+import { AGENT_LAB, LOCAL_LAB } from "@/lib/api/http-client";
+import { redirect } from "next/navigation";
 import { createOrder, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, PRIORITY_LABEL } from "@/lib/format";
 import { convertToKg, parseBudgetIdr, parseOrderText, type WeightUnit } from "@/lib/order-parser";
@@ -31,6 +32,11 @@ function makeIdempotencyKey(): string {
 type FieldErrors = Partial<Record<keyof CreateOrderInput, string>>;
 
 export default function BuatPesananPage() {
+  if (AGENT_LAB) redirect("/agen?baru=1#instruksi");
+  return <OrderForm />;
+}
+
+function OrderForm() {
   const [freeText, setFreeText] = useState("");
   const [parseNotes, setParseNotes] = useState<string[]>([]);
 

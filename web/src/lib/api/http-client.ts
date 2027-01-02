@@ -10,10 +10,20 @@ import {
 } from "@/lib/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+// Demo daring memakai origin yang sama dengan halaman. Alamat API harus kosong.
+export const ONLINE_LAB = process.env.NEXT_PUBLIC_ONLINE_LAB === "true" && API_BASE_URL === "";
+export const AGENT_LAB = process.env.NEXT_PUBLIC_AGENT_LAB === "true"
+  && (ONLINE_LAB || API_BASE_URL === "http://127.0.0.1:8041")
+  && process.env.NEXT_PUBLIC_TEAM_API !== "true"
+  && process.env.NEXT_PUBLIC_SYNTHETIC_LAB !== "true"
+  && process.env.NEXT_PUBLIC_DEMO_MODE !== "true";
 export const LOCAL_LAB = process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true"
   && API_BASE_URL === "http://127.0.0.1:8033";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!AGENT_LAB && (process.env.NEXT_PUBLIC_AGENT_LAB === "true" || API_BASE_URL === "http://127.0.0.1:8041")) {
+    throw new ApiError(403, "Gunakan hanya konfigurasi agen lokal.");
+  }
   if (process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true" &&
       (!LOCAL_LAB || process.env.NEXT_PUBLIC_DEMO_MODE === "true")) {
     throw new ApiError(503, "Periksa konfigurasi simulasi. Pilih satu mode dan URL lab lokal.");
@@ -21,14 +31,14 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (process.env.NEXT_PUBLIC_DEMO_MODE === "true" || (!LOCAL_LAB && API_BASE_URL === "http://127.0.0.1:8033")) {
     throw new ApiError(403, "Mode data dan alamat API tidak sesuai.");
   }
-  if (!API_BASE_URL) {
+  if (!API_BASE_URL && !(AGENT_LAB && ONLINE_LAB)) {
     throw new ApiError(
       503,
       "URL API belum diatur (NEXT_PUBLIC_API_URL). Mode rilis tidak boleh memakai data tiruan."
     );
   }
 
-  if (LOCAL_LAB && (init?.method ?? "GET") !== "GET") {
+  if ((LOCAL_LAB || AGENT_LAB) && (init?.method ?? "GET") !== "GET") {
     throw new ApiError(403, "Pratinjau laboratorium hanya membaca data sintetis.");
   }
   const res = await fetch(`${API_BASE_URL}/v1${path}`, {
@@ -43,10 +53,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   const isSynthetic = res.headers.get("x-siapeudr-data") === "synthetic";
   // The Node QA probes assert this header themselves on ephemeral loopback servers.
-  if (!LOCAL_LAB && typeof window !== "undefined" && isSynthetic) {
+  if (!LOCAL_LAB && !AGENT_LAB && typeof window !== "undefined" && isSynthetic) {
     throw new ApiError(503, "Respons sintetis ditolak di luar lab.");
   }
-  if (LOCAL_LAB && !isSynthetic) {
+  if ((LOCAL_LAB || AGENT_LAB) && !isSynthetic) {
     throw new ApiError(503, "Identitas layanan sintetis belum sesuai.");
   }
   if (!res.ok) {
