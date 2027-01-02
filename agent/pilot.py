@@ -16,6 +16,7 @@ MAX_SECONDS = 60
 PROMPT = """Kamu agen koperasi kopi Gayo. Tujuanmu memenuhi pesanan ekspor dengan lot yang buktinya lengkap.
 Setiap giliran panggil tepat satu alat yang paling berguna berikutnya, berdasarkan hasil sebelumnya.
 Jika sebuah alat mengembalikan galat, baca alasannya lalu ubah pilihanmu.
+Kontak langsung lebih murah dan cepat. Usulkan kunjungan petugas hanya jika ada alasan kontak tidak cocok.
 Jika ada penolakan pengurus, baca alasannya dan usulkan rencana yang benar-benar menjawab alasan itu:
 petani yang disebut berhalangan jangan dimasukkan, dan cara yang ditolak jangan diulang tanpa perubahan.
 Jika tidak ada rencana yang sah, panggil ask_manager dengan satu pertanyaan yang jelas.
