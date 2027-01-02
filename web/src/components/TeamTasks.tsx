@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { downloadProof } from "@/lib/download";
 import { useSearchParams } from "next/navigation";
 import { Copy, Link2, ShieldOff } from "lucide-react";
@@ -8,15 +8,13 @@ import { Heading, Loading, Unavailable, useResource } from "./workspace/Common";
 import { formatKg, formatDateId } from "@/lib/format";
 import {
   formatEventTime,
-  mergeTraceEvents,
-  shouldPollEvents,
   type TraceEvent,
 } from "@/lib/trace";
+import { useOrderTrace } from "@/lib/use-order-trace";
 import { validatePinInputs } from "@/lib/validation";
 import { ApiError, type UserMe } from "@/lib/types";
 import {
   decide,
-  fetchTraceAfter,
   grantTaskAccess,
   readPlans,
   readProof,
@@ -34,6 +32,7 @@ import {
 } from "@/lib/api/team";
 
 type Action = (label: string, fn: (key: string) => Promise<unknown>) => void;
+const NO_EVENTS: TraceEvent[] = [];
 const statusLabels = {
   OPEN: "Terbuka",
   PENDING_REVIEW: "Perlu tinjauan",
@@ -410,11 +409,6 @@ export default function TeamTasks({ user }: { user: UserMe }) {
     label: string;
     fn: (key: string) => Promise<unknown>;
   } | null>(null);
-  const [polledTrace, setPolledTrace] = useState<{
-    orderId: string;
-    events: TraceEvent[];
-    error: string;
-  } | null>(null);
   const pending = useRef(new Map<string, string>());
 
   const load = useCallback(async () => {
@@ -442,93 +436,13 @@ export default function TeamTasks({ user }: { user: UserMe }) {
   const activeOrderId = data?.order?.id ?? "";
   const activeOrderStatus = data?.order?.status ?? null;
   const activeRunStage = data?.run?.stage ?? null;
-  const initialEvents = data?.trace;
-  const pollingAllowed =
-    manager &&
-    Boolean(activeOrderId) &&
-    shouldPollEvents(activeOrderStatus, activeRunStage);
-
-  const displayTrace = useMemo(
-    () =>
-      polledTrace && polledTrace.orderId === activeOrderId
-        ? polledTrace.events
-        : (initialEvents ?? []),
-    [polledTrace, activeOrderId, initialEvents]
+  const { events: displayTrace, error: pollError, polling: pollingAllowed } = useOrderTrace(
+    activeOrderId,
+    activeOrderStatus,
+    activeRunStage,
+    data?.trace ?? NO_EVENTS,
+    manager
   );
-  const lastSeqRef = useRef(0);
-  useEffect(() => {
-    lastSeqRef.current = displayTrace.length
-      ? displayTrace[displayTrace.length - 1].seq
-      : 0;
-  }, [displayTrace]);
-
-  // Polling inkremental 2 detik hanya saat run/pesanan aktif, berhenti otomatis saat jeda/error/tab tersembunyi.
-  useEffect(() => {
-    if (!pollingAllowed || !activeOrderId) return;
-    let disposed = false;
-    let inFlight = false;
-    let stoppedByError = false;
-    let controller: AbortController | null = null;
-
-    async function tick() {
-      if (disposed || inFlight || stoppedByError) return;
-      if (typeof document !== "undefined" && document.hidden) return;
-      inFlight = true;
-      controller = new AbortController();
-      try {
-        const incoming = await fetchTraceAfter(
-          activeOrderId,
-          lastSeqRef.current,
-          controller.signal
-        );
-        if (disposed) return;
-        if (incoming.length > 0) {
-          setPolledTrace((prev) => {
-            const base =
-              prev && prev.orderId === activeOrderId
-                ? prev.events
-                : (initialEvents ?? []);
-            const merged = mergeTraceEvents(base, incoming);
-            lastSeqRef.current = merged.length ? merged[merged.length - 1].seq : 0;
-            return { orderId: activeOrderId, events: merged, error: "" };
-          });
-        }
-      } catch (err) {
-        if (disposed) return;
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        stoppedByError = true;
-        setPolledTrace((prev) => ({
-          orderId: activeOrderId,
-          events:
-            prev && prev.orderId === activeOrderId
-              ? prev.events
-              : (initialEvents ?? []),
-          error:
-            err instanceof ApiError
-              ? `Pembaruan otomatis dijeda (${err.status}): ${err.message}`
-              : "Pembaruan otomatis dijeda karena koneksi terputus.",
-        }));
-      } finally {
-        inFlight = false;
-        controller = null;
-      }
-    }
-
-    const timer = window.setInterval(() => {
-      void tick();
-    }, 2000);
-    const onVisibility = () => {
-      if (!document.hidden) void tick();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-
-    return () => {
-      disposed = true;
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-      controller?.abort();
-    };
-  }, [pollingAllowed, activeOrderId, initialEvents]);
 
   if (failed)
     return <Unavailable message="Tugas dan izin belum dapat dicocokkan" retry={retry} />;
@@ -545,8 +459,6 @@ export default function TeamTasks({ user }: { user: UserMe }) {
   const lastEvent = displayTrace.length
     ? displayTrace[displayTrace.length - 1]
     : null;
-  const pollError =
-    polledTrace && polledTrace.orderId === activeOrderId ? polledTrace.error : "";
 
   const act: Action = async (label, fn) => {
     if (busy) return;
@@ -558,14 +470,12 @@ export default function TeamTasks({ user }: { user: UserMe }) {
     try {
       await fn(key);
       pending.current.delete(label);
-      setPolledTrace(null);
       setNotice("Tersimpan. Data dimuat ulang dari server.");
       refresh((n) => n + 1);
       window.dispatchEvent(new Event("siapeudr:changed"));
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         pending.current.clear();
-        setPolledTrace(null);
         setNotice("Data berubah. Periksa kembali versi dan izin sebelum melanjutkan.");
         refresh((n) => n + 1);
         window.dispatchEvent(new Event("siapeudr:changed"));
@@ -627,7 +537,6 @@ export default function TeamTasks({ user }: { user: UserMe }) {
               disabled={busy}
               onChange={(e) => {
                 select(e.target.value);
-                setPolledTrace(null);
                 setRetryState(null);
                 setNotice("");
               }}

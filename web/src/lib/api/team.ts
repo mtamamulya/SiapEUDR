@@ -1,5 +1,5 @@
 // B02/B03 v0.3.0. Requests stay on the current origin. The session exists only in memory.
-import { ApiError, type Approval, type Order, type CreateOrderInput, type StockGroup,
+import { ApiError, type Approval, type Order, type CreateOrderInput, type OrderPriority, type StockGroup,
   type StockSummary, type LotItem, type UserMe, type PlotCheck } from "@/lib/types";
 import type { GeoFeatureCollection, GeoFeatureItem } from "@/lib/geo-preview";
 import { parseTrace, mergeTraceEvents, type TraceEvent } from "@/lib/trace";
@@ -10,6 +10,11 @@ export const TEAM_DEMO = TEAM && process.env.NEXT_PUBLIC_TEAM_DEMO === "true";
 let bearer = "";
 
 interface ServerOrder extends Omit<Order, "order_version"> { version: number }
+export interface OrderSnapshot {
+  order: Order;
+  version: number;
+  etag: string;
+}
 interface Lot extends Pick<LotItem,"id"|"lot_code"|"farmer_code"|"plot_code"|"ready_on"|"geo_status"> {
   plot_id: string; kg: number; bucket: StockGroup; evidence_state: "MISSING"|"COMPLETE";
 }
@@ -40,9 +45,27 @@ export interface CaseAccessGrant {
   grant_id?:string; item_id:string; token:string; expires_at:string;
 }
 export interface Batch { id:string; lot_count:number; plot_count:number; received_kg:number }
-interface Plans {
+export interface OrderPlan {
+  id: string;
+  strategies: OrderPriority[];
+  reasons: string[];
+  lot_ids: string[];
+  lot_versions: Record<string, number>;
+  kg: number;
+  cost_idr: number;
+  farmer_count: number;
+  ready_on: string;
+  solver_status: "OPTIMAL" | "FEASIBLE" | "UNKNOWN" | "INFEASIBLE";
+}
+export interface OrderPlans {
   snapshot_id:string; order_version:number; available_kg:number; shortfall_kg:number;
-  plans:{id:string; strategies:string[]; kg:number; cost_idr:number; farmer_count:number; ready_on:string}[];
+  solver_status: "OPTIMAL" | "FEASIBLE" | "UNKNOWN" | "INFEASIBLE";
+  reason: string | null;
+  by_strategy: Record<OrderPriority, { status: "OPTIMAL" | "FEASIBLE" | "UNKNOWN" | "INFEASIBLE"; reason: string | null }>;
+  skipped_kg: Record<string, number>;
+  plans: OrderPlan[];
+  elapsed_ms: number;
+  stale?: boolean;
 }
 const id = (value:string) => {
   if (!/^[0-9a-f]{24}$/.test(value)) throw new Error("ID server tidak valid.");
@@ -53,7 +76,7 @@ function invalidate() {
   bearer = "";
   window.dispatchEvent(new Event("siapeudr:signed-out"));
 }
-async function request<T>(path:string, init:RequestInit={}, file=false):Promise<T> {
+async function send(path:string, init:RequestInit={}):Promise<Response> {
   if (!TEAM || typeof window === "undefined" || process.env.NEXT_PUBLIC_DEMO_MODE === "true"
       || process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true") throw new ApiError(403,"Mode API tidak sesuai.");
   const login = path === "/session" && init.method === "POST";
@@ -82,9 +105,17 @@ async function request<T>(path:string, init:RequestInit={}, file=false):Promise<
           : "Permintaan gagal ("+response.status+").";
     throw new ApiError(response.status, sanitizeTokenError(message), rawDetail?.code, rawDetail);
   }
+  return response;
+}
+async function request<T>(path:string, init:RequestInit={}, file=false):Promise<T> {
+  const response = await send(path, init);
   if (response.status === 204) return undefined as T;
   if (file) return await response.blob() as T;
   return await response.json() as T;
+}
+async function requestWithEtag<T>(path:string, init:RequestInit={}) {
+  const response = await send(path, init);
+  return { body: await response.json() as T, etag: response.headers.get("ETag") };
 }
 
 function write<T>(path:string, data:object, key:string) {
@@ -117,6 +148,33 @@ export async function teamMe():Promise<UserMe> {
 export function mapOrder({version,...row}:ServerOrder):Order {
   if (!Number.isInteger(version) || version<1) throw new Error("Versi pesanan tidak valid.");
   return {...row, order_version:version};
+}
+function checkedOrderSnapshot(body:ServerOrder, etag:string|null):OrderSnapshot {
+  const order=mapOrder(body);
+  if (typeof etag !== "string") throw new Error("ETag pesanan tidak tersedia dari server.");
+  const match=/^"([1-9][0-9]{0,17})"$/.exec(etag);
+  if (!match || Number(match[1])!==body.version) {
+    throw new Error("ETag dan versi pesanan dari server tidak cocok.");
+  }
+  return {order,version:body.version,etag};
+}
+export async function teamOrderDetail(orderId:string):Promise<OrderSnapshot> {
+  const result=await requestWithEtag<ServerOrder>("/orders/"+id(orderId));
+  return checkedOrderSnapshot(result.body,result.etag);
+}
+export async function teamUpdateOrderTerms(
+  orderId:string,
+  changes:Partial<CreateOrderInput>,
+  etag:string,
+  key:string
+):Promise<OrderSnapshot> {
+  if (!/^"[1-9][0-9]{0,17}"$/.test(etag)) throw new Error("ETag pesanan tidak valid.");
+  const result=await requestWithEtag<ServerOrder>("/orders/"+id(orderId),{
+    method:"PATCH",
+    headers:{"If-Match":etag,"Idempotency-Key":key},
+    body:JSON.stringify(changes),
+  });
+  return checkedOrderSnapshot(result.body,result.etag);
 }
 export async function teamOrders() {
   const orders:Order[]=[];
@@ -221,11 +279,14 @@ export async function teamApprovals():Promise<Approval[]> {
 export const runOrder=(order:Order,key:string)=>write<Run>("/orders/"+id(order.id)+"/runs",
   {order_version:order.order_version},key);
 export async function readPlans(order:Order,run:Run) {
-  const result=await request<Plans>("/orders/"+id(order.id)+"/plans");
+  const result=await request<OrderPlans>("/orders/"+id(order.id)+"/plans");
   if (!run.snapshot_id || run.snapshot_id!==result.snapshot_id || result.order_version!==order.order_version) {
     throw new ApiError(409,"Versi rencana berbeda. Periksa ulang.");
   }
   return result;
+}
+export async function teamOrderPlans(orderId:string):Promise<OrderPlans> {
+  return request<OrderPlans>("/orders/"+id(orderId)+"/plans");
 }
 export function decide(p:Pending, choice:"APPROVE"|"REJECT",reason:string,key:string) {
   if (p.gate!=="G1" || (choice==="REJECT"&&!reason.trim())) throw Error("Keputusan G1 tidak lengkap.");
