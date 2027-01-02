@@ -18,7 +18,7 @@
 .a-state button { margin-left: 6px; }
 .a-land {
   padding: 24px var(--a-pad); color: white; background: linear-gradient(90deg,#06362d 0%,#06362dfa 26%,#06362dd9 40%,#06362d26 72%,transparent 91%),
-    #06362d url("/assets/gayo/highlands.webp") right center / 85% 100% no-repeat;
+    #06362d url("/assets/foto/buah-kopi.webp") right center / auto 190% no-repeat;
 }
 .a-destination { font-size: 15px; font-weight: 600; }
 .a-destination span { color: #f0f5eb; font-weight: 480; font-size: 14px; border-left: 1px solid #ffffff66; padding-left: 12px; margin-left: 3px; }
@@ -148,7 +148,7 @@
   .a-steps { padding: 14px; gap: 6px; }
   .a-steps li { flex-direction: column; flex: 1; font-size: 12px; }
   .a-steps li:not(:last-child)::after { display: none; }
-  .a-land { background: linear-gradient(90deg,#06362dfc,#06362dcc 48%,#06362d55), #06362d url("/assets/gayo/highlands.webp") center right / auto 100% no-repeat; }
+  .a-land { background: linear-gradient(90deg,#06362dfc,#06362dcc 48%,#06362d55), #06362d url("/assets/foto/buah-kopi.webp") center right / auto 100% no-repeat; }
   .a-destination, .a-destination span, .a-date { font-size: 13px; }
   .a-work .g-heading { align-items: flex-start; flex-wrap: wrap; }
   .a-work .g-heading p { font-size: 13px; }

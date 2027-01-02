@@ -761,7 +761,7 @@ textarea.w-input {
   color: white;
   background:
     linear-gradient(90deg, #093b30 22%, #093b30ce 51%, #093b3026 95%),
-    url("/assets/gayo/highlands.webp") center 47% / cover;
+    url("/assets/foto/buah-kopi.webp") center 47% / cover;
   min-height: 89px;
   margin: calc(-1 * var(--w-pad));
   margin-bottom: 0;
@@ -818,7 +818,7 @@ textarea.w-input {
 .w-taskbar {
   background:
     linear-gradient(90deg, #08382f 15%, #08382fea 31%, #08382f13 54%, #08382f48 70%, #08382fe6 89%),
-    url("/assets/gayo/highlands.webp") 55% 51% / cover;
+    url("/assets/foto/buah-kopi.webp") 55% 51% / cover;
   color: #fff;
   padding: 24px 30px;
   display: flex;
@@ -1467,7 +1467,7 @@ textarea.w-input {
   .w-taskbar {
     background:
       linear-gradient(90deg, #08382f 0%, #08382fe8 54%, #08382fa6 78%, #08382f42 100%),
-      url("/assets/gayo/highlands.webp") center/cover;
+      url("/assets/foto/buah-kopi.webp") center/cover;
   }
   .w-context {
     text-shadow: 0 1px 4px #022f23;

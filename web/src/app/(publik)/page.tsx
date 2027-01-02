@@ -5,16 +5,6 @@ import { Gudang } from "@/components/publik/Gudang";
 import { TombolDemo } from "@/components/publik/TombolDemo";
 import { TombolMasuk } from "@/components/publik/TombolMasuk";
 
-/** Batas antarbagian berupa torehan pahat. Tinggi tiap torehan tetap, jadi server dan peramban menggambar hal yang sama. */
-function TepiPahat() {
-  const tinggi = [22, 9, 27, 14, 30, 7, 19, 25, 11, 29, 16, 6, 24, 13, 28, 10, 21, 17, 30, 8, 23, 12, 26, 15];
-  const gigi = Array.from({ length: 72 }, (_, i) => {
-    const x = i * 20, t = tinggi[(i * 7) % tinggi.length];
-    return `L${x + 3} ${31 - t * 0.25}L${x + 9 + (i % 4)} ${32 - t}L${x + 14} ${30 - t * 0.12}`;
-  }).join("");
-  return <svg className="p-tepi" viewBox="0 0 1440 32" preserveAspectRatio="none" aria-hidden><path d={`M0 32${gigi}L1440 32Z`} /></svg>;
-}
-
 const langkah: { siapa: "agen" | "pengurus"; izin?: string; judul: string; isi: string }[] = [
   { siapa: "pengurus", judul: "Tulis pesanannya", isi: "Cukup dengan kalimat biasa, misalnya “siapkan 10 ton Arabika mutu A untuk Jerman”." },
   { siapa: "agen", judul: "Periksa gudang, dokumen, dan peta", isi: "Agen menghitung stok yang siap, mencari bukti yang kurang, dan mencocokkan kebun dengan peta hutan." },
@@ -24,6 +14,16 @@ const langkah: { siapa: "agen" | "pengurus"; izin?: string; judul: string; isi: 
   { siapa: "agen", judul: "Siapkan berkas", isi: "Ringkasan PDF dan peta kebun GeoJSON disusun hanya dari lot yang terpilih." },
   { siapa: "pengurus", izin: "G3", judul: "Terbitkan dokumen", isi: "Berkas baru bisa diunduh setelah izin terakhir ini." },
 ];
+
+const LISENSI = "https://creativecommons.org/licenses/by-sa/4.0/deed.id";
+
+/** Foto asli. Sumber dan lisensi lengkap ada di public/assets/foto/SUMBER.md. */
+function Foto({ nama, alt, lebar, tinggi, children, utama }: { nama: string; alt: string; lebar: number; tinggi: number; children: ReactNode; utama?: boolean }) {
+  return <figure className={"p-foto p-foto-" + nama}>
+    <Image src={`/assets/foto/${nama}.webp`} width={lebar} height={tinggi} alt={alt} priority={utama} unoptimized />
+    <figcaption>{children}</figcaption>
+  </figure>;
+}
 
 function Sumber({ href, children }: { href: string; children: ReactNode }) {
   return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
@@ -45,7 +45,8 @@ export default function LandingPage() {
           <TombolDemo className="g-btn p-utama">Coba demo</TombolDemo>
           <small>Tanpa daftar. Semua data di demo adalah simulasi.</small>
         </div>
-        <TepiPahat />
+        <Foto nama="petik" lebar={1700} tinggi={1070} utama alt="Tangan seorang petani memeriksa buah kopi yang masih hijau di dahannya">
+          Petani kopi di Aceh. Foto: <Sumber href="https://commons.wikimedia.org/wiki/File:Coffee_farmer_in_Aceh_(4874878298).jpg">USAID Indonesia</Sumber></Foto>
       </section>
 
       <section className="p-bagian p-stok" aria-labelledby="p-stok">
@@ -54,8 +55,10 @@ export default function LandingPage() {
         <Gudang />
       </section>
 
+      <Foto nama="kebun" lebar={1800} tinggi={822} alt="Kebun kopi dan rumah warga di lereng bukit Takengon">
+        Kebun kopi di Takengon. Foto: <Sumber href="https://commons.wikimedia.org/wiki/File:Coffee_Plantation_in_Takengon_Aceh_(5281850478).jpg">USAID Indonesia</Sumber></Foto>
+
       <section className="p-aturan" aria-labelledby="p-aturan">
-        <TepiPahat />
         <div className="p-bagian">
           <div>
             <h2 id="p-aturan">Sejak 30 Desember 2026, asal kopi harus bisa dibuktikan</h2>
@@ -73,7 +76,6 @@ export default function LandingPage() {
       </section>
 
       <section className="p-kerja" aria-labelledby="p-kerja">
-        <TepiPahat />
         <div className="p-bagian">
           <h2 id="p-kerja">Agen bekerja, lalu berhenti untuk minta izin</h2>
           <p className="p-pengantar">Ada tiga titik yang tidak bisa dilewati agen: G1, G2, dan G3.</p>
@@ -89,6 +91,8 @@ export default function LandingPage() {
 
       <section className="p-bagian p-untuk" aria-labelledby="p-untuk">
         <h2 id="p-untuk">Siapa yang terbantu</h2>
+        <Foto nama="biji" lebar={1000} tinggi={1500} alt="Dua tangan memeriksa biji kopi mentah dengan sendok kuningan">
+          Biji kopi mentah dari Aceh. Foto: <Sumber href="https://commons.wikimedia.org/wiki/File:Agribusiness_Project_-_Coffee_beans_(4874206185).jpg">USAID Indonesia</Sumber></Foto>
         <dl>
           <div><dt><Landmark /> Pengurus koperasi</dt><dd>Tahu berapa kilogram yang aman dijanjikan, apa yang masih kurang, dan siapa yang perlu dihubungi sebelum tenggat.</dd></div>
           <div><dt><CircleUserRound /> Petani</dt><dd>Kalau buktinya belum lengkap, petani diberi kesempatan melengkapi. Kopinya tidak langsung dicoret dari pesanan.</dd></div>
@@ -98,14 +102,16 @@ export default function LandingPage() {
       </section>
 
       <section className="p-penutup">
-        <TepiPahat />
         <div className="p-bagian">
           <h2>Coba tolak usulan agennya</h2>
           <p>Buka demo, masuk ke Asisten AI, lalu tolak rencana pertama. Lihat bagaimana agen menyusun rencana pengganti.</p>
           <TombolDemo className="g-btn p-utama" tujuan="/agen">Buka Asisten AI</TombolDemo>
         </div>
+        <Foto nama="kabut" lebar={1900} tinggi={1266} alt="Kabut pagi di antara perbukitan dataran tinggi Gayo">
+          Dataran tinggi Gayo dari Pantan Terong. Foto: <Sumber href="https://commons.wikimedia.org/wiki/File:Dataran_tinggi_Gayo.jpg">Priyombodo</Sumber>, <Sumber href={LISENSI}>CC BY-SA 4.0</Sumber></Foto>
         <footer className="p-bagian">
           <span>SiapEUDR, karya tim untuk GDGoC IPB Tech League</span>
+          <span>Foto buah kopi di dalam aplikasi: <Sumber href="https://commons.wikimedia.org/wiki/File:Biji_Kopi.jpg">Weirasi</Sumber>, <Sumber href={LISENSI}>CC BY-SA 4.0</Sumber></span>
           <Sumber href="https://github.com/mtamamulya/SiapEUDR">Kode sumber</Sumber>
         </footer>
       </section>

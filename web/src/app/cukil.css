@@ -1,4 +1,4 @@
-/* Cukil: ikon, tombol bercap, halaman depan dan akun. Warna diambil dari ilustrasi dataran tinggi Gayo. */
+/* Cukil: ikon, tombol bercap, halaman depan dan akun. Hijau, merah ceri, dan jingga kopi Gayo. */
 .g-shell {
   --c-ceri: #cf3f27;
   --c-senja: #f0a13c;
@@ -87,7 +87,7 @@
 
 /* Halaman masuk */
 .p-masuk { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(440px, 1fr); background: white; }
-.p-masuk-gambar { background: #06372f url("/assets/gayo/highlands.webp") 78% center / cover; position: sticky; top: 0; height: 100svh; }
+.p-masuk-gambar { background: #06372f url("/assets/foto/karung.webp") 50% 30% / cover; position: sticky; top: 0; height: 100svh; }
 .p-masuk-isi { width: min(100% - 40px, 410px); margin: auto; padding-block: 34px; }
 .p-kembali { width: fit-content; margin: 0 0 26px; }
 .p-masuk h1 { font-size: 33px; font-weight: 660; letter-spacing: -0.03em; line-height: 1.15; margin-top: 16px; }
@@ -107,13 +107,8 @@
 .p-laman h2 { font-family: var(--stensil); font-weight: 850; font-size: clamp(38px, 5.1vw, 68px); line-height: 0.98; letter-spacing: 0; color: var(--g-forest); max-width: 17ch; text-wrap: balance; }
 .p-laman h3 { font-size: 20px; font-weight: 660; letter-spacing: -0.015em; line-height: 1.25; }
 .p-pengantar { max-width: 58ch; margin-top: 18px; color: #42564c; }
-.p-tepi { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 30px; fill: var(--tepi, white); pointer-events: none; }
-.p-hero { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 860px); color: white; background: #06372f url("/assets/gayo/highlands.webp") right center / cover no-repeat; }
-.p-hero .p-tepi { bottom: -1px; }
-/* Bidang kayu yang belum dicukil di sisi kiri gambar, tempat tulisan. */
-.p-hero::before, .p-penutup::before { content: ""; position: absolute; inset: 0 auto 0 0; width: max(620px, calc(50% - 50px)); background: #06372f; clip-path: polygon(0 0, calc(100% - 29px) 0.0%, calc(100% - 6px) 1.0%, calc(100% - 24px) 1.8%, calc(100% - 13px) 2.3%, calc(100% - 43px) 2.7%, calc(100% - 9px) 3.2%, calc(100% - 52px) 3.6%, calc(100% - 3px) 4.1%, calc(100% - 25px) 4.5%, calc(100% - 6px) 5.0%, calc(100% - 24px) 5.4%, calc(100% - 3px) 6.7%, calc(100% - 47px) 7.8%, calc(100% - 0px) 8.3%, calc(100% - 34px) 8.7%, calc(100% - 10px) 9.2%, calc(100% - 45px) 9.6%, calc(100% - 0px) 10.1%, calc(100% - 22px) 10.5%, calc(100% - 8px) 11.2%, calc(100% - 38px) 11.8%, calc(100% - 6px) 12.5%, calc(100% - 54px) 13.1%, calc(100% - 1px) 13.8%, calc(100% - 31px) 14.4%, calc(100% - 1px) 15.4%, calc(100% - 43px) 16.2%, calc(100% - 1px) 16.9%, calc(100% - 23px) 17.5%, calc(100% - 9px) 18.0%, calc(100% - 51px) 18.4%, calc(100% - 10px) 19.1%, calc(100% - 40px) 19.7%, calc(100% - 7px) 21.0%, calc(100% - 43px) 22.1%, calc(100% - 4px) 23.4%, calc(100% - 31px) 24.5%, calc(100% - 11px) 25.2%, calc(100% - 25px) 25.8%, calc(100% - 9px) 26.5%, calc(100% - 53px) 27.1%, calc(100% - 7px) 28.1%, calc(100% - 48px) 28.9%, calc(100% - 4px) 29.9%, calc(100% - 27px) 30.7%, calc(100% - 8px) 31.2%, calc(100% - 30px) 31.6%, calc(100% - 12px) 32.9%, calc(100% - 29px) 34.0%, calc(100% - 14px) 35.0%, calc(100% - 46px) 35.8%, calc(100% - 0px) 37.1%, calc(100% - 40px) 38.2%, calc(100% - 5px) 38.7%, calc(100% - 51px) 39.1%, calc(100% - 9px) 40.1%, calc(100% - 24px) 40.9%, calc(100% - 13px) 42.2%, calc(100% - 37px) 43.3%, calc(100% - 7px) 43.8%, calc(100% - 23px) 44.2%, calc(100% - 11px) 44.7%, calc(100% - 48px) 45.1%, calc(100% - 4px) 46.1%, calc(100% - 42px) 46.9%, calc(100% - 0px) 48.2%, calc(100% - 42px) 49.3%, calc(100% - 2px) 50.6%, calc(100% - 51px) 51.7%, calc(100% - 0px) 52.2%, calc(100% - 38px) 52.6%, calc(100% - 2px) 53.3%, calc(100% - 45px) 53.9%, calc(100% - 6px) 54.6%, calc(100% - 25px) 55.2%, calc(100% - 2px) 56.5%, calc(100% - 45px) 57.6%, calc(100% - 8px) 58.9%, calc(100% - 28px) 60.0%, calc(100% - 13px) 61.0%, calc(100% - 37px) 61.8%, calc(100% - 11px) 63.1%, calc(100% - 42px) 64.2%, calc(100% - 10px) 65.5%, calc(100% - 34px) 66.6%, calc(100% - 2px) 67.9%, calc(100% - 31px) 69.0%, calc(100% - 2px) 69.5%, calc(100% - 34px) 69.9%, calc(100% - 0px) 70.6%, calc(100% - 31px) 71.2%, calc(100% - 4px) 72.5%, calc(100% - 20px) 73.6%, calc(100% - 2px) 74.6%, calc(100% - 54px) 75.4%, calc(100% - 5px) 76.7%, calc(100% - 28px) 77.8%, calc(100% - 11px) 78.8%, calc(100% - 49px) 79.6%, calc(100% - 14px) 80.1%, calc(100% - 45px) 80.5%, calc(100% - 6px) 81.8%, calc(100% - 26px) 82.9%, calc(100% - 7px) 84.2%, calc(100% - 23px) 85.3%, calc(100% - 3px) 86.6%, calc(100% - 33px) 87.7%, calc(100% - 7px) 88.2%, calc(100% - 27px) 88.6%, calc(100% - 5px) 89.3%, calc(100% - 26px) 89.9%, calc(100% - 0px) 90.4%, calc(100% - 54px) 90.8%, calc(100% - 1px) 91.5%, calc(100% - 21px) 92.1%, calc(100% - 1px) 93.1%, calc(100% - 44px) 93.9%, calc(100% - 2px) 94.6%, calc(100% - 42px) 95.2%, calc(100% - 9px) 96.2%, calc(100% - 50px) 97.0%, calc(100% - 1px) 98.0%, calc(100% - 51px) 98.8%, calc(100% - 7px) 99.3%, calc(100% - 50px) 99.7%, calc(100% - 4px) 100.0%, 0 100%); }
+.p-hero { position: relative; display: flex; flex-direction: column; min-height: min(100svh, 860px); color: white; background: #06372f; }
 .p-hero > *, .p-penutup > * { position: relative; z-index: 1; }
-.p-hero > .p-tepi, .p-penutup > .p-tepi { position: absolute; }
 .p-bilah { display: flex; justify-content: space-between; align-items: center; width: min(100% - 48px, 1340px); margin-inline: auto; padding-top: 22px; }
 .p-bilah .g-brand, .p-bilah .g-brand > span { color: white; }
 .g-shell .p-masuk-tombol { --ikon-aksen: var(--c-ceri); color: var(--g-forest); background: #fdf6df; box-shadow: 0 3px 0 #02231a80; }
@@ -144,7 +139,7 @@
 .p-jawab li { display: flex; align-items: center; gap: 12px; min-height: 42px; font-size: 16px; transition: color 300ms ease; }
 .p-jawab li span { flex: 1; color: var(--g-ink); }
 .p-jawab li b { color: var(--g-ink); font-weight: 620; }
-.p-aturan { --tepi: var(--c-senja); position: relative; background: var(--c-senja); padding-block: 74px 110px; color: #2f1a06; }
+.p-aturan { position: relative; background: var(--c-senja); padding-block: 74px 110px; color: #2f1a06; }
 .p-aturan .p-bagian { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(30px, 6vw, 88px); align-items: start; }
 .p-aturan h2 { color: #2f1a06; }
 .p-aturan h2 + p { margin-top: 22px; max-width: 52ch; }
@@ -154,7 +149,7 @@
 .p-aturan li + li { margin-top: 34px; }
 .p-aturan li > .ikon { width: 62px; height: 62px; color: #06372f; --ikon-aksen: #b52f19; }
 .p-aturan li p { margin-top: 5px; max-width: 38ch; }
-.p-kerja { --tepi: var(--g-forest); position: relative; background: var(--g-forest); color: #e6efe2; padding-block: 74px 120px; }
+.p-kerja { position: relative; background: var(--g-forest); color: #e6efe2; padding-block: 74px 120px; }
 .p-kerja h2 { color: #fdf3d3; max-width: 19ch; }
 .p-kerja .p-pengantar { color: #cddccd; }
 .p-lajur, .p-kerja li { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); column-gap: 26px; }
@@ -183,15 +178,14 @@
 .p-untuk dd { max-width: 56ch; color: #33473d; }
 .p-batas { display: flex; gap: 12px; align-items: flex-start; margin-top: 26px; padding-top: 24px; border-top: 2px solid #dbe5d9; max-width: none; font-size: 16px; color: #42564c; }
 .p-batas .ikon { margin-top: 3px; color: var(--g-green); }
-.p-penutup { --tepi: #06372f; position: relative; color: #e9f0e4; background: #06372f url("/assets/gayo/highlands.webp") right 62% / cover no-repeat; }
+.p-penutup { position: relative; color: #e9f0e4; background: #06372f; }
 .p-penutup > .p-bagian:not(footer) { padding-block: 104px 120px; }
 .p-penutup h2 { color: #fdf3d3; max-width: 11ch; }
 .p-penutup p { max-width: 40ch; margin-block: 20px 28px; }
 .p-penutup footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 22px; font-size: 15px; }
-.p-penutup::after { content: ""; position: absolute; inset: auto 0 0; height: 72px; background: #042a23; z-index: 0; }
 
 @media (max-width: 1010px) {
-  .p-hero::before { width: 74%; }
+  
   .p-pembuka h1 { font-size: 78px; }
   .p-gudang, .p-aturan .p-bagian { grid-template-columns: minmax(0, 1fr); }
   .p-jawab > p:not(.p-angka) { min-height: 0; }
@@ -200,18 +194,15 @@
   .g-shell .g-nav a svg { width: 25px; height: 25px; }
   .g-tanda { inset: -1px 26% auto; clip-path: polygon(0 0, 100% 0, 96% 78%, 62% 100%, 22% 82%, 3% 96%); }
   .p-masuk { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .p-masuk-gambar { position: static; height: 132px; background-position: 74% 52%; }
+  .p-masuk-gambar { position: static; height: 132px; background-position: 50% 34%; }
   .p-masuk-isi { margin-block: 0; padding-block: 20px 48px; }
   .p-masuk-isi > img { display: none; }
   .p-kembali { margin-bottom: 8px; }
   .p-masuk h1 { margin-top: 4px; font-size: 29px; }
   .k-kisi { grid-template-columns: minmax(0, 1fr); }
   .p-laman { font-size: 16px; }
-  .p-hero::before, .p-penutup::before { content: none; }
   .p-bagian, .p-bilah, .p-pembuka { width: calc(100% - 40px); }
-  .p-tepi { height: 20px; }
-  .p-hero { min-height: 100svh; background-image: linear-gradient(180deg, #06372f00 0%, #06372f2b 22%, #06372fd9 52%, #06372f 78%), url("/assets/gayo/highlands.webp"); background-size: auto, auto 74%; background-position: 0 0, 72% 0; }
-  .p-pembuka { margin-bottom: 0; padding-block: 190px 56px; }
+  .p-pembuka { margin-bottom: 0; padding-block: 30px 44px; }
   .p-pembuka h1 { font-size: clamp(46px, 13.4vw, 72px); }
   .p-pembuka > p { font-size: 17px; margin-block: 18px 24px; }
   .p-stok { padding-block: 52px 84px; }
@@ -229,10 +220,8 @@
   .p-untuk dt .ikon { width: 46px; height: 46px; }
   .p-aturan li { gap: 16px; }
   .p-aturan li > .ikon { width: 50px; height: 50px; }
-  .p-penutup { background-image: linear-gradient(90deg, #06372ff0, #06372f99 70%, #06372f40), url("/assets/gayo/highlands.webp"); background-position: 0 0, 66% center; }
   .p-penutup > .p-bagian:not(footer) { padding-block: 64px 76px; }
-  .p-penutup::after { height: 92px; }
-}
+  }
 @media (max-width: 530px) {
   .g-shell .g-caseicon { width: 44px; height: 44px; }
   .g-shell .g-caseicon svg { width: 27px; height: 27px; }

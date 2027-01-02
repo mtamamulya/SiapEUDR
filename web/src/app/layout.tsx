@@ -6,6 +6,7 @@ import "./gayo.css";
 import "./workspace.css";
 import "./agen.css";
 import "./cukil.css";
+import "./foto.css";
 import "./gerak.css";
 
 const instrument = localFont({

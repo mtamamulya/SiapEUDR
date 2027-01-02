@@ -1,0 +1,78 @@
+/* Foto asli di halaman depan. Sumber foto: public/assets/foto/SUMBER.md */
+
+/* Halaman depan: tulisan di kiri, foto utuh di kanan tanpa lapisan warna. */
+.p-foto { position: relative; margin: 0; }
+.p-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.p-foto figcaption { font-size: 14px; line-height: 1.45; }
+.p-foto a { text-decoration: underline; text-underline-offset: 3px; }
+.p-hero { display: grid; grid-template-columns: minmax(560px, 1fr) minmax(0, 1.06fr); grid-template-rows: auto 1fr; }
+.p-hero .p-bilah { grid-area: 1 / 1 / 2 / 3; z-index: 2; }
+.p-hero .p-pembuka { grid-area: 2 / 1; width: auto; margin: auto 0; padding: 28px 44px 56px max(24px, calc(50vw - 670px)); }
+.p-hero .p-foto { grid-area: 1 / 2 / 3 / 3; }
+.p-hero .p-foto img { position: absolute; inset: 0; object-position: 64% 50%; }
+.p-hero .p-foto figcaption, .p-foto-kebun figcaption { position: absolute; right: 0; bottom: 0; padding: 8px 14px; color: #fdf6df; background: #06372f; }
+.p-pembuka h1 { font-size: clamp(50px, 6.1vw, 92px); line-height: 1; max-width: 13ch; }
+.p-foto-kebun { height: clamp(240px, 36vw, 540px); }
+.p-foto-kebun img { object-position: 50% 48%; }
+.p-stok { padding-block: 84px 92px; }
+.p-aturan, .p-kerja { padding-block: 88px 96px; }
+.p-untuk { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 0 clamp(32px, 5vw, 76px); padding-block: 96px 104px; }
+.p-untuk h2 { grid-column: 2; }
+.p-untuk .p-foto { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column; }
+.p-untuk .p-foto img { flex: 1; min-height: 0; height: auto; object-position: 50% 62%; }
+.p-untuk figcaption { margin-top: 10px; color: #42564c; }
+.p-untuk :is(dl, .p-batas) { grid-column: 2; }
+.p-untuk dl > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.p-penutup { display: grid; grid-template-columns: minmax(480px, 1fr) minmax(0, 1.25fr); }
+.p-penutup > .p-bagian:not(footer) { width: auto; margin: 0; padding: 88px 40px 96px max(24px, calc(50vw - 590px)); }
+.p-penutup .p-foto img { position: absolute; inset: 0; }
+.p-penutup .p-foto figcaption { position: absolute; right: 0; bottom: 0; padding: 8px 14px; color: #fdf6df; background: #06372f; }
+.p-penutup footer { grid-column: 1 / -1; }
+.p-penutup footer.p-bagian { border-top: 1px solid #ffffff2b; }
+
+@media (max-width: 1010px) {
+  .p-hero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .p-pembuka h1 { font-size: clamp(50px, 8vw, 78px); }
+  .p-penutup { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .p-hero { display: flex; min-height: 0; }
+  .p-hero .p-foto { order: -1; width: 100%; height: clamp(190px, 29svh, 300px); }
+  .p-hero .p-foto img { object-position: 62% 40%; }
+  .p-hero .p-bilah { position: absolute; inset: 0 0 auto; width: auto; margin: 0; padding: 12px 20px; background: #06372f; }
+  .p-hero .p-foto { margin-top: 68px; }
+  .p-hero .p-pembuka { width: calc(100% - 40px); margin: 0 auto; padding: 22px 0 36px; }
+  .p-pembuka h1 { font-size: clamp(40px, 12vw, 72px); max-width: none; }
+  .p-foto figcaption { font-size: 13px; }
+  .p-stok { padding-block: 52px 60px; }
+  .p-aturan, .p-kerja { padding-block: 56px 64px; }
+  .p-untuk { display: block; padding-block: 58px 64px; }
+  .p-untuk .p-foto { margin-top: 26px; }
+  .p-untuk .p-foto img { height: 300px; flex: none; }
+  .p-untuk dl { margin-top: 24px; }
+  .p-untuk dl > div { grid-template-columns: minmax(0, 1fr); }
+  .p-penutup { display: block; }
+  .p-penutup > .p-bagian:not(footer) { padding: 56px 20px 44px; }
+  .p-penutup .p-foto { height: 250px; }
+}
+
+/* Ruang kerja: satu foto buah kopi yang memudar ke warna hijau di belakang spanduk. */
+.g-shell .g-scenery {
+  background-color: #06362d;
+  background-image: linear-gradient(90deg, #06362d 0%, #06362dfc 32%, #06362de0 44%, #06362d55 62%, #06362d14 82%), url("/assets/foto/buah-kopi.webp");
+  background-size: 100% 100%, auto 128%;
+  background-position: center, calc(100% + 120px) 46%;
+}
+@media (max-width: 1180px) {
+  .g-shell .g-scenery { background-position: center, 110px 46%; }
+}
+@media (max-width: 820px) {
+  .g-shell .g-scenery {
+    background-image: linear-gradient(90deg, #06362d 27%, #06362dd6 54%, #06362d2b 84%), url("/assets/foto/buah-kopi.webp");
+    background-position: center, 92px 46%;
+  }
+}
+.g-shell .a-land { background-position: 0 0, calc(100% + 96px) 50%; }
+@media (max-width: 740px) {
+  .g-shell .a-land { background-image: linear-gradient(90deg, #06362d 28%, #06362dd6 54%, #06362d55), url("/assets/foto/buah-kopi.webp"); background-position: 0 0, 92px 50%; }
+}
