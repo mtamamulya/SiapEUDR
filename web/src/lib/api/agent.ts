@@ -39,7 +39,7 @@ export interface Snapshot {
   action: "FIELD_TASK" | "SIMULATED_CONTACT_BATCH" | null;
   clarification: (Source & {lot: string; action: string; summary: string; question: string;
     follow_up?: string; pin_inside: boolean | null; flag_old_pin: boolean}) | null;
-  gate: { gate: "G1" | "G2" | "G3" | "CONFIRM_DATE"; revision: number; mode?: "CONTACT" | "FIELD" } | null;
+  gate: { gate: "G1" | "G2" | "G3" | "CONFIRM_DATE"; revision: number; mode?: "CONTACT" | "FIELD"; reason?: string; model?: string } | null;
   cases: {farmer_id: string; lot_ids: string[]; potential_kg: number; due_on: string}[];
   proofs: Record<string, "PENDING_REVIEW" | "ACCEPT" | "REJECT">;
   plans: Plan[];

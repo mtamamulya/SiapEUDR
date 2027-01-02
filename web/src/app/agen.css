@@ -90,6 +90,8 @@
 .a-timeline li > span { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; background: #ebf4eb; color: #1c6a48; flex-shrink: 0; }
 .a-timeline li.is-active > span { background: #fcf0d6; color: #895408; }
 .a-timeline details { flex: 1; min-width: 0; }
+.a-timeline .a-why { grid-column: 1 / -1; display: block; margin-top: 6px; color: #1c6a48; font-size: 13px; font-style: normal; line-height: 1.45; }
+.a-why svg { display: inline; margin-right: 5px; vertical-align: -2px; }
 .a-timeline summary { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 44px; gap: 2px 8px; }
 .a-timeline strong { font-size: 15px; font-weight: 600; }
 .a-timeline summary span { grid-column: 1 / -1; color: #576962; font-size: 14px; }

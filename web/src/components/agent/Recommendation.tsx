@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "lucide-react";
-import { fileURL, type Command, type Snapshot } from "@/lib/api/agent";
+import { fileURL, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatIdr, formatKg } from "@/lib/format";
 import { countProofs } from "./FollowUps";
 
@@ -73,16 +73,19 @@ function Package({data}: {data: Snapshot}) {
   </>;
 }
 
-export function Recommendation(props: Props) {
-  const {data, busy, run} = props;
+export function Recommendation(props: Props & {engine: Engine}) {
+  const {data, busy, run, engine} = props;
   const {gate, stage, order} = data;
   const [decline, setDecline] = useState(false);
   const [reason, setReason] = useState("");
   const potential = data.cases.reduce((sum, c) => sum + c.potential_kg, 0);
   const field = gate?.mode === "FIELD";
+  // Gemini menyusun paling banyak dua rencana pengganti. Sesudahnya aturan lokal berlaku.
+  const replan = engine === "gemini" && gate?.gate === "G1" && gate.revision < 3;
+  const stopped = data.events.at(-1);
   const approve = gate?.gate === "G1" ? field ? "Setujui tugas lapangan" : "Setujui kontak simulasi"
     : gate?.gate === "G2" ? "Setujui alokasi" : gate?.gate === "CONFIRM_DATE" ? "Konfirmasi tenggat" : "Terbitkan di lab";
-  const reject = gate?.gate === "G1" ? field ? "Tolak tugas" : "Tolak & ubah rencana"
+  const reject = gate?.gate === "G1" ? field && !replan ? "Tolak tugas" : "Tolak & ubah rencana"
     : gate?.gate === "G2" ? "Tolak & hitung ulang" : gate?.gate === "CONFIRM_DATE" ? "Pertahankan tanggal" : "Tetap privat";
   return <fieldset className="a-recommend" disabled={busy}>
     <div className="a-kicker"><Sparkles size={17} aria-hidden />{gate?.gate === "G3" || data.package ? "Paket pesanan" : "Rekomendasi agen"}
@@ -90,12 +93,13 @@ export function Recommendation(props: Props) {
     </div>
     {stage === "WAIT_G1" && <>
       <h2>{field ? "Tugaskan satu petugas lapangan" : "Minta bukti dari " + data.cases.length + " petani"}</h2>
-      <p>{field ? "Usulan kontak ditolak. Agen menyusun satu tugas berisi " + data.cases.length + " kasus dan menunggu persetujuan baru." :
+      <p>{gate?.model ? gate.reason : field ? "Usulan kontak ditolak. Agen menyusun satu tugas berisi " + data.cases.length + " kasus dan menunggu persetujuan baru." :
         "Agen menemukan " + formatKg(potential) + " kopi yang masih kurang bukti. Jika semuanya valid, stok siap mencapai " +
         formatKg(data.available + potential) + " dan target terpenuhi."}</p>
+      {gate?.model && <p>Jika semua bukti valid, stok siap mencapai {formatKg(data.available + potential)}.</p>}
       <p className="a-risk"><b>{formatKg(data.inventory.held)} tetap ditahan</b> untuk pemeriksaan terpisah.</p>
       <Cases data={data} />
-      <p className="a-note">{field ? "Belum ada tugas yang dibuat. Tolak untuk menghentikan tindak lanjut." :
+      <p className="a-note">{replan ? "Belum ada tindakan yang dijalankan. Jika ditolak, Gemini membaca alasanmu dan menyusun rencana lain." : field ? "Belum ada tugas yang dibuat. Tolak untuk menghentikan tindak lanjut." :
         "Kontak hanya disimulasikan. Jika ditolak, agen akan mengusulkan tugas lapangan."}</p>
     </>}
     {stage === "WAITING_DATA" && <Progress data={data} />}
@@ -110,13 +114,14 @@ export function Recommendation(props: Props) {
       <button className="g-btn g-primary" onClick={() => run({action: "PREVIEW"})}>Siapkan pratinjau <ArrowRight /></button>
     </>}
     {data.package && <Package data={data} />}
-    {stage === "BLOCKED" && <><h2>Agen menunggu arahan baru</h2><p>Tidak ada tindakan aktif. Tinjau aktivitas atau konfirmasi ulang contoh DE-01 di panel instruksi.</p></>}
+    {stage === "BLOCKED" && <><h2>Agen menunggu arahan baru</h2>{stopped?.tool === "ask_manager" && <p><b>{stopped.reason}</b></p>}<p>Tidak ada tindakan aktif. Tinjau aktivitas atau konfirmasi ulang contoh DE-01 di panel instruksi.</p></>}
     {gate && (decline ? <>
       <label className="a-reason">Alasan keputusan
-        <input maxLength={250} value={reason} onChange={e => setReason(e.target.value)} placeholder="Jelaskan alasan kepada agen" />
+        <input maxLength={250} value={reason} onChange={e => setReason(e.target.value)} placeholder={replan ? "Misalnya, F085 sedang di luar kota" : "Jelaskan alasan kepada agen"} />
       </label>
+      {replan && <p className="a-note">Alasan ini dikirim ke Google. Jangan tulis data pribadi.</p>}
       <div className="a-actions">
-        <button className="g-btn g-primary" disabled={!reason.trim()} onClick={() => run({action: "REJECT", reason})}>{reject}</button>
+        <button className="g-btn g-primary" disabled={!reason.trim()} onClick={() => run({action: "REJECT", reason, ...(replan ? {engine} : {})})}>{reject}</button>
         <button className="g-btn" onClick={() => setDecline(false)}>Batal</button>
       </div>
     </> : <div className="a-actions">

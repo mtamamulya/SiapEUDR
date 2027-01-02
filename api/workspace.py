@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from langgraph.types import Command
 
+from agent import pilot
 from agent.a02 import flow
 from agent.a02.checks import ROOT
 from agent.a03 import flow as g1_flow
@@ -135,7 +136,7 @@ class Workspace:
                               "WAIT_CONFIRM_DATE":"WAITING_DATA","WAITING_DATA":"WAITING_DATA"}[state["stage"]]
             return dict(id=oid, **data, status=status, order_version=version)
 
-    def confirm(self, actor, oid, confirmation):
+    def confirm(self, actor, oid, confirmation, ask=None):
         """Konfirmasi A02 eksplisit dari penguji. Tidak diasumsikan sebagai body POST /runs."""
         require_manager(actor)
         with self.db.tx():
@@ -148,6 +149,13 @@ class Workspace:
             initial = graph.invoke(dict(order_id=oid,version=1,text="DE-01 sintetis terstruktur"), cfg)
             if initial["stage"] != "WAIT_CONFIRM" or initial["draft"] != EXAMPLE:
                 raise ValueError("Draf belum valid")
+            if ask:
+                # Izin draf tetap diperiksa A02. Setelah itu Gemini memilih alat dan usulan G1.
+                state = {**initial, **flow.decide(initial, confirmation, actor.role)}
+                if state["stage"] != "CHECKING":
+                    raise ValueError("Konfirmasi gagal")
+                checked, plan = pilot.investigate(ask, state, Tools(self.source), self.source.read)
+                return self.db.begin(checked, plan)
             checked = graph.invoke(Command(resume=confirmation),cfg)
             if checked["stage"] != "WAITING_DATA":
                 raise ValueError("Konfirmasi gagal atau skenario di luar uji")
@@ -179,7 +187,7 @@ class Workspace:
                                    summary="Simulasi · "+label[gate["gate"]], due_on=self.order(oid)["due_on"]))
             return result
 
-    def decide(self, actor, aid, body, key):
+    def decide(self, actor, aid, body, key, plan=None):
         def run(db):
             active = next((a for a in self.approvals(actor) if a["id"]==aid), None)
             if not active:
@@ -193,7 +201,7 @@ class Workspace:
             if choice not in ("APPROVE","REJECT"):
                 raise ValueError("Gunakan keputusan PRD")
             if gate["gate"] == "G1":
-                graph = g1_flow.build(self.db,actor.role)
+                graph = g1_flow.build(self.db,actor.role,plan)
                 cfg = {"configurable":{"thread_id":oid}}
                 state = graph.invoke({"order_id":oid},cfg)
                 if state["__interrupt__"][0].value != gate:
@@ -332,5 +340,6 @@ class Workspace:
                 return []
             session = self.db.get(oid)
             events = self.store.trace(oid, after) if session["action"] else session["events"]
-            return [{k:e[k] for k in ("seq","tool","result_code","duration_ms","summary","next_action")}
+            return [{k:e[k] for k in ("seq","tool","result_code","duration_ms","summary","next_action",
+                                      "reason","model") if k in e}
                     for e in events if e["seq"]>after]

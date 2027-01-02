@@ -8,7 +8,7 @@ from time import perf_counter
 from uuid import uuid4
 
 from agent.a02.checks import DemoTools
-from planner import prioritize_evidence
+from planner import plan_lots, prioritize_evidence
 
 
 def digest(value):
@@ -42,15 +42,36 @@ def draft_recovery(snapshot_id,mode,item_ids,due_at):
     return dict(snapshot_id=snapshot_id,mode=mode,item_ids=item_ids,due_at=due_at)
 
 
-def propose(state,mode):
+def check_followup(order,lots,prospects,farmer_ids):
+    """Tolak daftar yang tidak dikenal atau tidak cukup untuk menghasilkan rencana lot."""
+    known={c["farmer_id"]:c for c in prospects}
+    if not farmer_ids or len(set(farmer_ids))!=len(farmer_ids) or set(farmer_ids)-known.keys():
+        raise ValueError("Pilih kode petani dari calon_petani, tanpa ganda.")
+    cases=[c for c in prospects if c["farmer_id"] in farmer_ids]
+    chosen={lot for c in cases for lot in c["lot_ids"]}
+    trial=[dict(r,evidence_state="COMPLETE" if r["lot_id"] in chosen else r["evidence_state"],
+                eligible=(r["evidence_state"]=="COMPLETE" or r["lot_id"] in chosen) and r["geo_status"]=="CLEAR"
+                and r["physically_separate"] is True and not r["reserved_ref"] and r["risk_flag"]=="CLEAR")
+           for r in lots]
+    draft=order["draft"]
+    result=plan_lots(dict(draft,order_version=order["version"],snapshot_id=order["snapshot_id"]),trial,[])
+    if result["shortfall_kg"]:
+        raise ValueError(f"Masih kurang {result['shortfall_kg']} kg walau semua bukti diterima. Tambah petani.")
+    if not any(draft["priority"] in p["strategies"] for p in result["plans"]):
+        raise ValueError("Kombinasi lot utuh tidak mencapai target. Pilih susunan petani lain.")
+    return cases
+
+
+def propose(state,mode,reason=None,model=None):
     order=state["order"]
     cases=state["cases"]
     draft=draft_recovery(order["snapshot_id"],mode,[c["farmer_id"] for c in cases],
                          order["draft"]["due_on"])
     return dict(**draft,gate="G1",order_id=order["order_id"],order_version=order["version"],
-                subject_id=uuid4().hex,revision=1 if mode=="CONTACT" else 2,
+                subject_id=uuid4().hex,revision=len(state["history"])+1,
                 cases=cases,potential_kg=sum(c["potential_kg"] for c in cases),
-                reason=("Kekurangan bukti dapat ditindaklanjuti." if mode=="CONTACT" else
+                **(dict(model=model) if model else {}),
+                reason=reason or ("Kekurangan bukti dapat ditindaklanjuti." if mode=="CONTACT" else
                         "Kontak ditolak. Usulkan satu daftar petugas tanpa pesan langsung."))
 
 
@@ -59,9 +80,9 @@ def decision(pending,choice,reason=""):
                 decision=choice,reason=reason)
 
 
-def log(s,tool,result,summary,next_action,start):
+def log(s,tool,result,summary,next_action,start,**extra):
     s["events"].append(dict(seq=len(s["events"])+1,tool=tool,result_code=result,
-        duration_ms=round((perf_counter()-start)*1000),summary=summary,next_action=next_action))
+        duration_ms=round((perf_counter()-start)*1000),summary=summary,next_action=next_action,**extra))
 
 
 class DemoService:
@@ -85,7 +106,7 @@ class DemoService:
                 raise KeyError("Pesanan belum tersedia")
             return json.loads(row[0])
 
-    def begin(self,a02):
+    def begin(self,a02,plan=None):
         start=perf_counter()
         if a02["stage"]!="WAITING_DATA" or a02["totals"]["shortage_kg"]<=0:
             raise ValueError("A02 belum menghasilkan kekurangan stok")
@@ -103,9 +124,11 @@ class DemoService:
                 raise ValueError("Snapshot berubah. Jalankan A02 kembali.")
             cases=prioritize_evidence(order["draft"],lots)
             s=dict(thread_id=oid,run_id=uuid4().hex,order=order,source_hash=digest(lots),
-                   shortage_kg=a02["totals"]["shortage_kg"],cases=cases,pending=None,
+                   shortage_kg=a02["totals"]["shortage_kg"],cases=cases,prospects=cases,rejected=[],pending=None,
                    history=[],events=list(a02["events"]),action=None,stage="BLOCKED")
-            if cases:
+            if plan:
+                self.follow(s,plan,lots,start)
+            elif cases:
                 s.update(stage="WAIT_G1",pending=propose(s,"CONTACT"))
                 log(s,"draft_recovery","WAIT_G1",s["pending"]["reason"],"MANAGER",start)
             else:
@@ -113,7 +136,22 @@ class DemoService:
             db.execute("INSERT INTO sessions VALUES (?,?)",(oid,json.dumps(s)))
             return s
 
-    def decide(self,oid,body,role):
+    @staticmethod
+    def follow(s,plan,lots,start):
+        """Terapkan usulan Gemini sesudah diperiksa ulang pada stok terbaru."""
+        for e in plan["events"]:
+            s["events"].append(dict(e,seq=len(s["events"])+1))
+        if plan["mode"] is None:
+            s.update(stage="BLOCKED",pending=None)
+            return
+        s["cases"]=check_followup(s["order"],lots,s["prospects"],plan["farmer_ids"])
+        s.update(stage="WAIT_G1",pending=propose(s,plan["mode"],plan["reason"],plan["model"]))
+        names="Kontak" if plan["mode"]=="CONTACT" else "Kunjungan petugas"
+        log(s,"propose_contact" if plan["mode"]=="CONTACT" else "propose_field_visit","WAIT_G1",
+            f"{names} untuk {len(s['cases'])} petani, potensi {s['pending']['potential_kg']} kg",
+            "MANAGER",start,reason=plan["reason"],model=plan["model"])
+
+    def decide(self,oid,body,role,plan=None):
         # Dalam integrasi, peran harus berasal dari sesi server, bukan kolom form.
         if role!="MANAGER":
             raise PermissionError("Khusus MANAGER")
@@ -146,9 +184,13 @@ class DemoService:
                 log(s,"recheck_snapshot","STALE","Stok berubah. G1 dibatalkan.","RERUN_A02",start)
             elif body["decision"]=="REJECT":
                 s["history"].append(body)
-                retry=p["mode"]=="CONTACT"
+                s["rejected"].append(dict(mode=p["mode"],farmer_ids=p["item_ids"],reason=reason))
+                retry=bool(plan) or p["mode"]=="CONTACT"
                 log(s,"G1","REJECT","Draf dihentikan.","REPLAN" if retry else "REVIEW",start)
-                if retry:
+                if plan:
+                    s["run_id"]=uuid4().hex
+                    self.follow(s,plan,lots,start)
+                elif retry:
                     s["run_id"]=uuid4().hex
                     s["pending"]=propose(s,"FIELD")
                     log(s,"draft_recovery","WAIT_G1",s["pending"]["reason"],"MANAGER",start)

@@ -57,7 +57,7 @@ export function Composer({data, busy, run, start, engine, choose, reading, setRe
       {draft && <form onSubmit={e => {
         e.preventDefault();
         dialog.current?.close();
-        run({action: "CONFIRM", values: draft.values});
+        run({action: "CONFIRM", values: draft.values, engine});
       }}>
         <header className="g-flex"><h2 id="a-review">Tinjau draf pesanan</h2>
           <button type="button" className="g-icon" aria-label="Tutup draf" onClick={() => dialog.current?.close()}><X size={18} /></button>
@@ -66,7 +66,8 @@ export function Composer({data, busy, run, start, engine, choose, reading, setRe
           {draft.engine === "gemini" && " · " + draft.attempts + " percobaan"}</p>
         {draft.missing.length ? <div className="a-error">Perlu klarifikasi
           <ul>{draft.questions.map(q => <li key={q}>{q}</li>)}</ul>
-        </div> : <p>Periksa hasil pembacaan sebelum agen memeriksa stok dan peta.</p>}
+        </div> : <p>{engine === "gemini" ? "Periksa hasil pembacaan. Setelah dikonfirmasi, Gemini memilih sendiri pemeriksaan dan usulan tindak lanjutnya." :
+          "Periksa hasil pembacaan sebelum agen memeriksa stok dan peta."}</p>}
         <div className="a-fields">
           {(Object.keys(labels) as (keyof Draft)[]).map(key => {
             const props = {required: true, value: draft.values[key], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>

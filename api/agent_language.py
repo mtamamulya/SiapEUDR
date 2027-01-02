@@ -6,7 +6,7 @@ from urllib.error import HTTPError
 
 from fastapi import HTTPException
 
-from agent import a01
+from agent import a01, pilot
 from agent.a02 import draft
 from api.agent_draft import present, read_instruction
 
@@ -45,6 +45,27 @@ def failure(code):
     if code in ("HTTP_429", "HTTP_500", "HTTP_503", "TIMEOUT"):
         return "Layanan Gemini sedang penuh. Coba lagi sebentar, atau pilih Aturan lokal."
     return "Respons Gemini tidak dapat digunakan. Tinjau masukan sebelum mencoba lagi."
+
+
+def guard(key):
+    def clean(text):
+        if PRIVATE.search(text) or key in text:
+            raise ValueError("Keluaran di luar batas lab")
+        return text
+    return clean
+
+
+def think(text, work):
+    """Jalankan agen Gemini. Kegagalan tidak mengubah sesi."""
+    key, model = credentials(text)
+    try:
+        return work(pilot.Gemini(key, model, guard(key)))
+    except HTTPError as exc:
+        raise HTTPException(502, failure(f"HTTP_{exc.code}")) from None
+    except (OSError, TimeoutError):
+        raise HTTPException(504, failure("TIMEOUT")) from None
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError):
+        raise HTTPException(502, "Gemini belum menemukan rencana yang sah. Coba lagi, atau pilih Aturan lokal.") from None
 
 
 def parse_instruction(text, engine):
