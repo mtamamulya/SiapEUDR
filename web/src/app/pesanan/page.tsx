@@ -50,14 +50,15 @@ function OrderRecord({
   approval?: Approval;
 }) {
   const { target, available, shortage, percent, candidates } = readiness(order, lots ?? []);
-  const url = "/?order=" + encodeURIComponent(order.id);
+  const detailUrl = "/pesanan/" + encodeURIComponent(order.id);
+  const taskUrl = "/tugas?order=" + encodeURIComponent(order.id);
   const enough = shortage === 0;
   return (
     <article className="g-panel w-order" aria-label={"Pesanan " + order.buyer_alias}>
       <header className="g-flex w-blockhead">
         <div className="w-ordername">
           {order.country === "DE" ? <i className="g-flag" aria-hidden /> : <Globe2 size={21} />}
-          <h2>{order.buyer_alias}</h2>
+          <h2><Link href={detailUrl}>{order.buyer_alias}</Link></h2>
           <span>{destination(order.country)}</span>
         </div>
         <OrderStatusLabel status={order.status} />
@@ -102,7 +103,7 @@ function OrderRecord({
             </div>
             <div>
               <dt>Anggaran</dt>
-              <dd>{order.budget_idr === null ? "Belum diisi" : formatIdr(order.budget_idr)}</dd>
+              <dd>{order.budget_idr === null ? "Belum tersedia" : formatIdr(order.budget_idr)}</dd>
             </div>
             <div>
               <dt>Mulai</dt>
@@ -141,9 +142,9 @@ function OrderRecord({
         </div>
         <Link
           className={"g-btn" + (approval ? " g-primary" : "")}
-          href={AGENT_LAB ? "/agen" : approval ? url + "&review=" + encodeURIComponent(approval.id) : url}
+          href={AGENT_LAB ? "/agen" : approval ? taskUrl : detailUrl}
         >
-          {AGENT_LAB ? "Buka asisten AI" : approval ? "Tinjau usulan" : "Buka ringkasan"}
+          {AGENT_LAB ? "Buka asisten AI" : approval ? "Tinjau usulan" : "Buka detail"}
           <ArrowRight />
         </Link>
       </footer>
@@ -153,8 +154,8 @@ function OrderRecord({
             Versi {order.order_version}
             {lots && " · " + candidates.length + " lot perlu bukti"}
           </span>
-          <Link className="g-link" href={url}>
-            Buka ringkasan <ArrowRight size={15} />
+          <Link className="g-link" href={detailUrl}>
+            Buka detail pesanan <ArrowRight size={15} />
           </Link>
         </div>
       )}

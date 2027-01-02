@@ -19,7 +19,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { approvalSummary } from "@/lib/approval-summary";
-import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
+import { getActiveApprovals, getInventory, getOrders, getTasks, IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM, type WaitingTask } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
 import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
 import { downloadReport } from "@/lib/download";
@@ -46,6 +46,12 @@ export default function Overview() {
   const [data, setData] = useState<ViewData>();
   const [error, setError] = useState(false);
   const [attempt, retry] = useState(0);
+  const [tasksState, setTasksState] = useState<{
+    attempt: number;
+    tasks?: WaitingTask[];
+    failed: boolean;
+  }>({ attempt: -1, failed: false });
+  const [tasksAttempt, retryTasks] = useState(0);
   const params = useSearchParams();
   const router = useRouter();
   const [lot, setLot] = useState<LotItem>();
@@ -64,6 +70,21 @@ export default function Overview() {
       live = false;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (!user || user.role !== "MANAGER") return;
+    let live = true;
+    getTasks()
+      .then((tasks) => {
+        if (live) setTasksState({ attempt: tasksAttempt, tasks, failed: false });
+      })
+      .catch(() => {
+        if (live) setTasksState({ attempt: tasksAttempt, failed: true });
+      });
+    return () => {
+      live = false;
+    };
+  }, [user, tasksAttempt]);
 
   if (error)
     return (
@@ -223,6 +244,36 @@ export default function Overview() {
         <FollowUp lots={items} onInspect={setLot} />
         {order && <OrderPanel order={order} onSelect={() => setPick(true)} />}
       </div>
+      <section className="g-panel w-waiting-tasks" aria-labelledby="waiting-tasks-heading">
+        <div>
+          <h2 id="waiting-tasks-heading">Tugas menunggu</h2>
+          <p>Daftar tugas aktif dari data demo atau API koperasi.</p>
+        </div>
+        <div className="w-waiting-tasks-result">
+          {tasksState.attempt === tasksAttempt && tasksState.failed ? (
+            <>
+              <p role="alert">Data tugas menunggu belum dapat dimuat. Ringkasan stok tetap tersedia.</p>
+              <button type="button" className="g-btn" onClick={() => retryTasks((n) => n + 1)}>
+                Coba muat tugas
+              </button>
+            </>
+          ) : tasksState.attempt !== tasksAttempt ? (
+            <p role="status">Memuat daftar tugas…</p>
+          ) : tasksState.tasks?.length ? (
+            <p role="status" className="tabular-nums">
+              <strong>{tasksState.tasks.length}</strong> tugas terbuka atau menunggu tinjauan
+              {tasksState.tasks.some((task) => task.status === "PENDING_REVIEW") && (
+                <> · {tasksState.tasks.filter((task) => task.status === "PENDING_REVIEW").length} menunggu tinjauan</>
+              )}
+            </p>
+          ) : (
+            <p role="status">Belum ada tugas terbuka atau menunggu tinjauan. Tugas lapangan muncul setelah G1 disetujui.</p>
+          )}
+          <Link className="g-btn g-primary" href="/tugas">
+            Buka tugas <ArrowRight size={17} aria-hidden />
+          </Link>
+        </div>
+      </section>
       <footer className="g-foot">
         Hasil penyaringan awal perlu diverifikasi oleh pengurus koperasi.
       </footer>

@@ -8,19 +8,34 @@ import { formatDateId, formatKg } from "@/lib/format";
 import { Heading, Status, Loading, Unavailable, useResource } from "@/components/workspace/Common";
 import { PlotMap, useGeo } from "@/components/workspace/PlotMap";
 import Link from "next/link";
+import { ApiError } from "@/lib/types";
 import { total } from "@/components/overview/shared";
 
 const measure = (v: number | null, unit = " ha") =>
   v === null
-    ? "Tidak tersedia"
+    ? "Belum tersedia"
     : new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 }).format(v) + unit;
 function Plot({ code }: { code: string }) {
   const load = useCallback(async () => {
-    const [check, lots] = await Promise.all([getPlotCheck(code), getLots()]);
-    if (check.plot_code !== code || check.synthetic !== IS_SYNTHETIC) {
-      throw new Error("Kode kebun atau sumber pemeriksaan tidak sesuai.");
+    try {
+      const [check, lots] = await Promise.all([getPlotCheck(code), getLots()]);
+      if (check.plot_code !== code || check.synthetic !== IS_SYNTHETIC) {
+        throw new Error("Kode kebun atau sumber pemeriksaan tidak sesuai.");
+      }
+      return {
+        notFound: false as const,
+        check,
+        lots: lots.filter((l) => l.plot_code.toUpperCase() === code),
+      };
+    } catch (err) {
+      if (
+        (err instanceof ApiError && err.status === 404) ||
+        (err instanceof Error && /kode kebun tidak ditemukan/i.test(err.message))
+      ) {
+        return { notFound: true as const };
+      }
+      throw err;
     }
-    return { check, lots: lots.filter((l) => l.plot_code.toUpperCase() === code) };
   }, [code]);
   const { data, failed, retry } = useResource(load);
   const { geo, geoError } = useGeo(code);
@@ -33,6 +48,18 @@ function Plot({ code }: { code: string }) {
       </Unavailable>
     );
   if (!data) return <Loading />;
+  if (data.notFound)
+    return (
+      <div className="workspace">
+        <Heading title={"Kebun " + code} back={["/stok", "Stok & kebun"]} subtitle="Data kebun" />
+        <Unavailable message="Kode kebun tidak ditemukan">
+          <p>Kode kebun {code} tidak ditemukan dalam data koperasi.</p>
+          <Link className="g-btn g-primary" href="/stok">
+            Kembali ke stok
+          </Link>
+        </Unavailable>
+      </div>
+    );
   const { check, lots } = data;
   const status = check.status;
   const geoFound = geo?.features.some((f) => f.properties?.plot_code === code);
