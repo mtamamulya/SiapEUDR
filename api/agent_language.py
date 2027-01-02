@@ -25,7 +25,7 @@ def settings():
     except (OSError, UnicodeError):
         return "", ""
     if (not key or any(ch.isspace() for ch in key) or not key.isascii()
-            or not re.fullmatch(r"gemini-[A-Za-z0-9.-]{1,64}", model)):
+            or not re.fullmatch(r"gemini-[A-Za-z0-9.-]{1,64}(?:,gemini-[A-Za-z0-9.-]{1,64})?", model)):
         return "", ""
     return key, model
 
@@ -42,8 +42,8 @@ def credentials(text):
 def failure(code):
     if code in ("HTTP_400", "HTTP_401", "HTTP_403", "HTTP_404"):
         return "Gemini menolak permintaan. Periksa kunci, akses, dan model di server."
-    if code in ("HTTP_429", "HTTP_503", "TIMEOUT"):
-        return "Gemini belum tersedia setelah dua percobaan. Coba lagi nanti."
+    if code in ("HTTP_429", "HTTP_500", "HTTP_503", "TIMEOUT"):
+        return "Layanan Gemini sedang penuh. Coba lagi sebentar, atau pilih Aturan lokal."
     return "Respons Gemini tidak dapat digunakan. Tinjau masukan sebelum mencoba lagi."
 
 
@@ -88,7 +88,7 @@ def parse_instruction(text, engine):
             raise HTTPException(504, failure("TIMEOUT")) from None
         except (AttributeError, KeyError, IndexError, TypeError, ValueError):
             raise HTTPException(502, failure("INVALID_RESPONSE")) from None
-    return dict(**result, engine=engine, model=model, attempts=metrics["attempts"],
+    return dict(**result, engine=engine, model=metrics.get("model"), attempts=metrics["attempts"],
                 duration_ms=round(1000 * (perf_counter() - start)),
                 questions=[draft.FIELDS[name] for name in result["missing"]])
 

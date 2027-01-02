@@ -85,7 +85,7 @@ class Lab:
             cases = session["cases"]
             result = dict(token=self.token, order=info, example=DEMO, inventory=inventory,
                           stage=session["stage"], cases=cases, events=w.trace(MANAGER, oid, 0),
-                          clarification=self.clarification, gemini_model=language.settings()[1] or None,
+                          clarification=self.clarification, gemini_model=language.settings()[1].split(",")[0] or None,
                           paused=None, inspecting=self.inspecting,
                           gate={k: gate[k] for k in ("gate", "revision", "mode") if k in gate} if gate else None,
                           action=None, proofs={}, plans=[], selected=None, package=None, delta=None,
@@ -220,12 +220,19 @@ class Lab:
         info.update(due_on=order.order["due_on"], target_kg=order.order["target_kg"],
                     ready_kg=order.result["available_kg"], shortage_kg=order.result["shortfall_kg"])
         self.next_turn()
-        result = {}
+        result, used = {}, {}
+
+        def inspector(row, info, key, model, metrics):
+            try:
+                return language.inspect(row, info, key, model, metrics)
+            finally:
+                used.update(metrics)
+
         action = w.store.inspect(oid, uuid4().hex, row, key, model, task_id=state["task_id"],
-                                 context_provider=lambda _: info, inspector=language.inspect, reviewed=result)
+                                 context_provider=lambda _: info, inspector=inspector, reviewed=result)
         if action is None:
             return None
-        return dict(lot=code, engine=cmd.engine, model=model or None, attempts=w.store.status(oid)["attempts"],
+        return dict(lot=code, engine=cmd.engine, model=used.get("model"), attempts=w.store.status(oid)["attempts"],
                     pin_inside=info.get("pin_dalam_poligon"), **result)
 
     def next_turn(self, needed=1):

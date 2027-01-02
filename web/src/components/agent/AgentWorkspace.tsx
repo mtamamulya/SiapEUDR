@@ -141,9 +141,9 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
           data={data} run={run} busy={locked} />
       </section>
       <aside>
-        <Composer key={data.order.id} data={data} run={run} busy={locked} start={newOrder}
+        <Composer key={"instruksi-" + data.order.id} data={data} run={run} busy={locked} start={newOrder}
           engine={engine} choose={choose} reading={reading} setReading={setReading} />
-        <Timeline key={data.order.id} data={data} />
+        <Timeline key={"aktivitas-" + data.order.id} data={data} />
       </aside>
     </div>}
     <footer className="a-foot"><Sparkles size={15} />{ONLINE_LAB ? "LangGraph · Sesi pribadi sementara" : "LangGraph lokal"} · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>

@@ -54,6 +54,12 @@ def config():
     return tuple(os.getenv(k) or values.get(k, "") for k in ("GEMINI_API_KEY", "GEMINI_MODEL"))
 
 
+def attempts_for(model):
+    """Dua percobaan. "utama,cadangan" memakai model kedua saat model pertama penuh."""
+    names = [name.strip() for name in model.split(",")]
+    return names if len(names) == 2 else names * 2
+
+
 def rows(name):
     with (DATA / name).open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
@@ -183,19 +189,21 @@ def inspect_reply(row, info, key, model, metrics=None):
     payload["generationConfig"]["responseJsonSchema"] = {
         "type": "object", "properties": props, "required": list(props),
     }
-    if model=="gemini-3.6-flash":
-        payload["generationConfig"]["thinkingConfig"]={"thinkingLevel":"minimal"}
+    for attempt, name in enumerate(attempts_for(model)):
         if metrics is not None:
-            metrics["thinking_level"]="minimal"
-    req = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        data=json.dumps(payload).encode(), headers={"Content-Type":"application/json","x-goog-api-key":key})
-    for attempt in range(2):
-        if metrics is not None:
-            metrics["attempts"]=attempt+1
+            metrics.update(attempts=attempt+1, model=name)
+            metrics.pop("thinking_level", None)
+        payload["generationConfig"].pop("thinkingConfig", None)
+        if name=="gemini-3.6-flash":
+            payload["generationConfig"]["thinkingConfig"]={"thinkingLevel":"minimal"}
+            if metrics is not None:
+                metrics["thinking_level"]="minimal"
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent",
+            data=json.dumps(payload).encode(), headers={"Content-Type":"application/json","x-goog-api-key":key})
         sent=time.monotonic()
         try:
-            with urllib.request.urlopen(req,timeout=60) as response:
+            with urllib.request.urlopen(req,timeout=30) as response:
                 candidate=json.load(response)["candidates"][0]
                 if not isinstance(candidate,dict) or candidate.get("finishReason","STOP") != "STOP":
                     raise ValueError("Respons Gemini belum lengkap")
@@ -211,7 +219,7 @@ def inspect_reply(row, info, key, model, metrics=None):
             # Kutipan model bukan bukti mandiri. Penanda lama diperiksa pada teks asli.
             return validate(obj)
         except urllib.error.HTTPError as e:
-            if attempt or e.code not in (429,503):
+            if attempt or e.code not in (429,500,503):
                 raise
         except (urllib.error.URLError,TimeoutError):
             if attempt:

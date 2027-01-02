@@ -7,6 +7,8 @@ import urllib.request
 from datetime import date
 from decimal import Decimal
 
+from agent.a01 import attempts_for
+
 DEMO = ("Siapkan 10 ton Arabika mutu A untuk DE-01 di Jerman. Mulai 29 Desember 2026, "
         "paling lambat 2 Januari 2027. Anggaran pembelian Rp900 juta. "
         "Utamakan sebanyak mungkin petani anggota.")
@@ -32,11 +34,9 @@ jumlah tanpa satuan, tanggal yang tidak pasti, atau terlalu banyak pilihan.
 Jangan menyimpulkan negara dari alias, mengisi default, atau memberi persetujuan."""
 
 def extract(text, key, model, *, grounded=False, metrics=None):
-    if not key or not re.fullmatch(r"gemini-[a-zA-Z0-9.-]+",model):
+    if not key or not all(re.fullmatch(r"gemini-[a-zA-Z0-9.-]+",name) for name in attempts_for(model)):
         raise ValueError("Periksa kunci atau model Gemini.")
     config={"responseMimeType":"application/json"}
-    if model=="gemini-3.6-flash":
-        config["thinkingConfig"]={"thinkingLevel":"minimal"}
     prompt = PROMPT
     if grounded:
         prompt += """
@@ -52,15 +52,18 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
         }
     payload={"systemInstruction":{"parts":[{"text":prompt}]},
              "contents":[{"role":"user","parts":[{"text":text}]}],"generationConfig":config}
-    req=urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        headers={"Content-Type":"application/json","x-goog-api-key":key},
-        data=json.dumps(payload).encode())
-    for i in range(2):
+    for i, name in enumerate(attempts_for(model)):
         if metrics is not None:
-            metrics["attempts"] = i + 1
+            metrics.update(attempts=i + 1, model=name)
+        config.pop("thinkingConfig", None)
+        if name=="gemini-3.6-flash":
+            config["thinkingConfig"]={"thinkingLevel":"minimal"}
+        req=urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent",
+            headers={"Content-Type":"application/json","x-goog-api-key":key},
+            data=json.dumps(payload).encode())
         try:
-            with urllib.request.urlopen(req,timeout=60) as response:
+            with urllib.request.urlopen(req,timeout=30) as response:
                 candidate=json.load(response)["candidates"][0]
                 if candidate.get("finishReason", "STOP") != "STOP":
                     raise ValueError("Respons Gemini belum lengkap")
@@ -91,7 +94,7 @@ buyer_alias juga harus disalin persis. Gunakan bahasa Indonesia."""
                     result.pop(k,None)
             return result
         except urllib.error.HTTPError as e:
-            if i or e.code not in (429, 503):
+            if i or e.code not in (429, 500, 503):
                 raise
         except (TimeoutError, urllib.error.URLError):
             if i:

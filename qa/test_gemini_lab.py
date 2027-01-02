@@ -107,6 +107,19 @@ class GeminiLab(unittest.TestCase):
         self.assertEqual(self.google.call_count, 6)
         self.assertEqual(self.http.get("/lab/state").json()["token"], self.state["token"])
 
+    def test_second_model_when_first_is_full(self):
+        self.config.return_value = (CONFIG[0], "gemini-utama,gemini-3.6-flash")
+        self.assertEqual(self.http.get("/lab/state").json()["gemini_model"], "gemini-utama")
+        self.google.side_effect = [failure(), response(dict(**SAMPLE, evidence=QUOTES)), failure(), reply("CONFIRM_PIN")]
+        draft = self.post(DEMO).json()
+        self.assertEqual((draft["model"], draft["attempts"], draft["missing"]), ("gemini-3.6-flash", 2, []))
+        s = act(self.http, field(self.http, self.state), "INSPECT", engine="gemini", lots=["L085"],
+                reply="Titik kemarin tempat jemur, kebun saya di seberang sungai.")
+        self.assertEqual(s["clarification"]["model"], "gemini-3.6-flash")
+        calls = [call.args[0] for call in self.google.call_args_list]
+        self.assertEqual([c.full_url.split("/")[-1].split(":")[0] for c in calls], ["gemini-utama", "gemini-3.6-flash"] * 2)
+        self.assertEqual(["thinkingConfig" in json.loads(c.data)["generationConfig"] for c in calls], [False, True] * 2)
+
     def test_pause_resume_and_replay(self):
         self.google.side_effect = [failure(), failure(), reply("APPROVE"), reply("CONFIRM_PIN")]
         start = field(self.http, self.state)

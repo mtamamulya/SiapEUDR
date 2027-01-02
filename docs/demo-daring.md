@@ -12,7 +12,7 @@
 | Variabel | Bawaan | Kegunaan |
 |---|---|---|
 | `GEMINI_API_KEY` | kosong | Kunci server. Jangan ditulis di repo. Tanpa kunci, hanya aturan lokal yang aktif. |
-| `GEMINI_MODEL` | kosong | Nama model, misalnya isi `agent/.env.example`. |
+| `GEMINI_MODEL` | kosong | Nama model, atau `utama,cadangan`. Model cadangan dipakai pada percobaan kedua saat model utama penuh (429, 500, 503, atau waktu habis). |
 | `SIAPEUDR_GEMINI_PER_SESSION` | 12 | Batas permintaan Gemini per pengunjung. |
 | `SIAPEUDR_GEMINI_PER_DAY` | 150 | Batas permintaan Gemini seluruh demo. |
 | `SIAPEUDR_SESSIONS` | 200 | Jumlah lab yang disimpan bersamaan. |
