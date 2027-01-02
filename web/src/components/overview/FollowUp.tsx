@@ -207,7 +207,7 @@ export function Review({
       <p className="g-note">
         Pratinjau internal. Tidak ada pesan yang dikirim, izin yang diberikan, atau stok yang dikunci.
       </p>
-      <Link href="/tugas" className="g-btn g-primary">
+      <Link href={"/tugas?order=" + encodeURIComponent(order.id)} className="g-btn g-primary">
         Buka tugas <ArrowRight />
       </Link>
     </Sheet>

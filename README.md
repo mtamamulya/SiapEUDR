@@ -8,7 +8,7 @@ SiapEUDR membantu pengurus koperasi kopi Arabika Gayo menyusun pesanan dari lot 
 |---|---|---|
 | Demo Gayo | Data sintetis dalam memori tab | Simulasi G1 dan tinjauan bukti. Muat ulang untuk menghapus perubahan. |
 | Lab | FastAPI di loopback, LangGraph, SQLite sementara, raster sintetis | Web hanya membaca. Uji tulis dijalankan oleh QA terpisah. |
-| API tim | Alamat dan sesi yang harus disediakan tim | Tanpa data pengganti jika koneksi gagal. Kontrak penuh dan otorisasi produksi masih perlu diverifikasi. |
+| API tim | [FastAPI B02/B03](api/B03.md), MongoDB dan sesi Bearer | Tanpa data pengganti jika koneksi gagal. Kontrak penuh dan otorisasi produksi masih perlu diverifikasi. |
 
 ## Penguatan v1.3
 
@@ -41,7 +41,7 @@ Gunakan Python 3.12 dan Git. Dependensi demo tersedia di [requirements.txt](requ
 
 ### Konfigurasi
 
-Pengujian lokal tidak memerlukan akun, variabel lingkungan, kunci Gemini, koneksi basis data atau layanan berbayar. Saat menambahkan layanan, sertakan contoh variabel di `.env.example` dengan nilai kosong dan simpan rahasia di luar Git.
+Pengujian planner dan ekspor tersedia terpisah. Jalankan QA lengkap dengan paket Python di requirements.txt dan Node 24. Tes raster referensi serta transaksi MongoDB memerlukan sumber tambahan. Untuk menjalankan API dan tes impor dengan replica set MongoDB lokal, ikuti [panduan B02](api/README.md). Nama variabel konfigurasi tersedia di [.env.example](.env.example).
 
 ### Menjalankan dari salinan baru
 

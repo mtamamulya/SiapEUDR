@@ -2,7 +2,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, Suspense } from "react";
 import { MapPin, Info } from "lucide-react";
-import { getLots, getPlotCheck, IS_SYNTHETIC } from "@/lib/api";
+import { getLots, getPlotCheck, IS_SYNTHETIC, USE_LOCAL_MAP } from "@/lib/api";
 import { GEO_STATUS_META, EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
 import { formatDateId, formatKg } from "@/lib/format";
 import { Heading, Status, Loading, Unavailable, useResource } from "@/components/workspace/Common";
@@ -23,7 +23,7 @@ function Plot({ code }: { code: string }) {
     return { check, lots: lots.filter((l) => l.plot_code.toUpperCase() === code) };
   }, [code]);
   const { data, failed, retry } = useResource(load);
-  const { geo, geoError } = useGeo();
+  const { geo, geoError } = useGeo(code);
   if (failed)
     return (
       <Unavailable message={"Detail kebun " + code + " belum tersedia"} retry={retry}>
@@ -62,7 +62,7 @@ function Plot({ code }: { code: string }) {
           <PlotMap
             data={geoFound ? geo : undefined}
             error={geo && !geoFound ? "Batas kebun belum tersedia." : geoError}
-            simulated={IS_SYNTHETIC}
+            simulated={USE_LOCAL_MAP}
             selectedPlot={code}
             statusByPlot={{ [code]: status }}
             visiblePlotCodes={[code]}

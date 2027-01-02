@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { LOCAL_LAB } from "@/lib/api/http-client";
-import { createOrder, IS_DEMO_MODE } from "@/lib/api";
+import { createOrder, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, PRIORITY_LABEL } from "@/lib/format";
 import { convertToKg, parseBudgetIdr, parseOrderText, type WeightUnit } from "@/lib/order-parser";
 import { Heading, OrderStatusLabel } from "@/components/workspace/Common";
@@ -75,8 +75,8 @@ export default function BuatPesananPage() {
     if (targetKg === null || targetKg <= 0) {
       errors.target_kg = "Masukkan volume lebih dari 0 (kg atau ton).";
     }
-    if (budgetRaw.trim() !== "" && (budgetIdr === null || budgetIdr <= 0)) {
-      errors.budget_idr =
+    if ((USE_TEAM || budgetRaw.trim() !== "") && (budgetIdr === null || budgetIdr <= 0)) {
+      errors.budget_idr = USE_TEAM ? "API koperasi memerlukan anggaran lebih dari 0 rupiah." :
         "Anggaran harus berupa nilai IDR lebih dari 0, atau kosongkan untuk menyimpan draf menunggu klarifikasi.";
     }
     if (!startOn) {
@@ -468,7 +468,7 @@ export default function BuatPesananPage() {
                   <option value="kg">Kilogram</option>
                 </select>
               </div>
-              {field("budget_idr", "Anggaran (opsional)", budgetRaw, setBudgetRaw, "Rp 900 juta")}
+              {field("budget_idr", USE_TEAM ? "Anggaran" : "Anggaran (opsional)", budgetRaw, setBudgetRaw, "Rp 900 juta")}
               <div>
                 <label htmlFor="priority" className="w-label">
                   Strategi

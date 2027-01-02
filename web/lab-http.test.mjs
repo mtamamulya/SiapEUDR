@@ -8,6 +8,7 @@ const base = "http://127.0.0.1:8033";
 process.env.NEXT_PUBLIC_API_URL=base;
 process.env.NEXT_PUBLIC_DEMO_MODE="false";
 process.env.NEXT_PUBLIC_SYNTHETIC_LAB="true";
+process.env.NEXT_PUBLIC_TEAM_API="false";
 
 registerHooks({
   resolve(specifier, context, next) {

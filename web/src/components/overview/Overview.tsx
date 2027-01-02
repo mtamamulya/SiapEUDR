@@ -17,7 +17,7 @@ import {
   UserRoundCheck,
 } from "lucide-react";
 import { approvalSummary } from "@/lib/approval-summary";
-import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, IS_SYNTHETIC } from "@/lib/api";
+import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, IS_SYNTHETIC, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
 import { formatDateId, formatKg, ORDER_STATUS_LABEL } from "@/lib/format";
 import { STOCK_GROUPS } from "@/lib/stock-labels";
@@ -219,8 +219,8 @@ export default function Overview() {
                     Tinjau usulan <ArrowRight />
                   </button>
                 ) : (
-                  <Link href="/pesanan" className="g-btn">
-                    Lihat pesanan
+                  <Link href={USE_TEAM ? "/tugas?order=" + encodeURIComponent(order.id) : "/pesanan"} className="g-btn">
+                    {USE_TEAM ? "Periksa pesanan" : "Lihat pesanan"}
                     <ArrowRight />
                   </Link>
                 )}
@@ -277,7 +277,7 @@ export default function Overview() {
       {review && params.get("review") === review.id && (
         <Review
           approval={review}
-          lots={IS_SYNTHETIC ? candidates : []}
+          lots={USE_LOCAL_MAP ? candidates : []}
           order={order}
           shortage={shortage}
           close={() => router.replace(orderURL(order), { scroll: false })}

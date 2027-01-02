@@ -14,7 +14,7 @@ import {
   PackageOpen,
   Upload,
 } from "lucide-react";
-import { getInventory, IS_SYNTHETIC } from "@/lib/api";
+import { getInventory, USE_LOCAL_MAP } from "@/lib/api";
 import { formatKg } from "@/lib/format";
 import { EVIDENCE_STATUS_LABEL, GEO_STATUS_META, STOCK_GROUPS, isStockGroup } from "@/lib/stock-labels";
 import type { StockGroup, LotItem } from "@/lib/types";
@@ -303,7 +303,7 @@ export default function StokClient() {
             ) : (
               <span className="w-caption">
                 <MapPin size={15} />
-                {IS_SYNTHETIC && !custom ? "Aceh Tengah" : "Kebun"}
+                {USE_LOCAL_MAP && !custom ? "Aceh Tengah" : "Kebun"}
               </span>
             )}
           </header>
@@ -311,7 +311,7 @@ export default function StokClient() {
           <PlotMap
             data={mapData}
             error={geoError}
-            simulated={!custom && IS_SYNTHETIC}
+            simulated={!custom && USE_LOCAL_MAP}
             statusByPlot={custom ? {} : statusByPlot}
             visiblePlotCodes={custom ? undefined : visible}
             selectedPlot={code}
@@ -343,7 +343,7 @@ export default function StokClient() {
               </>
             ) : (
               <p>
-                {custom ? "Pratinjau berkas lokal. " : IS_SYNTHETIC ? "Batas kebun simulasi. " : ""}Pilih
+                {custom ? "Pratinjau berkas lokal. " : USE_LOCAL_MAP ? "Batas kebun simulasi. " : ""}Pilih
                 lot atau area di peta untuk melihat rincian kebun.
               </p>
             )}

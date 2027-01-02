@@ -5,7 +5,7 @@ import { initialDemo, type TaskState } from "./task-demo";
 let current: TaskState | undefined;
 export function readDemo(): TaskState {
   if (typeof window === "undefined" || process.env.NEXT_PUBLIC_DEMO_MODE !== "true" ||
-      process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true") {
+      process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true" || process.env.NEXT_PUBLIC_TEAM_API === "true") {
     throw new Error("Gunakan mode demo lokal.");
   }
   const approval = DEMO_APPROVALS.find((a) => a.active && a.gate === "G1");
@@ -16,7 +16,7 @@ export function readDemo(): TaskState {
 
 export function saveDemo(state?: TaskState): TaskState {
   if (typeof window === "undefined" || process.env.NEXT_PUBLIC_DEMO_MODE !== "true" ||
-      process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true") {
+      process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true" || process.env.NEXT_PUBLIC_TEAM_API === "true") {
     throw new Error("Gunakan mode demo lokal.");
   }
   current = state;

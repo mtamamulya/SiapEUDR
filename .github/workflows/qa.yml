@@ -30,7 +30,7 @@ jobs:
       - name: Uji agen tanpa layanan eksternal
         run: python -m unittest discover -s agent -v
       - name: Uji data dan alur G1 Gayo
-        run: node --test web/task-demo.test.mjs
+        run: node --test web/task-demo.test.mjs web/team-api.test.mjs
       - name: Uji modul
         run: python -m unittest discover -s qa -v
       - name: Uji ulang dari stok sintetis hingga dokumen

@@ -6,6 +6,7 @@ Antarmuka ini berasal dari `eksperimen/dashboard-gayo` di `7ea568b`, berbasis C0
 
 ```powershell
 # Pada salinan baru, siapkan dependensi dari package-lock.json dengan npm ci.
+$env:NEXT_PUBLIC_TEAM_API = "false"
 $env:NEXT_PUBLIC_SYNTHETIC_LAB = "false"
 $env:NEXT_PUBLIC_API_URL = ""
 $env:NEXT_PUBLIC_DEMO_MODE = "true"
@@ -29,6 +30,7 @@ Jalankan `python -B -m api.preview` dari akar repo di terminal pertama. Di termi
 
 ```powershell
 $env:NEXT_PUBLIC_DEMO_MODE = "false"
+$env:NEXT_PUBLIC_TEAM_API = "false"
 $env:NEXT_PUBLIC_SYNTHETIC_LAB = "true"
 $env:NEXT_PUBLIC_API_URL = "http://127.0.0.1:8033"
 node --test lab-http.test.mjs
@@ -37,9 +39,36 @@ npm run dev -- --hostname 127.0.0.1 --port 3033
 
 Buka [Tugas](http://127.0.0.1:3033/tugas) untuk membaca G1 dan jejak. Perubahan stok memerlukan alur pengujian tersendiri dalam [lab backend](../api/README.md).
 
-## API tim
+## API tim B02 dan B03
 
-Setel kedua sakelar simulasi ke `false`. Gunakan URL server tim yang telah diverifikasi tanpa akhiran `/v1` untuk `NEXT_PUBLIC_API_URL`. Tanpa alamat, sesi yang sesuai, dan izin, halaman data pengurus tidak dibuka. Identitas sintetis tidak diterima di mode ini. Antarmuka tidak membuat kontrak pengunggahan, validasi, G2 maupun G3 sendiri.
+Gunakan [server Riki](../api/README.md) dan [alur B03](../api/B03.md) dari commit yang sama. Web membaca status data dari `GET /v1/me`. Untuk uji sintetis siapkan basis data terpisah, sesi `MANAGER`, satu akun `FIELD` aktif dan `SIAPEUDR_DEMO_MODE=1` pada server. Jangan memakai basis data produksi. Contoh untuk server lokal yang telah disiapkan di port 8000, dari folder `web` berikut ini.
+
+```powershell
+$env:NEXT_PUBLIC_TEAM_API = "true"
+$env:NEXT_PUBLIC_TEAM_DEMO = "true"
+$env:NEXT_PUBLIC_DEMO_MODE = "false"
+$env:NEXT_PUBLIC_SYNTHETIC_LAB = "false"
+$env:SIAPEUDR_TEAM_ORIGIN = "http://127.0.0.1:8000"
+npm run dev -- --hostname 127.0.0.1 --port 3036
+```
+
+1. Masuk di localhost dengan kode koperasi, nama pengguna dan kata sandi uji. Sesi Bearer hanya di memori tab. Tombol **Keluar** memanggil penghapusan sesi. Memuat ulang tab menghilangkan token lokal tanpa mencabut sesi server. Jangan meletakkan token atau kata sandi pada variabel `NEXT_PUBLIC_*`.
+2. Buka **Stok & kebun**, lalu impor. Formulir **Impor sintetis ke server tim** mengunggah CSV stok dan GeoJSON contoh untuk validasi. Pilih konfirmasi untuk menulis batch. Pratinjau lokal di bawah formulir tetap terpisah.
+3. Buat pesanan dengan anggaran, buka **Tugas**, pilih pesanan lalu konfirmasi pemeriksaan. Web memakai hasil `GET /orders/{id}/runs`, `/events` dan `/plans` untuk menampilkan G1 aktif, jejak dan usulan terbaru. Apabila stok berubah, jalankan ulang pemeriksaan. Usulan lot masih membutuhkan G2 untuk alokasi.
+4. Tolak kontak dengan alasan, tinjau pengajuan penugasan yang baru dan setujui bila sesuai. Jika ada beberapa petugas aktif, pemilihan eksplisit `field_user_id` memerlukan API tim. Halaman belum menyediakan pemilih petugas.
+5. Buka sesi petugas terpisah untuk menyimpan balasan dan mengunggah bukti sintetis ke kasus yang ditugaskan. Pengurus memeriksa lampiran secara privat dan mencatat alasan penerimaan atau penolakan. Muat ulang daftar melalui navigasi setelah perubahan dari pengguna lain.
+
+Jalur B02/B03 memakai `/v1` pada origin web. `SIAPEUDR_TEAM_ORIGIN` hanya mengaktifkan penerusan lokal ke loopback saat build. Tanpa nilai itu, pengelola deployment perlu menyediakan routing satu origin sendiri. Variabel `NEXT_PUBLIC_API_URL` berlaku untuk klien C02 dan lab terpisah. Jangan mengaktifkan beberapa mode sekaligus. Peta API tim menggunakan geometri berdasarkan ID kebun dari server. Panel stok saat ini mengambil pemeriksaan per kebun dalam kelompok lima, sehingga perlu pengukuran untuk koperasi besar.
+
+### Pengujian antarmuka
+
+```powershell
+node --test task-demo.test.mjs task-render.test.mjs team-api.test.mjs
+node node_modules/typescript/bin/tsc --noEmit --incremental false
+node node_modules/eslint/bin/eslint.js .
+```
+
+`team-api.test.mjs` menguji adaptor B02/B03 dengan respons sintetis tiruan. `lab-http.test.mjs` hanya menguji layanan SQLite lokal yang dijalankan terpisah. Keduanya belum membuktikan interaksi browser dengan MongoDB, Gemini, izin G2, atau penerbitan G3 melalui server tim.
 
 ## Antarmuka • Fira
 

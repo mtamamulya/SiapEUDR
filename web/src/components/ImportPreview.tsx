@@ -1,4 +1,6 @@
 "use client";
+import { TEAM_DEMO } from "@/lib/api/team";
+import { TeamImport } from "./TeamSession";
 import { Upload } from "lucide-react";
 
 import { useState, type ChangeEvent } from "react";
@@ -63,6 +65,8 @@ export default function ImportPreview({
 
   return (
     <div className="w-import">
+      {TEAM_DEMO && <TeamImport />}
+      <h3>Pratinjau lokal</h3>
       <p>
         Baca CSV untuk memeriksa kolom stok atau GeoJSON untuk melihat batas kebun di peta. Berkas tetap
         di perangkat ini.

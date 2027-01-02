@@ -17,7 +17,8 @@ import {
   CircleUserRound,
   X,
 } from "lucide-react";
-import { getMe, IS_SYNTHETIC, getActiveApprovals } from "@/lib/api";
+import { getMe, IS_SYNTHETIC, USE_TEAM, getActiveApprovals } from "@/lib/api";
+import { TeamLogin, SignOut } from "./TeamSession";
 import { LOCAL_LAB } from "@/lib/api/http-client";
 import { canOpen, validateSession } from "@/lib/access";
 import type { UserMe, Approval } from "@/lib/types";
@@ -55,9 +56,11 @@ function Header({ user }: { user: UserMe }) {
     }
     refresh();
     window.addEventListener("siapeudr:demo", refresh);
+    window.addEventListener("siapeudr:changed", refresh);
     return () => {
       live = false;
       window.removeEventListener("siapeudr:demo", refresh);
+      window.removeEventListener("siapeudr:changed", refresh);
     };
   }, [loadProfile, user, path]);
   useEffect(() => {
@@ -162,6 +165,7 @@ function Header({ user }: { user: UserMe }) {
                     <p>
                       <Store size={16} /> {user?.cooperative_name}
                     </p>
+                    {USE_TEAM && <SignOut />}
                   </>
               ) : noticeError ? (
                 <button className="g-btn" onClick={() => reload((v) => v + 1)}>
@@ -215,6 +219,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let live = true;
+    if (USE_TEAM) {
+      const signOut = () => setUser(undefined);
+      window.addEventListener("siapeudr:signed-out", signOut);
+      return () => { window.removeEventListener("siapeudr:signed-out", signOut); };
+    }
     getMe().then((person) => validateSession(person, IS_SYNTHETIC))
       .then((person) => { if (live) setUser(person); })
       .catch(() => { if (live) setFailed(true); });
@@ -230,7 +239,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <Suspense fallback={<p role="status">Memuat halaman…</p>}>
             <AuthorizedContent user={user}>{children}</AuthorizedContent>
           </Suspense>
-        ) : failed ? (
+        ) : USE_TEAM ? <TeamLogin onReady={setUser} /> : failed ? (
           <section className="g-panel g-empty" role="alert">
             <h1>Profil koperasi belum terverifikasi</h1>
             <p>Periksa koneksi, alamat API, dan mode data SiapEUDR.</p>

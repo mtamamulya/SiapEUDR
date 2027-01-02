@@ -21,7 +21,7 @@ import {
   MapPin,
   NotebookPen,
 } from "lucide-react";
-import { getActiveApprovals, getOrders, getLots, IS_DEMO_MODE } from "@/lib/api";
+import { getActiveApprovals, getOrders, getLots, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatKg } from "@/lib/format";
 import { type LotItem } from "@/lib/types";
 import { downloadSheet, readiness, total, destination } from "@/components/overview/shared";
@@ -315,6 +315,7 @@ function Drafts() {
   return <CaseBook data={data} />;
 }
 
+const TeamTasks = dynamic(() => import("@/components/TeamTasks"), { ssr: false });
 const TaskDemo = dynamic(() => import("@/components/TaskDemo"), {
   ssr: false, loading: () => <p role="status">Menyiapkan simulasi…</p>,
 });
@@ -412,6 +413,7 @@ export default function Tasks() {
   const user = useSession();
   const [simulate, setSimulate] = useState(false);
   if (!user) return null;
+  if (USE_TEAM) return <TeamTasks user={user} />;
   if (IS_DEMO_MODE && user.is_demo && user.role === "MANAGER") {
     return (
       <>

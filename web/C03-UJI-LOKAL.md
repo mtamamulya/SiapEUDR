@@ -9,6 +9,7 @@ Jalankan dari folder web dengan dependensi yang sudah tersedia. Contoh ini mengg
 ```powershell
 $env:NEXT_TELEMETRY_DISABLED='1'
 $env:npm_config_offline='true'
+$env:NEXT_PUBLIC_TEAM_API='false'
 $env:NEXT_PUBLIC_SYNTHETIC_LAB='false'
 $env:NEXT_PUBLIC_DEMO_MODE='true'
 node --test task-demo.test.mjs task-render.test.mjs
@@ -32,5 +33,5 @@ Buka /tugas dan pilih **Simulasi G1 & bukti**. Untuk lab dan API tim lihat [pili
 - Simulasi hanya memakai memori tab. Muat ulang penuh menghapus perubahan. Tidak ada penulisan ke server, pengiriman pesan, pembacaan berkas, perubahan geometri, alokasi G2 atau penerbitan G3.
 - Lampiran dan konfirmasi lokasi berupa penanda sintetis. Petunjuk tempat jemur menggunakan kata kunci sederhana untuk contoh R06. Riwayat lokal mencatat interaksi pengguna. Keduanya terpisah dari evaluasi model dan jejak agen.
 - Status dan bobot sampel diperiksa terhadap data/stok-demo.csv dan qa/kunci-spasial.csv di tes. Tes HTTP membandingkan luas Gayo dengan B01 hingga toleransi pembulatan 0,00005 ha. Poligon bawaan hanya ditampilkan dalam mode sintetis.
-- Mode API memeriksa sesi melalui /v1/me. Halaman tugas MANAGER membaca /v1/orders dan /v1/approvals?active=true memakai klien C02 yang ada. FIELD tidak diberi menu pengurus atau permintaan data tersebut. Server tetap wajib memeriksa identitas, akses dan kepemilikan pada setiap permintaan.
-- Masih diperlukan konfirmasi B02/B03 mengenai struktur respons, otorisasi, tugas dan kasus per petugas, unggahan, tinjauan, tautan petani, jejak setelah after_seq, idempotensi, konflik dan pemulihan. Mode API halaman tugas menahan seluruh aksi tulis. Integrasi B01, Gemini, pemulihan agen dan server tim tidak dibuktikan oleh uji frontend ini.
+- Mode lab SQLite membaca izin dan jejak. Jalur B02/B03 memakai sesi tim, tugas dan tinjauan yang dijelaskan dalam [panduan API tim](README.md). Akun FIELD hanya membaca kasus miliknya. Periksa izin pada server untuk setiap tindakan.
+- Uji lokal tidak mengukur akurasi Gemini. Uji respons tiruan tidak membuktikan transaksi MongoDB atau keberhasilan interaksi melalui browser.

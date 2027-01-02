@@ -1608,3 +1608,22 @@ textarea.w-input {
   height: auto;
 }
 .w-simulation textarea { min-height: 96px; }
+.w-team-login {
+  max-width: 460px;
+  margin: 8vh auto 0;
+  padding: var(--g-pad);
+}
+.w-team-form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.w-team-form label { display: grid; gap: 6px; font-weight: 540; }
+.g-panel.w-team-form { margin-bottom: var(--g-gap); padding: var(--g-pad); }
+.w-team-form .g-btn { width: fit-content; white-space: normal; height: auto; min-height: 44px; }
+.w-team-form input[type="file"] { max-width: 100%; min-width: 0; }
+.w-team-form input::file-selector-button { padding: 8px; background: var(--g-pale); border-radius: 6px; }
+.w-team-form textarea { min-height: 100px; }
+.w-team-form summary { cursor: pointer; font-weight: 600; }
+.w-team-form li { padding-block: 6px; border-bottom: 1px solid var(--g-rule); }
