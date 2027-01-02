@@ -215,7 +215,34 @@ function AuthorizedContent({ user, children }: { user: UserMe; children: ReactNo
   return <Session.Provider value={user}>{children}</Session.Provider>;
 }
 
-export default function AppShell({ children }: { children: ReactNode }) {
+function PublicFarmerShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="g-shell">
+      <a className="g-skip" href="#utama">Langsung ke isi</a>
+      <header className="g-head">
+        <div className="g-width g-bar">
+          <div className="g-brand" aria-label="SiapEUDR, halaman respons satu kasus">
+            <Image src="/assets/gayo/mark.svg" width={35} height={35} alt="" priority />
+            <span>
+              Siap<span>EUDR</span>
+            </span>
+          </div>
+          {IS_SYNTHETIC && (
+            <span className="g-demo">
+              <FlaskConical size={15} aria-hidden />
+              {LOCAL_LAB ? "Lab sintetis · baca" : "Data simulasi"}
+            </span>
+          )}
+        </div>
+      </header>
+      <main className="g-width g-main" id="utama">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function ProtectedShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserMe>();
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
@@ -253,5 +280,21 @@ export default function AppShell({ children }: { children: ReactNode }) {
         ) : <p role="status">Memeriksa akses koperasi…</p>}
       </main>
     </div>
+  );
+}
+
+function ShellRouter({ children }: { children: ReactNode }) {
+  const path = usePathname();
+  if (path.startsWith("/respons/")) {
+    return <PublicFarmerShell>{children}</PublicFarmerShell>;
+  }
+  return <ProtectedShell>{children}</ProtectedShell>;
+}
+
+export default function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="g-shell"><main className="g-width g-main"><p role="status">Memeriksa akses…</p></main></div>}>
+      <ShellRouter>{children}</ShellRouter>
+    </Suspense>
   );
 }

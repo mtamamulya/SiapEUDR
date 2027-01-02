@@ -359,7 +359,7 @@ textarea.w-input {
   place-items: center;
   height: 36px;
   width: 36px;
-  font: 500 22px/1 var(--font-plus-jakarta-sans);
+  font: 500 22px/1 var(--font-instrument-sans);
 }
 .w-mapstage .leaflet-touch .leaflet-bar a:first-child {
   border-bottom: 1px solid var(--g-rule);

@@ -10,7 +10,7 @@ import "./agen.css";
 const instrument = localFont({
   src: "./instrument.woff2",
   weight: "400 700",
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-instrument-sans",
   display: "swap",
 });
 

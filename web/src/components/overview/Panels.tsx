@@ -142,7 +142,11 @@ export function OrderPanel({ order, onSelect }: { order: Order; onSelect: () => 
     <section className="g-panel g-order" aria-label="Rincian pesanan aktif">
       <header className="g-pad g-flex">
         <h2>Detail pesanan</h2>
-        <button className="g-flat" onClick={onSelect}>
+        <button
+          className="g-flat"
+          onClick={onSelect}
+          aria-label={"Pilih pesanan aktif, saat ini " + order.buyer_alias}
+        >
           {order.buyer_alias} <ChevronDown size={15} />
         </button>
       </header>
@@ -154,7 +158,7 @@ export function OrderPanel({ order, onSelect }: { order: Order; onSelect: () => 
         </div>
         <div>
           <dt>Anggaran</dt>
-          <dd>{order.budget_idr == null ? "Menunggu data" : formatIdr(order.budget_idr)}</dd>
+          <dd>{order.budget_idr == null ? "Belum tersedia" : formatIdr(order.budget_idr)}</dd>
         </div>
         <div>
           <dt>Strategi</dt>

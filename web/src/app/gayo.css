@@ -426,7 +426,7 @@
   line-height: 1.07;
   font-weight: 610;
   letter-spacing: -0.035em;
-  font-variant-numeric: normal;
+  font-variant-numeric: tabular-nums;
 }
 .g-kg span {
   color: #e0eee7;

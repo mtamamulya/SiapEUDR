@@ -39,23 +39,23 @@ function EvidenceForm({ onReply, needsLocation }: {
           placeholder="Gunakan contoh sintetis tanpa data pribadi."
           onChange={(event) => setText(event.target.value)} />
       </label>
-      <button type="button" className="min-h-10 text-sm font-semibold text-brand underline" onClick={() => setText(replyExample)}>
+      <button type="button" className="min-h-10 text-sm font-semibold text-[var(--g-green)] underline" onClick={() => setText(replyExample)}>
         Gunakan contoh tempat jemur
       </button>
       <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input type="checkbox" checked={proof} className="size-5 accent-brand"
+        <input type="checkbox" checked={proof} className="size-5 accent-[var(--g-green)]"
           onChange={(event) => setProof(event.target.checked)} />
         Lampirkan contoh bukti sintetis
       </label>
       <p className={note}>Lampiran berupa penanda lokal. Tidak ada berkas atau lokasi yang dikirim.</p>
       {needsLocation && (
         <label className="flex min-h-11 items-center gap-2 text-sm">
-          <input type="checkbox" className="size-5 accent-brand" checked={confirmed}
+          <input type="checkbox" className="size-5 accent-[var(--g-green)]" checked={confirmed}
             onChange={(event) => setConfirmed(event.target.checked)} />
           Lokasi kebun sudah dikonfirmasi dalam contoh bukti baru.
         </label>
       )}
-      {message && <p role="alert" className="text-sm text-red-800">{message}</p>}
+      {message && <p role="alert" className="text-sm text-[#9e3420]">{message}</p>}
       <button className={primary}>Simpan balasan simulasi</button>
     </form>
   );
@@ -127,7 +127,7 @@ export default function TaskDemo() {
         <section className={panel}>
           <h2 className="text-base font-bold">{assigned ? "Tugas 01 · Enam kasus" : "Enam kasus kurang bukti"}</h2>
           <p className={note}>{assigned ? "Pilih kasus untuk melihat balasan." : "Belum ada tugas lapangan."}</p>
-          <ul className="mt-4 divide-y divide-slate-100">
+          <ul className="mt-4 divide-y divide-[var(--g-rule)]">
             {cases.map((item) => {
               const lot = state.lots.find((l) => l.id === item.id)!;
               const status = lot.evidence_status === "COMPLETE" ? "Diterima"
@@ -146,7 +146,7 @@ export default function TaskDemo() {
               return (
                 <li key={item.id}>
                   {assigned ? (
-                    <button className={row + " aria-pressed:bg-active-nav hover:bg-slate-50"}
+                    <button className={row + " aria-pressed:bg-[var(--g-pale)] hover:bg-[var(--g-pale)]"}
                       aria-pressed={selected === item.lot_code} onClick={() => setSelected(item.lot_code)}>
                       {body}
                     </button>
@@ -159,10 +159,10 @@ export default function TaskDemo() {
 
         {manager && approval && (
           <section className={panel + " space-y-4"}>
-            <p className="text-sm font-semibold text-amber-800">G1 menunggu · Revisi {approval.revision}</p>
+            <p className="text-sm font-semibold text-[#89541a]">G1 menunggu · Revisi {approval.revision}</p>
             <h2 className="text-xl font-bold">{state.mode === "CONTACT" ? "Hubungi enam petani?" : "Tugaskan petugas lapangan?"}</h2>
             <p className={note}>{state.mode === "CONTACT" ? "Penerima simulasi F085–F090. Tolak kontak untuk mengusulkan kunjungan petugas." : "Petugas 01 akan mendapat satu tugas dengan enam kasus setelah Anda setujui."}</p>
-            <dl className="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+            <dl className="grid gap-3 rounded-xl bg-[var(--g-pale)] p-4 text-sm">
               {[
                 ["Bukti", "Lokasi dan panen"],
                 ["Tenggat", formatDateId(approval.due_on)],
@@ -208,14 +208,14 @@ export default function TaskDemo() {
             <h2 className="text-xl font-bold">{selected} · Kebun {activeLot.plot_code}</h2>
             <p className={note}>{complete ? "Bukti diterima. Stok simulasi sudah diperbarui." : activeLot.hold_reason}</p>
             {reply && (
-              <div className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+              <div className="space-y-2 rounded-xl bg-[var(--g-pale)] p-4 text-sm">
                 <p className="font-semibold">Balasan petugas</p>
                 <p className="whitespace-pre-line [overflow-wrap:anywhere]">{reply.text}</p>
                 <p className="w-muted">{reply.hasProof ? "Contoh bukti sintetis dilampirkan." : "Tanpa lampiran."}</p>
               </div>
             )}
             {reply?.needsLocation && (
-              <p className="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+              <p className="rounded-xl bg-[#fff5e2] p-4 text-sm leading-6 text-[#89541a]">
                 Contoh klarifikasi lokal untuk tempat jemur. Pin lama belum menunjukkan lokasi kebun.
                 Bisakah Anda mengonfirmasi lokasi kebun? Poligon tetap sama. Belum ada analisis Gemini.
               </p>

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { createOrder, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, PRIORITY_LABEL } from "@/lib/format";
 import { convertToKg, parseBudgetIdr, parseOrderText, type WeightUnit } from "@/lib/order-parser";
+import { parseOrderFieldErrors, type OrderValidationErrors } from "@/lib/validation";
 import { Heading, OrderStatusLabel } from "@/components/workspace/Common";
 import {
   ArrowRight,
@@ -58,7 +59,9 @@ function OrderForm() {
   const [submitError, setSubmitError] = useState<{
     status: number;
     message: string;
+    generalErrors?: string[];
   } | null>(null);
+  const [serverFieldErrors, setServerFieldErrors] = useState<OrderValidationErrors>({});
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 
   const targetKg = useMemo(() => convertToKg(targetRaw, weightUnit), [targetRaw, weightUnit]);
@@ -96,6 +99,10 @@ function OrderForm() {
     return errors;
   }, [buyerAlias, country, commodity, grade, targetKg, budgetIdr, budgetRaw, startOn, dueOn]);
 
+  const mergedErrors = useMemo<FieldErrors>(
+    () => ({ ...fieldErrors, ...serverFieldErrors }),
+    [fieldErrors, serverFieldErrors]
+  );
   const missingEntries = Object.entries(fieldErrors) as [keyof CreateOrderInput, string][];
   const budgetMissing = budgetRaw.trim() === "";
   const needsClarification = budgetMissing;
@@ -160,6 +167,7 @@ function OrderForm() {
     setPriority("INCLUSIVE");
     setParseNotes(["Contoh DE-01 dimuat. Periksa kembali pembeli, anggaran dan tenggat."]);
     setShowErrors(false);
+    setServerFieldErrors({});
     setSubmitError(null);
     setStep("edit");
   }
@@ -178,6 +186,7 @@ function OrderForm() {
     setDueOn("");
     setPriority("INCLUSIVE");
     setShowErrors(false);
+    setServerFieldErrors({});
     setSubmitError(null);
     setCreatedOrder(null);
     setIdempotencyKey("");
@@ -186,6 +195,7 @@ function OrderForm() {
 
   function handleReview() {
     setShowErrors(true);
+    setServerFieldErrors({});
     setSubmitError(null);
     if (missingEntries.length > 0 || !payload) {
       const first = missingEntries[0]?.[0];
@@ -206,16 +216,37 @@ function OrderForm() {
     setSubmitError(null);
     try {
       const order = await createOrder(payload, key);
+      setServerFieldErrors({});
       setCreatedOrder(order);
       setStep("done");
       window.scrollTo(0, 0);
     } catch (err) {
       if (err instanceof ApiError) {
-        setSubmitError({ status: err.status, message: err.message });
         if (err.status === 422) {
-          // Kembalikan ke formulir tanpa menghapus isian.
+          // Petakan galat server per kolom dan kembalikan ke formulir tanpa menghapus isian.
+          const parsed = parseOrderFieldErrors(err.details);
+          setServerFieldErrors(parsed.fields);
+          setSubmitError({
+            status: 422,
+            message: err.message,
+            generalErrors: parsed.general,
+          });
           setShowErrors(true);
           setStep("edit");
+          const firstServerField = Object.keys(parsed.fields)[0] as
+            | keyof CreateOrderInput
+            | undefined;
+          if (firstServerField) {
+            requestAnimationFrame(() => {
+              document
+                .getElementById(
+                  firstServerField === "target_kg" ? "target_value" : firstServerField
+                )
+                ?.focus();
+            });
+          }
+        } else {
+          setSubmitError({ status: err.status, message: err.message });
         }
       } else {
         setSubmitError({
@@ -236,12 +267,19 @@ function OrderForm() {
           : submitError.status === 409
             ? "Versi pesanan berubah"
             : submitError.status === 422
-              ? "Periksa isian"
+              ? "Periksa isian (422)"
               : submitError.status === 429 || submitError.status === 503
                 ? "Layanan sedang sibuk"
                 : "Pesanan belum tersimpan"}
       </b>
       <p>{submitError.message}</p>
+      {submitError.generalErrors && submitError.generalErrors.length > 0 && (
+        <ul>
+          {submitError.generalErrors.map((item, idx) => (
+            <li key={idx}>• {item}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
   const summary = (
@@ -358,7 +396,7 @@ function OrderForm() {
     placeholder = "",
     type = "text",
   ) {
-    const err = showErrors && fieldErrors[id];
+    const err = showErrors && mergedErrors[id];
     const htmlId = id === "target_kg" ? "target_value" : id;
     return (
       <div>
@@ -376,7 +414,16 @@ function OrderForm() {
           aria-required={id !== "budget_idr"}
           aria-invalid={!!err}
           aria-describedby={err ? "err-" + id : undefined}
-          onChange={(e) => set(e.target.value)}
+          onChange={(e) => {
+            set(e.target.value);
+            if (serverFieldErrors[id]) {
+              setServerFieldErrors((prev) => {
+                const next = { ...prev };
+                delete next[id];
+                return next;
+              });
+            }
+          }}
           placeholder={placeholder}
         />
         {err && (
