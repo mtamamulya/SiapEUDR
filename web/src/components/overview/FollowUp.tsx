@@ -8,7 +8,6 @@ import {
   ChevronsUpDown,
   Download,
   FileSearch,
-  MapPin,
   Search,
   SlidersHorizontal,
   X,
@@ -339,7 +338,6 @@ export function FollowUp({ lots, onInspect }: { lots: LotItem[]; onInspect: (l: 
               <td>{lot.farmer_code}</td>
               <td>
                 <span className="g-code">
-                  <MapPin size={14} />
                   {lot.plot_code}
                 </span>
               </td>

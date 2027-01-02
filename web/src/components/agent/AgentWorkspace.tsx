@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ClipboardList, FileCheck2, FileText,
-  GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "@/components/ikon";
+  GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Workflow } from "@/components/ikon";
 import { lastAgent, readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { ONLINE_LAB } from "@/lib/api/http-client";
 import { formatDateId, formatKg } from "@/lib/format";
@@ -52,7 +52,7 @@ function Timeline({data}: {data: Snapshot}) {
         <details>
           <summary><strong>{name}</strong><ChevronDown size={15} aria-hidden />
             <span>{results[event.result_code] ?? event.summary.replace(/\b(\d+) kg/g, (_, kg) => formatKg(Number(kg)))}</span>
-            {event.reason && <em className="a-why"><Sparkles size={13} aria-hidden /><b>Dipilih Gemini.</b> {event.reason}</em>}
+            {event.reason && <em className="a-why"><b>Dipilih Gemini.</b> {event.reason}</em>}
           </summary>
           <div>Langkah {event.seq} · {event.duration_ms} ms<br /><code>{event.tool} · {event.result_code}</code>
             <br />Berikutnya · <code>{event.next_action}</code>
@@ -127,7 +127,7 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
   return <div className="a-work">
     <header className="g-heading">
       <div><h1>{tasks ? "Tugas pengurus" : "Asisten AI"}</h1>
-        <p><Sprout size={18} aria-hidden />Koperasi Arabika Gayo <span>·</span> Lab sintetis</p></div>
+        <p>Koperasi Arabika Gayo <span>·</span> Lab sintetis</p></div>
       <div className="a-state" role="status">
         {working ? <><LoaderCircle className="a-spin" size={16} /> {thinking ? "Gemini menyusun rencana…" : "Memproses…"}</> :
           data ? <><i />{status}</> : "Memuat sesi…"}
@@ -155,6 +155,6 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
         <Timeline key={"aktivitas-" + data.order.id} data={data} />
       </aside>
     </div>}
-    <footer className="a-foot"><Sparkles size={15} />{ONLINE_LAB ? "LangGraph · Sesi pribadi sementara" : "LangGraph lokal"} · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>
+    <footer className="a-foot">{ONLINE_LAB ? "LangGraph · Sesi pribadi sementara" : "LangGraph lokal"} · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>
   </div>;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesColumn, ChartPie, ChevronDown, MapPin, PackageOpen } from "@/components/ikon";
+import { ArrowRight, ChartNoAxesColumn, ChartPie, ChevronDown, MapPin } from "@/components/ikon";
 import { STOCK_GROUPS } from "@/lib/stock-labels";
 import { formatIdr, formatDateId, PRIORITY_LABEL } from "@/lib/format";
 import type { LotItem, StockGroup, StockSummary, Order } from "@/lib/types";
@@ -125,7 +125,6 @@ export function StockPanel({ stock, lots }: { stock: StockSummary; lots: LotItem
       </div>
       <footer className="g-inventory g-flex">
         <span>
-          <PackageOpen size={17} />
           {lots.length} lot <i /> {new Set(lots.map((l) => l.plot_code)).size} kebun
         </span>
         <Link href="/stok" className="g-link">

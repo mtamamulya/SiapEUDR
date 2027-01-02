@@ -13,7 +13,6 @@ import {
   CircleUserRound,
   ClipboardCheck,
   FlaskConical,
-  Landmark,
   LayoutDashboard,
   LoaderCircle,
   LogOut,
@@ -63,6 +62,10 @@ function AccountMenu({ user, close }: { user: UserMe; close: () => void }) {
   }
   return (
     <div className="k-menu">
+      {!user.account && <div className="k-pintu">
+        <Link className="g-btn g-primary" href="/masuk" transitionTypes={["mundur"]}>Masuk</Link>
+        <Link className="g-btn" href="/masuk?mode=daftar" transitionTypes={["mundur"]}>Daftar</Link>
+      </div>}
       <Link href="/akun" onClick={close}>
         <CircleUserRound size={20} /> {user.account ? "Profil dan kata sandi" : "Tentang sesi demo"}
       </Link>
@@ -220,7 +223,7 @@ function Header({ user }: { user: UserMe }) {
                 <small>{user.account ? "@" + user.username : user.role === "FIELD" ? "Petugas lapangan" : "Pengurus"}</small>
               </div>
             </div>
-            <p><Landmark size={18} /> {user.cooperative_name}</p>
+            <p>{user.cooperative_name}</p>
             {ONLINE_LAB && <AccountMenu user={user} close={() => setOpen(null)} />}
             {USE_TEAM && <SignOut />}
           </section>

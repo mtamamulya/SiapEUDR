@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, X } from "@/components/ikon";
+import { ArrowRight, X } from "@/components/ikon";
 import { parseDraft, type Draft, type Instruction, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { EngineSwitch } from "./EngineSwitch";
 
@@ -35,7 +35,7 @@ export function Composer({data, busy, run, start, engine, choose, reading, setRe
   }
   return <section className="g-panel a-compose" id="instruksi" aria-labelledby="a-title">
     <header className="g-flex">
-      <h2 id="a-title"><Sparkles size={20} aria-hidden />Instruksi pesanan</h2>
+      <h2 id="a-title">Instruksi pesanan</h2>
       <button className="g-link" disabled={reading} onClick={() => {
         setText(text === data.example ? "" : data.example);
         input.current?.focus();

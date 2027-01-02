@@ -33,8 +33,6 @@
 .a-recommend, .w-case, .p-form { animation: g-muncul 320ms var(--masuk) both; }
 .a-timeline li:last-child:not(:first-child) { animation: g-muncul 320ms var(--masuk) both; }
 .a-error, .k-yakin, .is-ok, .is-gagal { animation: g-muncul 220ms var(--masuk) both; }
-.p-angka strong { animation: g-cap 380ms var(--masuk) both; }
-@keyframes g-cap { from { opacity: 0; transform: translateY(-10px) scale(1.06); } }
 
 /* Kerangka baru terlihat bila data belum tiba dalam 140 ms, jadi muatan cepat tidak berkedip. */
 .g-loader::before, .g-loader > div { animation: g-timbul 200ms ease 140ms both, g-denyut 1.5s ease-in-out 340ms infinite alternate; }

@@ -9,7 +9,6 @@ import {
   Download,
   Files,
   Globe2,
-  Landmark,
   Plus,
   PackageOpen,
   SlidersHorizontal,
@@ -178,7 +177,6 @@ export default function OrdersPage() {
         title="Pesanan"
         subtitle={
           <>
-            <Landmark size={16} />
             {user?.cooperative_name}
           </>
         }

@@ -4,7 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useSession } from "@/components/AppShell";
 import { Sandi } from "@/components/Sandi";
-import { Landmark, Trash2 } from "@/components/ikon";
+import { Trash2 } from "@/components/ikon";
 import { Heading } from "@/components/workspace/Common";
 import { gantiSandi, hapusAkun, simpanProfil } from "@/lib/api/akun";
 import { ONLINE_LAB } from "@/lib/api/http-client";
@@ -52,7 +52,7 @@ export default function AkunPage() {
   const teks = (isi: FormData, nama: string) => String(isi.get(nama) ?? "");
   return (
     <div className="workspace k-akun">
-      <Heading title={user.account ? "Akun" : "Sesi demo"} subtitle={<><Landmark size={16} /> {user.cooperative_name}</>} />
+      <Heading title={user.account ? "Akun" : "Sesi demo"} subtitle={user.cooperative_name} />
       {ONLINE_LAB && user.account ? (
         <div className="k-kisi">
           <Bagian judul="Profil" tombol="Simpan profil" pesan="Profil tersimpan."

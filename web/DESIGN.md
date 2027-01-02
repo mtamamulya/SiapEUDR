@@ -1,10 +1,14 @@
 # Desain SiapEUDR
 
-## Halaman depan dan gaya cukil
+## Halaman depan
 
-Halaman depan (`/`) menjelaskan masalah dan cara kerja sebelum orang masuk ke aplikasi. Gayanya memasangkan bidang warna rata dengan foto asli dari Aceh Tengah dan Aceh, serta huruf stensil seperti cap karung kopi. Foto tampil utuh tanpa lapisan warna dan diberi keterangan sumber. Huruf stensil (Big Shoulders Stencil) dipakai untuk judul dan angka di halaman depan. Semua angka di sana berasal dari skenario demo. Klaim tentang EUDR mencantumkan sumber resmi.
+Halaman depan (`/`) menjelaskan masalah dan cara kerja sebelum orang masuk ke aplikasi. Foto asli dari Aceh menjadi pusat, dengan bidang warna rata, ruang kosong yang cukup, dan satu keluarga huruf, yaitu Instrument Sans. Setiap foto diberi keterangan sumber. Semua angka berasal dari skenario demo. Klaim tentang EUDR mencantumkan sumber resmi. Masuk dan Daftar selalu terlihat di bilah atas, juga saat sesi demo masih terbuka.
 
-Ikon digambar sendiri di `src/components/ikon.tsx`, tanpa pustaka ikon. Setiap ikon berupa bidang utuh dengan celah torehan dan satu aksen warna lewat `--ikon-aksen`. Ambil ikon dari berkas itu dan tambahkan gambar baru di sana bila perlu.
+Pembuka dan empat langkah cara kerja memakai `position: sticky`, jadi panel berikutnya bergeser menutupi panel sebelumnya. Gerak halusnya mengikuti gulir lewat CSS `animation-timeline`. Tidak ada JavaScript yang mengambil alih gulir, dan isi tetap terbaca di peramban tanpa dukungan. Gayanya ada di `src/app/laman.css`.
+
+## Ikon
+
+Semua ikon berasal dari [Phosphor Icons](https://phosphoricons.com) (MIT) dengan ketebalan regular, lewat satu berkas, yaitu `src/components/ikon.tsx`. Pakai ikon hanya bila membantu orang mengenali menu, tindakan, atau status.
 
 ## Gerak
 

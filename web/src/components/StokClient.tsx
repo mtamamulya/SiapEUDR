@@ -11,7 +11,6 @@ import {
   Download,
   List,
   Map as MapIcon,
-  MapPin,
   PackageOpen,
   Upload,
 } from "@/components/ikon";
@@ -217,7 +216,6 @@ export default function StokClient() {
                   </td>
                   <td>
                     <Link href={"/kebun/" + encodeURIComponent(l.plot_code)} title="Buka detail kebun">
-                      <MapPin size={14} />
                       {l.plot_code}
                     </Link>
                   </td>
@@ -292,7 +290,6 @@ export default function StokClient() {
               </button>
             ) : (
               <span className="w-caption">
-                <MapPin size={15} />
                 {USE_LOCAL_MAP && !custom ? "Aceh Tengah" : "Kebun"}
               </span>
             )}

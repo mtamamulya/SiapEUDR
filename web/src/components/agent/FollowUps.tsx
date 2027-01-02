@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, ClipboardList, MessageSquareText } from "@/components/ikon";
+import { ArrowRight, Check, ClipboardList } from "@/components/ikon";
 import type { Command, Engine, Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatKg } from "@/lib/format";
 import { EngineSwitch } from "./EngineSwitch";
@@ -24,7 +24,7 @@ function ReplyCheck({data, run, busy, engine, choose}: Props) {
   const [pin, setPin] = useState(false);
   const field = data.action === "FIELD_TASK";
   return <section className="g-panel a-compose" aria-labelledby="a-reply"><fieldset className="a-clarify" disabled={busy}>
-    <h2 id="a-reply"><MessageSquareText size={20} aria-hidden />Tafsirkan balasan petani</h2>
+    <h2 id="a-reply">Tafsirkan balasan petani</h2>
     <EngineSwitch data={data} engine={engine} choose={choose} busy={busy} label="Pembaca balasan petani" />
     <label>{field ? "Lot dalam tugas lapangan" : "Lot dalam kontak simulasi"}
       <select value={lot} onChange={e => { setLot(e.target.value); setPin(false); setReply(""); }}>

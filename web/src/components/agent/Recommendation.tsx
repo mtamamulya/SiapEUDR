@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "@/components/ikon";
+import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned } from "@/components/ikon";
 import { fileURL, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatIdr, formatKg } from "@/lib/format";
 import { countProofs } from "./FollowUps";
@@ -88,7 +88,7 @@ export function Recommendation(props: Props & {engine: Engine}) {
   const reject = gate?.gate === "G1" ? field && !replan ? "Tolak tugas" : "Tolak & ubah rencana"
     : gate?.gate === "G2" ? "Tolak & hitung ulang" : gate?.gate === "CONFIRM_DATE" ? "Pertahankan tanggal" : "Tetap privat";
   return <fieldset className="a-recommend" disabled={busy}>
-    <div className="a-kicker"><Sparkles size={17} aria-hidden />{gate?.gate === "G3" || data.package ? "Paket pesanan" : "Rekomendasi agen"}
+    <div className="a-kicker">{gate?.gate === "G3" || data.package ? "Paket pesanan" : "Rekomendasi agen"}
       {gate && <span>{gate.gate === "CONFIRM_DATE" ? "Tenggat" : gate.gate} · Revisi {gate.revision}</span>}
     </div>
     {stage === "WAIT_G1" && <>

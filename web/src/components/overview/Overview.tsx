@@ -13,8 +13,7 @@ import {
   ClipboardList,
   Download,
   Files,
-  Landmark,
-  Plus,
+    Plus,
   RefreshCcw,
   UserRoundCheck,
 } from "@/components/ikon";
@@ -82,7 +81,7 @@ export default function Overview() {
         <div>
           <h1>Ringkasan</h1>
           <p>
-            <Landmark size={16} aria-hidden /> {user?.cooperative_name}
+            {user?.cooperative_name}
           </p>
         </div>
         <div className="g-actions">

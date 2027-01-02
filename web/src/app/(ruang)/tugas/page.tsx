@@ -17,9 +17,7 @@ import {
   ClipboardList,
   Download,
   FileText,
-  Landmark,
   LockKeyhole,
-  MapPin,
   NotebookPen,
 } from "@/components/ikon";
 import { getActiveApprovals, getOrders, getLots, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
@@ -78,7 +76,6 @@ function CaseView({
       <header className="g-flex">
         <div>
           <span className="w-caption">
-            <MapPin size={15} />
             Kebun {lot.plot_code}
           </span>
           <h2>Petani {lot.farmer_code}</h2>
@@ -178,7 +175,6 @@ function CaseBook({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadDr
         title="Tugas"
         subtitle={
           <>
-            <Landmark size={16} />
             Koperasi Arabika Gayo
           </>
         }

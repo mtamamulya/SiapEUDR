@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "@/components/ikon";
+import { ArrowLeft } from "@/components/ikon";
 import { Sandi } from "@/components/Sandi";
 import { daftar, infoAkun, masuk, tujuanAman } from "@/lib/api/akun";
 import { ONLINE_LAB } from "@/lib/api/http-client";
@@ -44,12 +43,11 @@ export function Masuk() {
       <div className="p-masuk-gambar" aria-hidden />
       <main className="p-masuk-isi">
         <Link className="g-link p-kembali" href="/" transitionTypes={["mundur"]}><ArrowLeft size={16} /> Halaman depan</Link>
-        <Image src="/assets/gayo/mark.svg" width={44} height={44} alt="" priority />
-        <h1>{baru ? "Buat akun pengurus" : "Masuk ke SiapEUDR"}</h1>
-        <div className="p-demo">
-          <p><strong>Cuma mau mencoba?</strong> Buka demo tanpa mengisi apa pun.</p>
-          <TombolDemo tujuan={tujuan} className="g-btn">Buka demo</TombolDemo>
-        </div>
+        <h1>{baru ? "Buat akun pengurus koperasi" : "Masuk ke SiapEUDR"}</h1>
+        {ONLINE_LAB && <div className="p-pilih" role="group" aria-label="Pilih masuk atau daftar">
+          <button type="button" aria-pressed={!baru} onClick={() => { setBaru(false); setError(""); }}>Masuk</button>
+          <button type="button" aria-pressed={baru} onClick={() => { setBaru(true); setError(""); }}>Daftar</button>
+        </div>}
         {ONLINE_LAB ? <form onSubmit={submit} key={baru ? "daftar" : "masuk"} className="p-form">
           {baru && <>
             <label>Nama<input name="name" autoComplete="name" required minLength={2} maxLength={60} /></label>
@@ -61,13 +59,15 @@ export function Masuk() {
           </label>
           <Sandi key={String(baru)} name="password" label="Kata sandi" baru={baru} autoComplete={baru ? "new-password" : "current-password"} />
           {error && <p role="alert" className="is-gagal">{error}</p>}
-          <button className="g-btn g-primary" disabled={busy}>
-            {busy ? (baru ? "Membuat akun…" : "Memeriksa…") : baru ? "Buat akun" : "Masuk"} <ArrowRight />
+          <button className="p-tbl p-hijau" disabled={busy}>
+            {busy ? (baru ? "Membuat akun…" : "Memeriksa…") : baru ? "Buat akun" : "Masuk"}
           </button>
           {baru && sementara && <p className="p-catatan">Server demo ini belum punya penyimpanan tetap, jadi akun baru hilang saat server dimulai ulang.</p>}
         </form> : <p className="p-catatan">Akun hanya tersedia di versi daring.</p>}
-        {ONLINE_LAB && <p className="p-ganti">{baru ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
-          <button type="button" className="g-link" onClick={() => { setBaru(!baru); setError(""); }}>{baru ? "Masuk" : "Buat akun"}</button></p>}
+        <div className="p-demo">
+          <p>Cuma mau mencoba? Demo terbuka tanpa akun.</p>
+          <TombolDemo tujuan={tujuan} className="p-tbl">Buka demo</TombolDemo>
+        </div>
       </main>
     </div>
   );
