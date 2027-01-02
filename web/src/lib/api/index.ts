@@ -1,4 +1,4 @@
-import { httpClient, LOCAL_LAB } from "@/lib/api/http-client";
+import { AGENT_LAB, httpClient, LOCAL_LAB } from "@/lib/api/http-client";
 import type {
   Approval,
   CreateOrderInput,
@@ -15,7 +15,7 @@ import type { TraceEvent } from "@/lib/trace";
 export const USE_TEAM = process.env.NEXT_PUBLIC_TEAM_API === "true";
 export const IS_DEMO_MODE = !USE_TEAM && process.env.NEXT_PUBLIC_DEMO_MODE === "true"
   && process.env.NEXT_PUBLIC_SYNTHETIC_LAB !== "true";
-export const IS_SYNTHETIC = USE_TEAM ? process.env.NEXT_PUBLIC_TEAM_DEMO === "true" : IS_DEMO_MODE || LOCAL_LAB;
+export const IS_SYNTHETIC = USE_TEAM ? process.env.NEXT_PUBLIC_TEAM_DEMO === "true" : IS_DEMO_MODE || LOCAL_LAB || AGENT_LAB;
 export const USE_LOCAL_MAP = !USE_TEAM && IS_SYNTHETIC;
 const server = () => import("./team");
 

@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSession } from "@/components/AppShell";
-import { httpClient, LOCAL_LAB } from "@/lib/api/http-client";
+import { AGENT_LAB, httpClient, LOCAL_LAB } from "@/lib/api/http-client";
+import { AgentWorkspace } from "@/components/agent/AgentWorkspace";
 import { formatEventTime, parseTrace, type TraceEvent } from "@/lib/trace";
 import type { Approval, Order } from "@/lib/types";
 import Link from "next/link";
@@ -404,6 +405,7 @@ export default function Tasks() {
   const user = useSession();
   const [simulate, setSimulate] = useState(false);
   if (!user) return null;
+  if (AGENT_LAB && user.is_demo && user.role === "MANAGER") return <AgentWorkspace tasks />;
   if (USE_TEAM) return <TeamTasks user={user} />;
   if (IS_DEMO_MODE && user.is_demo && user.role === "MANAGER") {
     return (

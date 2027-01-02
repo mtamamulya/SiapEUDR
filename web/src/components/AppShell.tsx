@@ -13,13 +13,14 @@ import {
   Map as PlotMap,
   Package,
   Store,
+  Sparkles,
   ArrowUpRight,
   CircleUserRound,
   X,
 } from "lucide-react";
 import { getMe, IS_SYNTHETIC, USE_TEAM, getActiveApprovals } from "@/lib/api";
 import { TeamLogin, SignOut } from "./TeamSession";
-import { LOCAL_LAB } from "@/lib/api/http-client";
+import { AGENT_LAB, LOCAL_LAB } from "@/lib/api/http-client";
 import { canOpen, validateSession } from "@/lib/access";
 import type { UserMe, Approval } from "@/lib/types";
 import { formatDateId } from "@/lib/format";
@@ -29,6 +30,7 @@ const routes = [
   { href: "/stok", icon: PlotMap, title: "Stok & kebun" },
   { href: "/pesanan", icon: Package, title: "Pesanan" },
   { href: "/tugas", icon: ClipboardCheck, title: "Tugas" },
+  ...(AGENT_LAB ? [{ href: "/agen", icon: Sparkles, title: "Asisten AI" }] : []),
 ];
 
 const Session = createContext<UserMe | null>(null);
@@ -91,7 +93,7 @@ function Header({ user }: { user: UserMe }) {
     .join("")
     .toUpperCase();
   return (
-    <header className="g-head">
+    <header className={AGENT_LAB ? "g-head a-lab" : "g-head"}>
       <div className="g-width g-bar">
         <Link href={user.role === "FIELD" ? "/tugas" : "/"} className="g-brand" aria-label="SiapEUDR, halaman ringkasan">
           <Image src="/assets/gayo/mark.svg" width={35} height={35} alt="" priority />
@@ -176,7 +178,7 @@ function Header({ user }: { user: UserMe }) {
                   <Link
                     key={a.id}
                     href={
-                      "/?order=" + encodeURIComponent(a.order_id) + "&review=" + encodeURIComponent(a.id)
+                      AGENT_LAB ? "/agen" : "/?order=" + encodeURIComponent(a.order_id) + "&review=" + encodeURIComponent(a.id)
                     }
                     onClick={() => setOpen(null)}
                   >

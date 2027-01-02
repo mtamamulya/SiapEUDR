@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { AGENT_LAB } from "@/lib/api/http-client";
 import { useSession } from "@/components/AppShell";
 import { useState } from "react";
 import {
@@ -141,9 +142,9 @@ function OrderRecord({
         </div>
         <Link
           className={"g-btn" + (approval ? " g-primary" : "")}
-          href={approval ? taskUrl : detailUrl}
+          href={AGENT_LAB ? "/agen" : approval ? taskUrl : detailUrl}
         >
-          {approval ? "Tinjau usulan" : "Buka detail"}
+          {AGENT_LAB ? "Buka asisten AI" : approval ? "Tinjau usulan" : "Buka detail"}
           <ArrowRight />
         </Link>
       </footer>
