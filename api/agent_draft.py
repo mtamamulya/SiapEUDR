@@ -46,7 +46,13 @@ def read_instruction(text):
         due_on=single(map(iso, find(r"\b(?:paling lambat|tenggat|maksimal|hingga|sampai)\s+" + DATE))),
         priority=priority,
     )
+    return present(values)
+
+
+def present(values):
+    """Hanya tampilkan hasil normalisasi yang valid, dengan satuan siap ditinjau."""
     draft, missing = normalize(values)
+    values = {field: "" if field in missing else value for field, value in values.items()}
     for field, key, prefix, suffix in (("quantity", "target_kg", "", " kg"), ("budget", "budget_idr", "Rp", "")):
         if key in draft:
             values[field] = prefix + f"{draft[key]:,}".replace(",", ".") + suffix

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "lucide-react";
-import { fileURL, type Command, type Snapshot } from "@/lib/api/agent";
+import { fileURL, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatIdr, formatKg } from "@/lib/format";
 
-type Props = {data: Snapshot; busy: boolean; run: (command: Command) => void};
+type Props = {data: Snapshot; busy: boolean; run: (command: Command) => void; engine: Engine};
 const strategy = {INCLUSIVE: "Inklusif", FAST: "Cepat", BALANCED: "Seimbang"};
 const proofStatus = {PENDING_REVIEW: "Perlu validasi", ACCEPT: "Diterima", REJECT: "Dikembalikan"};
 
@@ -20,39 +20,50 @@ function Cases({data}: {data: Snapshot}) {
   </details>;
 }
 
-function LocationCheck({data, run}: Props) {
+function ReplyCheck({data, run, engine}: Props) {
   const open = data.cases.flatMap(c => c.lot_ids).filter(code => data.proofs[code] !== "ACCEPT").sort();
   const result = data.clarification;
   const [lot, setLot] = useState(result && open.includes(result.lot) ? result.lot : open[0]);
   const [reply, setReply] = useState("");
-  return <details className="a-cases a-clarify" open={Boolean(result && open.includes(result.lot))}>
-    <summary>Uji balasan petani <ChevronDown size={17} /></summary>
-    <label>Lot dalam tugas lapangan
-      <select value={lot} onChange={e => setLot(e.target.value)}>
+  const [pin, setPin] = useState(false);
+  const field = data.action === "FIELD_TASK";
+  return <details className="a-cases a-clarify" open>
+    <summary>Tafsirkan balasan petani <ChevronDown size={17} /></summary>
+    <label>{field ? "Lot dalam tugas lapangan" : "Lot dalam kontak simulasi"}
+      <select value={lot} onChange={e => { setLot(e.target.value); setPin(false); setReply(""); }}>
         {open.map(code => <option key={code}>{code}</option>)}
       </select>
     </label>
     <label>Balasan sintetis tanpa data pribadi
-      <textarea maxLength={500} value={reply} placeholder="Ketik balasan tentang letak kebun…"
+      <textarea maxLength={500} value={reply} placeholder="Misalnya, surat baru bisa saya serahkan minggu depan…"
         onChange={e => setReply(e.target.value)} />
     </label>
+    {lot === "L085" && <label className="a-pin"><input type="checkbox" checked={pin}
+      onChange={e => setPin(e.target.checked)} /> Sertakan pin simulasi R02 untuk pemeriksaan peta lokal</label>}
+    <p className="a-note">{engine === "gemini" ? "Balasan sintetis dan ringkasan kasus dikirim ke Google tanpa koordinat pin." :
+      "Aturan lokal hanya membantu klarifikasi lokasi. Ubah pembaca di panel instruksi untuk memakai Gemini."}</p>
     <div className="a-actions">
-      <button className="g-btn" disabled={!reply.trim()} onClick={() => run({action: "INSPECT", lots: [lot], reply})}>
-        Periksa lokasi
+      <button className="g-btn" disabled={!reply.trim() || (engine === "gemini" && !data.gemini_model)}
+        onClick={() => run({action: field ? "INSPECT" : "INSPECT_CONTACT", lots: [lot], reply, engine, sample_pin: pin})}>
+        {engine === "gemini" ? "Periksa dengan Gemini" : "Periksa secara lokal"}
       </button>
-      <button className="g-link" onClick={() => setReply("Titik kemarin tempat jemur, kebun saya di seberang sungai.")}>
+      <button className="g-link" onClick={() => setReply(pin ? "Ini pin dari ponsel saya. Kayaknya tadi masih di rumah." :
+        lot === "L089" ? "Saya belum bisa menyerahkan surat sebelum minggu depan." :
+        "Titik kemarin tempat jemur, kebun saya di seberang sungai.")}>
         Isi contoh
       </button>
     </div>
     {result && result.lot === lot && <div role="status">
-      <p><strong>{result.lot} · {result.flag_old_pin ? "Tinjau pin lama" : "Hasil pemeriksaan"}</strong><br />{result.summary}</p>
+      <p><strong>{result.lot} · {result.flag_old_pin ? "Tinjau pin lama" : "Hasil pemeriksaan terakhir"}</strong><br />{result.summary}</p>
+      {result.pin_inside !== null && <p>Peta lokal · Pin uji {result.pin_inside ? "di dalam" : "di luar"} poligon.</p>}
+      {result.follow_up && <p>{result.follow_up}</p>}
       {result.question && <p>Draf klarifikasi · “{result.question}”</p>}
-      <p className="a-note">Aturan lokal A01. Poligon dan stok tetap. Kontak baru perlu G1 tersendiri.</p>
+      <p className="a-note">{result.model ?? "Aturan lokal"} · {result.action} · Poligon dan stok tetap. Kontak baru perlu G1 tersendiri.</p>
     </div>}
   </details>;
 }
 
-function Evidence({data, run, busy}: Props) {
+function Evidence({data, run, busy, engine}: Props) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [reason, setReason] = useState("");
   const lots = data.cases.flatMap(c => c.lot_ids);
@@ -61,7 +72,7 @@ function Evidence({data, run, busy}: Props) {
   return <>
     <h2>{pending.length ? "Periksa bukti yang masuk" : "Menunggu kelengkapan bukti"}</h2>
     <p>{data.action === "FIELD_TASK" ? "Satu tugas lapangan disetujui." : "Kontak disimulasikan tanpa mengirim pesan."} Stok siap hanya bertambah setelah pengurus menerima bukti.</p>
-    {data.action === "FIELD_TASK" && <LocationCheck data={data} run={run} busy={busy} />}
+    <ReplyCheck data={data} run={run} busy={busy} engine={engine} />
     {missing.length > 0 && <button className="g-btn" onClick={() => run({action: "SUBMIT", lots: missing})}>
       Simulasikan {missing.length} bukti masuk</button>}
     {pending.length > 0 && <label className="a-all"><input type="checkbox" checked={chosen.length === pending.length}

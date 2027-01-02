@@ -17,20 +17,25 @@ from agent import a01
 from agent.a02.draft import DEMO, FIELDS, normalize
 from agent.a03.service import digest
 from agent.a04.service import answer
-from api.agent_draft import read_instruction
+from api import agent_language as language
 from api.local import StrictInput, stock
 from api.workspace import EXAMPLE, FIELD, MANAGER, Workspace, Conflict
 
 ORIGIN = "http://127.0.0.1:3041"
+READ_REPLY = ("INSPECT", "INSPECT_CONTACT")
 
 
 class Instruction(StrictInput):
     text: str = Field(min_length=1, max_length=900)
+    engine: language.Engine = "local"
 
 
 class Command(StrictInput):
     token: str = Field(pattern="^[a-f0-9]{32}$")
-    action: Literal["CONFIRM", "APPROVE", "REJECT", "REQUEST_RESERVE", "SUBMIT", "ACCEPT", "RETURN", "PREVIEW", "INSPECT"]
+    action: Literal["CONFIRM", "APPROVE", "REJECT", "REQUEST_RESERVE", "SUBMIT", "ACCEPT", "RETURN",
+                    "PREVIEW", "INSPECT", "INSPECT_CONTACT", "RESUME"]
+    engine: language.Engine = "local"
+    sample_pin: bool = False
     reply: str = Field(default="", max_length=500)
     values: dict[str, str] | None = None
     reason: str = Field(default="", max_length=250)
@@ -44,6 +49,7 @@ def plan_summary(plan):
 class Lab:
     def __init__(self):
         self.lock = RLock()
+        self.inspecting = False
         self.last = None
         self.start(EXAMPLE)
 
@@ -79,12 +85,16 @@ class Lab:
             cases = session["cases"]
             result = dict(token=self.token, order=info, example=DEMO, inventory=inventory,
                           stage=session["stage"], cases=cases, events=w.trace(MANAGER, oid, 0),
-                          clarification=self.clarification,
+                          clarification=self.clarification, gemini_model=language.settings()[1] or None,
+                          paused=None, inspecting=self.inspecting,
                           gate={k: gate[k] for k in ("gate", "revision", "mode") if k in gate} if gate else None,
                           action=None, proofs={}, plans=[], selected=None, package=None, delta=None,
                           available=inventory["ready"], reserve_date=None)
             if session["action"]:
                 state, order = w.store.read(oid)
+                if state["paused"]:
+                    result["paused"] = dict(code=state["paused"], attempts=state["attempts"],
+                                            message=language.failure(state["paused"]))
                 result.update(stage=state["stage"], action=session["action"]["type"],
                               proofs={lot: status for lot, (_, status) in self.proofs().items()},
                               available=order.result["available_kg"],
@@ -102,20 +112,44 @@ class Lab:
     def change(self, cmd):
         with self.lock:
             fingerprint = digest(cmd.model_dump())
+            if self.inspecting:
+                raise Conflict("Pemeriksaan masih berjalan")
             if fingerprint == self.last:
                 return self.snapshot()
             if cmd.token != self.token:
                 raise Conflict("Sesi berubah")
+            if cmd.action not in READ_REPLY and (cmd.engine != "local" or cmd.reply or cmd.sample_pin):
+                raise HTTPException(422, "Model hanya digunakan untuk penafsiran teks.")
+            if self.space.db.get(self.oid)["action"]:
+                state = self.space.store.status(self.oid)
+                if (state["paused"] or state["inflight"]) and cmd.action != "RESUME":
+                    raise HTTPException(409, "Lanjutkan sesi yang dijeda terlebih dahulu.")
             if cmd.action == "CONFIRM":
                 draft, missing = normalize(cmd.values or {})
                 if missing or set(cmd.values or {}) != set(FIELDS) or draft != EXAMPLE:
                     raise HTTPException(422, "Hanya contoh DE-01 lengkap yang dapat dijalankan di lab.")
                 self.start(draft)
+            elif cmd.action in READ_REPLY:
+                self.inspecting = True
             else:
                 with self.space.db.tx():
                     self.perform(cmd)
                 self.token = uuid4().hex
+            if cmd.action not in READ_REPLY:
+                self.last = fingerprint
+                return self.snapshot()
+        # Lepaskan kunci dan transaksi saat menunggu jaringan. Mutasi kedua ditolak.
+        try:
+            result = self.inspect_reply(cmd)
+        except Exception:
+            with self.lock:
+                self.inspecting = False
+            raise
+        with self.lock:
+            self.inspecting = False
+            self.clarification = result
             self.last = fingerprint
+            self.token = uuid4().hex
             return self.snapshot()
 
     def perform(self, cmd):
@@ -123,8 +157,13 @@ class Lab:
         gate, action, reason = w.pending(oid), cmd.action, cmd.reason.strip()
         if action in ("REJECT", "ACCEPT", "RETURN") and not reason:
             raise HTTPException(422, "Isi alasan keputusan pengurus.")
-        if action == "INSPECT":
-            self.inspect_location(cmd.lots, cmd.reply.strip())
+        if action == "RESUME":
+            if not w.db.get(oid)["action"]:
+                raise Conflict("Tidak ada sesi yang dijeda")
+            state = w.store.status(oid)
+            if not state["paused"] or state["inflight"]:
+                raise Conflict("Sesi tidak dijeda")
+            w.store.resume(oid, state["run_id"])
             return
         if action in ("SUBMIT", "ACCEPT", "RETURN"):
             self.evidence(cmd.lots, action, reason)
@@ -147,35 +186,44 @@ class Lab:
         body = {k: gate[k] for k in ("subject_id", "revision", "order_version")}
         w.decide(MANAGER, "sim-" + gate["subject_id"], dict(body, decision=action, reason=reason), cmd.token)
 
-    def inspect_location(self, lots, reply):
-        """Latihan C03. A01 meninjau usulan lokal. Teks bebas tidak masuk jejak."""
+    def inspect_reply(self, cmd):
+        """C03 menyajikan hasil A01 dalam cakupan penugasan yang sudah disetujui."""
         w, oid = self.space, self.oid
-        if not w.tasks(FIELD, oid) or len(lots) != 1 or not reply:
-            raise Conflict("Pilih satu lot dari tugas lapangan aktif")
+        lots, reply = cmd.lots, cmd.reply.strip()
+        approved = w.db.get(oid)["action"]
+        if not approved or len(lots) != 1 or not reply:
+            raise Conflict("Pilih satu lot dari usulan yang telah disetujui")
+        if cmd.action == "INSPECT_CONTACT":
+            if approved["type"] != "SIMULATED_CONTACT_BATCH" or not approved["simulated"]:
+                raise Conflict("Kontak simulasi belum diizinkan")
+        elif not w.tasks(FIELD, oid):
+            raise Conflict("Tidak ada penugasan lapangan")
+        if not any(lots[0] in item["lot_ids"] for item in approved["items"]):
+            raise Conflict("Lot di luar izin G1")
         state, order = w.store.read(oid)
         code = lots[0]
-        if state["stage"] != "WAITING_DATA" or code not in order.candidates - order.accepted:
+        if (state["stage"] != "WAITING_DATA" or state["task_id"] != approved["id"]
+                or code not in order.candidates - order.accepted):
             raise Conflict("Di luar tugas aktif")
         plot = next(row["plot_id"] for row in order.lots if row["lot_id"] == code)
         row = dict(plot_code=plot, balasan=reply, lon="", lat="")
+        if cmd.sample_pin:
+            pin = next(r for r in a01.cases() if r["id"] == "R02")
+            if pin["plot_code"] != plot:
+                raise HTTPException(422, "Pin uji R02 hanya untuk kebun P085.")
+            row.update(lon=pin["lon"], lat=pin["lat"])
+        key, model = language.credentials(reply) if cmd.engine == "gemini" else ("", "")
         info = w.source.context(row)
-        suggestion = dict(action="CLARIFY", flag_old_pin=False,
-                          summary="Aturan lokal belum dapat memastikan lokasi. Minta petugas meninjau balasan.",
-                          question="")
-        if info["mentions_prior_point"]:
-            suggestion.update(action="CONFIRM_PIN", flag_old_pin=True,
-                              summary="Penanda lama disebut, tetapi lokasinya perlu dikonfirmasi.",
-                              question="Apakah titik sebelumnya menunjukkan kebun tempat kopi tumbuh?")
-        elif any(term in reply.lower() for term in ("sungai", "kebun", "pohon", "lokasi", "pin ")):
-            suggestion.update(action="REQUEST_LOCATION", summary="Lokasi belum disertai pin atau batas kebun.",
-                              question="Boleh berikan pin atau batas kebun tempat kopi tumbuh?")
+        info.update(due_on=order.order["due_on"], target_kg=order.order["target_kg"],
+                    ready_kg=order.result["available_kg"], shortage_kg=order.result["shortfall_kg"])
         self.next_turn()
-        result = a01.review(suggestion, info)
-        action = w.store.inspect(oid, uuid4().hex, row, "", "lokal", task_id=state["task_id"],
-                                 context_provider=lambda _: info, inspector=lambda *_: suggestion)
-        if action != result["action"]:
-            raise Conflict("Pemeriksaan belum selesai")
-        self.clarification = dict(lot=code, **result)
+        result = {}
+        action = w.store.inspect(oid, uuid4().hex, row, key, model, task_id=state["task_id"],
+                                 context_provider=lambda _: info, inspector=language.inspect, reviewed=result)
+        if action is None:
+            return None
+        return dict(lot=code, engine=cmd.engine, model=model or None, attempts=w.store.status(oid)["attempts"],
+                    pin_inside=info.get("pin_dalam_poligon"), **result)
 
     def next_turn(self, needed=1):
         # A05 membatasi delapan panggilan. Lanjut hanya atas tindakan pengurus.
@@ -255,7 +303,7 @@ def create_lab():
 
     @app.post("/lab/parse")
     def parse(body: Instruction):
-        return read_instruction(body.text)
+        return language.parse_instruction(body.text, body.engine)
 
     @app.post("/lab/act")
     def act(body: Command):

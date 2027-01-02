@@ -64,6 +64,17 @@
 .a-compose, .a-timeline { padding: 20px var(--g-pad) 22px; }
 .a-compose header { min-height: 34px; }
 .a-compose h2 svg { color: var(--g-green); }
+.a-engine { display: flex; padding: 3px; margin-top: 10px; gap: 3px; background: var(--g-pale); border-radius: 10px; }
+.a-engine button { flex: 1; min-height: 40px; font-size: 14px; border-radius: 8px; font-weight: 580; color: #43584e; }
+.a-engine button[aria-pressed=true] { background: white; color: var(--g-green); box-shadow: 0 1px 4px #132a2026; }
+.a-engine button:not(:disabled):hover { background: #fafdfa; }
+.a-engine button:disabled:not([aria-pressed=true]) { opacity: .72; }
+.a-compose .a-source { color: #566b60; font-size: 13px; margin-top: 9px; overflow-wrap: anywhere; }
+.a-compose .g-flex > span { min-width: 0; overflow-wrap: anywhere; }
+.a-clarify label.a-pin { display: flex; gap: 8px; align-items: center; min-height: 42px; cursor: pointer; }
+.a-clarify [role=status] { overflow-wrap: anywhere; }
+.a-dialog .a-error ul { list-style: disc; margin-left: 20px; font-weight: 460; }
+.a-compose > [role=alert] { color: #8a390b; margin-top: 8px; }
 .a-compose textarea, .a-fields :is(input, select), .a-reason input {
   width: 100%; border-radius: 9px; border: 1px solid #cdd8cf; padding: 11px 13px; font-size: 15px;
   font-weight: 460; line-height: 1.48; background: #fbfcfa; color: var(--g-ink); display: block;

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ClipboardList, FileCheck2, FileText,
   GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "lucide-react";
-import { readAgent, type Command, type Snapshot } from "@/lib/api/agent";
+import { readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatKg } from "@/lib/format";
 import { quantity, destination, coffee } from "@/components/overview/shared";
 import { Composer } from "./Composer";
@@ -13,7 +13,7 @@ import { Recommendation } from "./Recommendation";
 const tools = {
   get_inventory: ["Memeriksa stok", PackageSearch],
   check_documents: ["Meninjau bukti asal", FileCheck2],
-  inspect_reply: ["Memeriksa balasan petani", MapPinned],
+  inspect_reply: ["Menafsirkan balasan petani", MapPinned],
   check_forest_overlap: ["Memeriksa peta kebun", MapPinned],
   draft_recovery: ["Menyusun tindak lanjut", GitBranch],
   optimize_order: ["Menghitung kombinasi lot", Workflow],
@@ -83,6 +83,10 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
   const [data, setData] = useState<Snapshot>();
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [choice, choose] = useState<Engine>();
+  const engine = choice ?? (data?.gemini_model ? "gemini" : "local");
+  const locked = working || reading || Boolean(data?.inspecting || data?.paused);
   const newOrder = useSearchParams().get("baru") === "1";
   useEffect(() => {
     let active = true;
@@ -104,7 +108,8 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       setError(e instanceof Error && !(e instanceof TypeError) ? e.message : "Koneksi terputus. Muat ulang untuk memeriksa hasil.");
     } finally { setWorking(false); }
   }
-  const status = data?.gate ? data.gate.gate === "CONFIRM_DATE" ? "Konfirmasi tenggat" : "Menunggu " + data.gate.gate
+  const status = data?.paused ? "Agen dijeda" : data?.inspecting ? "Memeriksa balasan" :
+    data?.gate ? data.gate.gate === "CONFIRM_DATE" ? "Konfirmasi tenggat" : "Menunggu " + data.gate.gate
     : data?.stage === "WAITING_DATA" ? Object.values(data.proofs).includes("PENDING_REVIEW") ? "Perlu validasi" : "Menunggu bukti"
     : data?.stage === "PUBLISHED" ? "Paket terbit"
     : data?.stage === "ALLOCATED" ? "Lot teralokasi" : data?.stage === "PRIVATE" ? "Paket privat" : "Perlu arahan";
@@ -115,20 +120,27 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
       <div className="a-state" role="status">
         {working ? <><LoaderCircle className="a-spin" size={16} /> Memproses…</> :
           data ? <><i />{status}</> : "Memuat sesi…"}
-        <button className="g-icon" aria-label="Muat ulang sesi" disabled={working} onClick={() => run()}><RefreshCw size={17} /></button>
+        <button className="g-icon" aria-label="Muat ulang sesi" disabled={working || reading} onClick={() => run()}><RefreshCw size={17} /></button>
       </div>
     </header>
     {error && <div className="a-error" role="alert">{error} <button className="g-link" onClick={() => run()}>Muat ulang</button></div>}
+    {data?.paused && <div className="a-error" role="alert">
+      <strong>{data.paused.code} · {data.paused.attempts} percobaan</strong> {data.paused.message}
+      <p>Stok tetap. Melanjutkan sesi hanya memeriksa status. Setelah itu kamu bisa mencoba ulang balasan.</p>
+      <button className="g-link" disabled={working} onClick={() => run({action:"RESUME"})}>Lanjutkan sesi</button>
+    </div>}
     {data && <div className="a-layout">
       <section className="g-panel a-order" aria-label="Tinjauan pesanan" aria-busy={working}>
         <OrderSummary data={data} />
-        <Recommendation key={data.token} data={data} run={run} busy={working} />
+        <Recommendation key={[data.order.id, data.stage, data.gate?.revision, JSON.stringify(data.proofs)].join("/")}
+          data={data} run={run} busy={locked} engine={engine} />
       </section>
       <aside>
-        <Composer key={data.order.id} data={data} run={run} busy={working} start={newOrder} />
+        <Composer key={data.order.id} data={data} run={run} busy={locked} start={newOrder}
+          engine={engine} choose={choose} reading={reading} setReading={setReading} />
         <Timeline key={data.order.id} data={data} />
       </aside>
     </div>}
-    <footer className="a-foot"><Sparkles size={15} />LangGraph lokal · Data sintetis · Tidak ada pesan yang dikirim</footer>
+    <footer className="a-foot"><Sparkles size={15} />LangGraph lokal · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>
   </div>;
 }

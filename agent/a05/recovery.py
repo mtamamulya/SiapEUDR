@@ -135,7 +135,8 @@ class Recovery:
             event(state,"resume","OK","Status layanan diperiksa ulang",time.perf_counter(),state["stage"])
             return state
 
-    def inspect(self,oid,reply_id,row,key,model,*,task_id=None,context_provider=None,inspector=None):
+    def inspect(self,oid,reply_id,row,key,model,*,task_id=None,context_provider=None,inspector=None,
+                reviewed=None):
         """Panggilan baca A01 saja. Dua upaya di dalam inspect_reply, tanpa retry berlapis."""
         if (not isinstance(reply_id,str) or not reply_id.strip() or not isinstance(row,dict)
                 or not isinstance(row.get("balasan"),str) or not row["balasan"].strip()):
@@ -191,6 +192,9 @@ class Recovery:
             s["completed"][ident]=dict(hash=signature,action=action,attempts=metrics["attempts"],
                                        flag_old_pin=result["flag_old_pin"],requires_g1=bool(result["question"]))
             event(s,"inspect_reply","OK","Balasan ditinjau",start,action)
+            if reviewed is not None:
+                # Draf hanya untuk pemanggil, tanpa menyimpan teks di checkpoint atau jejak.
+                reviewed.update(result)
             return action
 
     def apply(self,oid,operation,body,role):

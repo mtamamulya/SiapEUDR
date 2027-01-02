@@ -178,6 +178,11 @@ def inspect_reply(row, info, key, model, metrics=None):
                "contents":[{"role":"user","parts":[{"text":json.dumps(
                    {"balasan":row["balasan"],"konteks":model_context}, ensure_ascii=False)}]}],
                "generationConfig":{"responseMimeType":"application/json"}}
+    props = {"action": {"type": "string", "enum": list(ACTIONS)}, "flag_old_pin": {"type": "boolean"},
+             "pin_evidence": {"type": "string"}, "summary": {"type": "string"}, "question": {"type": "string"}}
+    payload["generationConfig"]["responseJsonSchema"] = {
+        "type": "object", "properties": props, "required": list(props),
+    }
     if model=="gemini-3.6-flash":
         payload["generationConfig"]["thinkingConfig"]={"thinkingLevel":"minimal"}
         if metrics is not None:
@@ -191,7 +196,10 @@ def inspect_reply(row, info, key, model, metrics=None):
         sent=time.monotonic()
         try:
             with urllib.request.urlopen(req,timeout=60) as response:
-                parts=json.load(response)["candidates"][0]["content"]["parts"]
+                candidate=json.load(response)["candidates"][0]
+                if not isinstance(candidate,dict) or candidate.get("finishReason","STOP") != "STOP":
+                    raise ValueError("Respons Gemini belum lengkap")
+                parts=candidate["content"]["parts"]
             if not isinstance(parts, list) or not all(isinstance(p, dict) for p in parts):
                 raise ValueError("bagian respons")
             obj=json.loads("".join(p["text"] for p in parts if "text" in p and not p.get("thought")))
