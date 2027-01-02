@@ -82,7 +82,9 @@ Enam bukti diterima dalam simulasi ini. Dari 10.300 kg yang tersedia, INCLUSIVE 
 
 ## Akses demo
 
-Belum ada akun atau URL aplikasi bersama terverifikasi di repo. Riki akan menambahkan petunjuk akses akun uji yang terisolasi setelah rilis. Jangan memasukkan kredensial produksi ke repo, tangkapan layar, log uji atau pull request.
+Demo daring tidak memerlukan login. URL publik belum tersedia. Cara memasangnya ada di [panduan demo daring](docs/demo-daring.md).
+
+API tim belum memiliki akun uji bersama. Riki akan menambahkan petunjuk akses akun uji yang terisolasi setelah rilis. Jangan memasukkan kredensial produksi ke repo, tangkapan layar, log uji atau pull request.
 
 ## Lisensi dan atribusi
 

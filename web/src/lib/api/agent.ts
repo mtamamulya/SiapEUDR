@@ -1,4 +1,4 @@
-import { AGENT_LAB } from "./http-client";
+import { AGENT_LAB, ONLINE_LAB } from "./http-client";
 import { parseTrace, type TraceEvent } from "@/lib/trace";
 import type { Order, StockSummary, OrderPriority } from "@/lib/types";
 
@@ -49,11 +49,11 @@ export interface Snapshot {
   package: {revision: number; files: Record<string, {bytes: number; sha256: string}>; plots: number} | null;
 }
 
-const base = "http://127.0.0.1:8041/lab/";
+const base = ONLINE_LAB ? "/lab/" : "http://127.0.0.1:8041/lab/";
 async function request<T>(path: string, body?: object): Promise<T> {
-  if (!AGENT_LAB || window.location.origin !== "http://127.0.0.1:3041") throw Error("Gunakan lab agen lokal.");
+  if (!AGENT_LAB || (!ONLINE_LAB && window.location.origin !== "http://127.0.0.1:3041")) throw Error("Gunakan lab agen lokal.");
   const response = await fetch(base + path, {
-    credentials: "omit", cache: "no-store", redirect: "error",
+    credentials: ONLINE_LAB ? "same-origin" : "omit", cache: "no-store", redirect: "error",
     ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
   });
   if (response.headers.get("x-siapeudr-data") !== "synthetic") throw Error("Identitas lab tidak sesuai.");

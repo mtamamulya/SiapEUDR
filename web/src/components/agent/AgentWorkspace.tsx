@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ClipboardList, FileCheck2, FileText,
   GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "lucide-react";
 import { readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
+import { ONLINE_LAB } from "@/lib/api/http-client";
 import { formatDateId, formatKg } from "@/lib/format";
 import { quantity, destination, coffee } from "@/components/overview/shared";
 import { Composer } from "./Composer";
@@ -91,7 +92,8 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
   useEffect(() => {
     let active = true;
     readAgent().then(s => { if (active) setData(s); }).catch(() => {
-      if (active) setError("Sesi agen belum dapat dibaca. Periksa layanan lokal di port 8041.");
+      if (active) setError(ONLINE_LAB ? "Sesi agen belum dapat dibaca. Izinkan cookie lalu muat ulang halaman."
+        : "Sesi agen belum dapat dibaca. Periksa layanan lokal di port 8041.");
     });
     return () => { active = false; };
   }, []);
@@ -141,6 +143,6 @@ export function AgentWorkspace({tasks = false}: {tasks?: boolean}) {
         <Timeline key={data.order.id} data={data} />
       </aside>
     </div>}
-    <footer className="a-foot"><Sparkles size={15} />LangGraph lokal · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>
+    <footer className="a-foot"><Sparkles size={15} />{ONLINE_LAB ? "LangGraph · Sesi pribadi sementara" : "LangGraph lokal"} · Data sintetis · Tidak ada pesan yang dikirim ke petani</footer>
   </div>;
 }

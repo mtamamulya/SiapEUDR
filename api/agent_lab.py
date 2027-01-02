@@ -8,7 +8,7 @@ from threading import RLock
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import Field
@@ -108,6 +108,9 @@ class Lab:
                     result["package"] = dict(revision=order.manifest["revision"], files=order.manifest["files"],
                                              plots=len(json.loads(files["kebun.geojson"])["features"]))
             return result
+
+    def parse(self, body):
+        return language.parse_instruction(body.text, body.engine)
 
     def change(self, cmd):
         with self.lock:
@@ -287,6 +290,12 @@ def create_lab():
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    add_routes(app, lambda: lab)
+    return app
+
+
+def add_routes(app, current):
+    """Rute yang sama untuk lab lokal (satu sesi) dan demo daring (satu sesi per pengunjung)."""
     @app.exception_handler(ValueError)
     def invalid(_, exc):
         if isinstance(exc, Conflict) or "STALE" in str(exc):
@@ -298,19 +307,19 @@ def create_lab():
         return JSONResponse({"detail": "Akses tidak tersedia pada tahap ini."}, status_code=403)
 
     @app.get("/lab/state")
-    def state():
+    def state(lab: Lab = Depends(current)):
         return lab.snapshot()
 
     @app.post("/lab/parse")
-    def parse(body: Instruction):
-        return language.parse_instruction(body.text, body.engine)
+    def parse(body: Instruction, lab: Lab = Depends(current)):
+        return lab.parse(body)
 
     @app.post("/lab/act")
-    def act(body: Command):
+    def act(body: Command, lab: Lab = Depends(current)):
         return lab.change(body)
 
     @app.get("/lab/files/{oid}/{name}")
-    def download(oid: str, name: Literal["kebun.geojson", "ringkasan.pdf"]):
+    def download(oid: str, name: Literal["kebun.geojson", "ringkasan.pdf"], lab: Lab = Depends(current)):
         with lab.lock:
             if oid != lab.oid or not lab.space.db.get(oid)["action"]:
                 raise PermissionError()
@@ -328,24 +337,24 @@ def create_lab():
                     cooperative_name="Koperasi Arabika Gayo", is_demo=True)
 
     @app.get("/v1/lots")
-    def lots():
+    def lots(lab: Lab = Depends(current)):
         with lab.lock:
             return stock(lab.space)
 
     @app.get("/v1/orders")
-    def orders():
+    def orders(lab: Lab = Depends(current)):
         with lab.lock:
             return [lab.space.order(lab.oid)]
 
     @app.get("/v1/approvals")
-    def approvals(active: bool):
+    def approvals(active: bool, lab: Lab = Depends(current)):
         if not active:
             raise HTTPException(422, "Hanya izin aktif.")
         with lab.lock:
             return lab.space.approvals(MANAGER)
 
     @app.get("/v1/plots/{plot_code}/checks")
-    def plot(plot_code: str):
+    def plot(plot_code: str, lab: Lab = Depends(current)):
         with lab.lock:
             try:
                 return lab.space.source.plot(plot_code)
@@ -353,13 +362,11 @@ def create_lab():
                 raise HTTPException(404, "Kebun tidak ditemukan.") from None
 
     @app.get("/v1/orders/{oid}/events")
-    def events(oid: str, after_seq: int = Query(0, ge=0)):
+    def events(oid: str, after_seq: int = Query(0, ge=0), lab: Lab = Depends(current)):
         with lab.lock:
             if oid != lab.oid:
                 raise HTTPException(404, "Sesi lama.")
             return lab.space.trace(MANAGER, oid, after_seq)
-
-    return app
 
 
 if __name__ == "__main__":
