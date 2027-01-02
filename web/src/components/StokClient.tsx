@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AGENT_LAB } from "@/lib/api/http-client";
 import {
   ArrowRight,
   ChevronLeft,
@@ -40,7 +41,7 @@ export default function StokClient() {
   const [custom, setCustom] = useState<{ data: GeoFeatureCollection; fileName: string }>();
   const [showImport, setImport] = useState(false);
   const [view, setView] = useState<"list" | "map">("list");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => AGENT_LAB ? params.get("lot") ?? "" : "");
   const [page, setPage] = useState(0);
   const [sort, setSort] = useState<Sort>("code");
   const [details, setDetails] = useState<LotItem>();

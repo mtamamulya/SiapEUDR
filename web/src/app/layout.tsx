@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import "./globals.css";
 import "./gayo.css";
 import "./workspace.css";
+import "./agen.css";
 
 const instrument = localFont({
   src: "./instrument.woff2",

@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/components/AppShell";
+import { AGENT_LAB } from "@/lib/api/http-client";
+import { Sparkles } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
@@ -106,6 +108,7 @@ export default function Overview() {
   const { activeOrder, activeG1: review, unresolved } = approvalSummary(selected ? [selected] : orders,
     selected ? approvals.filter((a) => a.order_id === selected.id) : approvals);
   const order = activeOrder ?? undefined;
+  const pending = approvals.find((a) => a.active && a.order_id === order?.id);
   const { target, available, shortage, percent, candidates } = readiness(order, items);
   const count = new Set(candidates.map((l) => l.farmer_code)).size;
   const orderURL = (o: Order) => "/?order=" + encodeURIComponent(o.id);
@@ -181,7 +184,14 @@ export default function Overview() {
                   </span>
                 </div>
               </div>
-              <div className="g-decision">
+              {AGENT_LAB ? <div className="g-decision">
+                <div className="g-caseicon"><Sparkles /></div>
+                <div className="g-casecopy">
+                  <strong>{pending ? "Asisten AI menunggu keputusan " + pending.gate : "Asisten AI · " + ORDER_STATUS_LABEL[order.status]}</strong>
+                  <span>{review ? "Tinjau bukti yang kurang dan usulan agen." : pending?.summary ?? "Lihat aktivitas dan langkah berikutnya."}</span>
+                </div>
+                <Link className="g-btn g-primary" href="/agen">Buka asisten <ArrowRight /></Link>
+              </div> : <div className="g-decision">
                 <div className="g-caseicon">{review ? <Files /> : <UserRoundCheck />}</div>
                 <div className="g-casecopy">
                   <strong>
@@ -218,7 +228,7 @@ export default function Overview() {
                     <ArrowRight />
                   </Link>
                 )}
-              </div>
+              </div>}
             </>
           ) : (
             <div className="g-empty">
@@ -298,7 +308,7 @@ export default function Overview() {
           </Link>
         </Sheet>
       )}
-      {review && params.get("review") === review.id && (
+      {!AGENT_LAB && review && params.get("review") === review.id && (
         <Review
           approval={review}
           lots={USE_LOCAL_MAP ? candidates : []}
