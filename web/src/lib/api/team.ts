@@ -2,7 +2,8 @@
 import { ApiError, type Approval, type Order, type CreateOrderInput, type StockGroup,
   type StockSummary, type LotItem, type UserMe, type PlotCheck } from "@/lib/types";
 import type { GeoFeatureCollection, GeoFeatureItem } from "@/lib/geo-preview";
-import { parseTrace } from "@/lib/trace";
+import { parseTrace, mergeTraceEvents, type TraceEvent } from "@/lib/trace";
+import { sanitizeTokenError, type GeoPin } from "@/lib/validation";
 
 export const TEAM = process.env.NEXT_PUBLIC_TEAM_API === "true";
 export const TEAM_DEMO = TEAM && process.env.NEXT_PUBLIC_TEAM_DEMO === "true";
@@ -32,8 +33,11 @@ export interface Task {
   id:string; order_id:string; order_version:number; type:"FIELD_TASK"|"SIMULATED_CONTACT_BATCH";
   farmer_code:string; due_on:string; potential_kg:number; lot_ids:string[];
   status:"OPEN"|"PENDING_REVIEW"|"COMPLETED"|"SUPERSEDED";
-  latest_reply?:{text:string; analysis:{summary:string; question:string; mode:string}}|null;
+  latest_reply?:{text:string; pin?:GeoPin|null; analysis:{summary:string; question:string; mode:string; action?:string; flag_old_pin?:boolean}}|null;
   evidence:{id:string; status:"PENDING"|"ACCEPTED"|"REJECTED"; filename:string; review_reason?:string}[];
+}
+export interface CaseAccessGrant {
+  grant_id?:string; item_id:string; token:string; expires_at:string;
 }
 export interface Batch { id:string; lot_count:number; plot_count:number; received_kg:number }
 interface Plans {
@@ -68,9 +72,15 @@ async function request<T>(path:string, init:RequestInit={}, file=false):Promise<
   if (response.headers.get("x-siapeudr-data") === "synthetic") throw new ApiError(503,"Alamat mengarah ke lab.");
   if (!response.ok) {
     if (!login && response.status === 401) invalidate();
-    const error = (await response.json().catch(()=>null))?.detail;
-    const message = typeof error?.message === "string" ? error.message : "Permintaan gagal ("+response.status+").";
-    throw new ApiError(response.status, message, error?.code);
+    const rawDetail = (await response.json().catch(()=>null))?.detail;
+    const message = typeof rawDetail === "string"
+      ? rawDetail
+      : typeof rawDetail?.message === "string"
+        ? rawDetail.message
+        : Array.isArray(rawDetail)
+          ? "Periksa isian yang ditandai."
+          : "Permintaan gagal ("+response.status+").";
+    throw new ApiError(response.status, sanitizeTokenError(message), rawDetail?.code, rawDetail);
   }
   if (response.status === 204) return undefined as T;
   if (file) return await response.blob() as T;
@@ -224,18 +234,29 @@ export function decide(p:Pending, choice:"APPROVE"|"REJECT",reason:string,key:st
     revision:p.revision,decision:choice,reason:reason.trim()},key);
 }
 export const teamTasks=()=>request<Task[]>("/tasks");
-export async function teamTrace(order:string) {
-  const events:unknown[]=[];
+export async function fetchTraceAfter(order:string, afterSeq=0, signal?:AbortSignal):Promise<TraceEvent[]> {
+  const safeAfter=Number.isSafeInteger(afterSeq) && afterSeq>=0 ? afterSeq : 0;
+  const rows=await request<unknown[]>("/orders/"+id(order)+"/events?after_seq="+safeAfter+"&limit=200",{signal});
+  if (!Array.isArray(rows)) throw new Error("Jejak tidak valid.");
+  return parseTrace(rows);
+}
+export async function teamTrace(order:string):Promise<TraceEvent[]> {
+  let combined:TraceEvent[]=[];
+  let afterSeq=0;
   while (true) {
-    const rows=await request<unknown[]>("/orders/"+id(order)+"/events?after_seq="+events.length+"&limit=200");
-    if (!Array.isArray(rows)) throw new Error("Jejak tidak valid.");
-    events.push(...rows);
-    const trace=parseTrace(events);
-    if (rows.length<200) return trace;
+    const batch=await fetchTraceAfter(order,afterSeq);
+    if (!batch.length) return combined;
+    combined=mergeTraceEvents(combined,batch);
+    afterSeq=combined[combined.length-1].seq;
+    if (batch.length<200) return combined;
   }
 }
-export const replyTask=(task:string,lot:string,text:string,key:string)=>
-  write("/tasks/"+id(task)+"/replies",{lot_id:id(lot),text},key);
+export const replyTask=(task:string,lot:string,text:string,key:string,pin?:GeoPin)=>
+  write("/tasks/"+id(task)+"/replies",{lot_id:id(lot),text,...(pin?{pin}:{})},key);
+export const grantTaskAccess=(task:string,key:string)=>
+  write<CaseAccessGrant>("/tasks/"+id(task)+"/access",{},key);
+export const revokeTaskAccess=(task:string,key:string)=>
+  request<void>("/tasks/"+id(task)+"/access",{method:"DELETE",headers:{"Idempotency-Key":key}});
 export const uploadProof=(task:string,data:FormData,key:string)=>
   write("/tasks/"+id(task)+"/evidence",data,key);
 export const readProof=(proof:string)=>request<Blob>("/evidence/"+id(proof)+"/file",{},true);
@@ -244,3 +265,46 @@ export const reviewProof=(proof:string,decision:"ACCEPT"|"REJECT",reason:string,
 export const previewBatch=(data:FormData,key:string)=>write<Batch>("/imports",data,key);
 export const confirmBatch=(batch:Batch,key:string)=>write<{added_lots:number;added_kg:number}>(
   "/imports/"+id(batch.id)+"/commit",{},key);
+
+const TOKEN_PATTERN = /^[a-f0-9]{24}\.[a-f0-9]{64}$/i;
+async function taskTokenRequest<T>(itemId:string, token:string, path:string, init:RequestInit={}):Promise<T> {
+  if (!TEAM || typeof window === "undefined" || process.env.NEXT_PUBLIC_DEMO_MODE === "true"
+      || process.env.NEXT_PUBLIC_SYNTHETIC_LAB === "true") throw new ApiError(403,"Mode API tidak sesuai.");
+  id(itemId);
+  const cleanToken=token.trim();
+  if (!TOKEN_PATTERN.test(cleanToken)) {
+    throw new ApiError(403,"Tautan atau token akses tidak valid.","INVALID_TASK_TOKEN");
+  }
+  const response=await fetch("/v1"+path,{
+    ...init, cache:"no-store", redirect:"error", credentials:"omit",
+    headers:{
+      "X-Task-Token":cleanToken,
+      ...(typeof init.body === "string" ? {"Content-Type":"application/json"} : {}),
+      ...init.headers,
+    },
+  });
+  if (response.headers.get("x-siapeudr-data") === "synthetic") {
+    throw new ApiError(503,"Alamat mengarah ke lab.");
+  }
+  if (!response.ok) {
+    const rawDetail=(await response.json().catch(()=>null))?.detail;
+    const message=typeof rawDetail?.message === "string"
+      ? rawDetail.message
+      : "Tautan tidak valid atau akses berakhir.";
+    throw new ApiError(response.status,sanitizeTokenError(message),rawDetail?.code,rawDetail);
+  }
+  return await response.json() as T;
+}
+
+export const readCaseByToken=(itemId:string, token:string, signal?:AbortSignal)=>
+  taskTokenRequest<Task>(itemId,token,"/tasks/"+id(itemId),{signal});
+export const replyCaseByToken=(itemId:string, token:string, lotId:string, text:string, key:string, pin?:GeoPin)=>
+  taskTokenRequest<{id:string; text:string; pin:GeoPin|null; analysis:{summary:string; question:string; mode:string; action?:string; flag_old_pin?:boolean}}>(
+    itemId, token, "/tasks/"+id(itemId)+"/replies",
+    {method:"POST", headers:{"Idempotency-Key":key}, body:JSON.stringify({lot_id:id(lotId),text,...(pin?{pin}:{})})}
+  );
+export const uploadCaseEvidenceByToken=(itemId:string, token:string, data:FormData, key:string)=>
+  taskTokenRequest<Task["evidence"][number]>(
+    itemId, token, "/tasks/"+id(itemId)+"/evidence",
+    {method:"POST", headers:{"Idempotency-Key":key}, body:data}
+  );

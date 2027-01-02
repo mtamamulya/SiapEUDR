@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSession } from "@/components/AppShell";
 import { httpClient, LOCAL_LAB } from "@/lib/api/http-client";
-import { parseTrace, type TraceEvent } from "@/lib/trace";
+import { formatEventTime, parseTrace, type TraceEvent } from "@/lib/trace";
 import type { Approval, Order } from "@/lib/types";
 import Link from "next/link";
 import {
@@ -337,13 +337,13 @@ function LabTrace({ order }: { order: Order }) {
   return <article className="py-5">
     <h2 className="text-lg font-bold">Jejak agen · {order.buyer_alias}</h2>
     <p className="mt-1 text-sm w-muted">Data sintetis dari LangGraph dan dua peta uji. Tanpa panggilan Gemini.</p>
-    <ol className="mt-3 divide-y divide-slate-100">
+    <ol className="mt-3 divide-y divide-[var(--g-rule)]">
       {events.map((e) => <li key={e.seq} className="flex items-start gap-3 py-3">
-        <span className="tabular-nums text-slate-500">{String(e.seq).padStart(2, "0")}</span>
+        <span className="tabular-nums text-[var(--g-muted)]">{String(e.seq).padStart(2, "0")}</span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{labels[e.tool] ?? e.tool}</p>
-          <p className="break-words text-sm text-slate-700">{e.summary}</p>
-          <p className="mt-1 break-all text-xs text-slate-500">{e.tool} · {e.result_code} · {e.duration_ms} ms</p>
+          <p className="break-words text-sm text-[var(--g-ink)]">{e.summary}</p>
+          <p className="mt-1 break-all text-xs text-[var(--g-muted)] tabular-nums">{formatEventTime(e.created_at)} · {e.tool} · {e.result_code} · {e.duration_ms} ms</p>
         </div>
       </li>)}
     </ol>
@@ -380,13 +380,13 @@ function ReadOnlyG1() {
   );
   if (!summary) return <p role="status">Memeriksa persetujuan aktif…</p>;
   return (
-    <section className="g-panel divide-y divide-slate-200 px-5">
+    <section className="g-panel divide-y divide-[var(--g-rule)] px-5">
       {summary.approvals.length === 0 && <p className="py-5">Tidak ada G1 aktif pada respons ini.</p>}
       {summary.approvals.map((approval) => {
         const order = summary.orders.find((item) => item.id === approval.order_id)!;
         return (
           <article key={approval.id} className="space-y-2 py-5">
-            <p className="text-sm font-semibold text-brand">{order.buyer_alias} · Pesanan v{order.order_version} · G1 revisi {approval.revision}</p>
+            <p className="text-sm font-semibold text-[var(--g-green)]">{order.buyer_alias} · Pesanan v{order.order_version} · G1 revisi {approval.revision}</p>
             <h2 className="text-lg font-bold">{approval.summary}</h2>
             <p className="text-sm w-muted">Tenggat {formatDateId(approval.due_on)}</p>
             <p className="break-all text-sm w-muted">ID draf {approval.subject_id}</p>

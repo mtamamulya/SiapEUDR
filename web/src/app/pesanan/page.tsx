@@ -101,7 +101,7 @@ function OrderRecord({
             </div>
             <div>
               <dt>Anggaran</dt>
-              <dd>{order.budget_idr === null ? "Belum diisi" : formatIdr(order.budget_idr)}</dd>
+              <dd>{order.budget_idr === null ? "Belum tersedia" : formatIdr(order.budget_idr)}</dd>
             </div>
             <div>
               <dt>Mulai</dt>
