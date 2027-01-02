@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, Sparkles, X } from "@/components/ikon";
 import { parseDraft, type Draft, type Instruction, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { EngineSwitch } from "./EngineSwitch";
 

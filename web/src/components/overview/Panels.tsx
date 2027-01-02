@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChartNoAxesColumn, ChartPie, ChevronDown, MapPin, PackageOpen } from "lucide-react";
+import { ArrowRight, ChartNoAxesColumn, ChartPie, ChevronDown, MapPin, PackageOpen } from "@/components/ikon";
 import { STOCK_GROUPS } from "@/lib/stock-labels";
 import { formatIdr, formatDateId, PRIORITY_LABEL } from "@/lib/format";
 import type { LotItem, StockGroup, StockSummary, Order } from "@/lib/types";

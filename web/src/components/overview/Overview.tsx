@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/components/AppShell";
 import { AGENT_LAB } from "@/lib/api/http-client";
-import { Sparkles } from "lucide-react";
+import { Sparkles } from "@/components/ikon";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
@@ -17,7 +17,7 @@ import {
   Plus,
   RefreshCcw,
   UserRoundCheck,
-} from "lucide-react";
+} from "@/components/ikon";
 import { approvalSummary } from "@/lib/approval-summary";
 import { getActiveApprovals, getInventory, getOrders, IS_DEMO_MODE, USE_LOCAL_MAP, USE_TEAM } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
@@ -26,9 +26,14 @@ import { downloadReport } from "@/lib/download";
 import { overviewReport } from "@/components/overview/reports";
 import { StockPanel, OrderPanel } from "./Panels";
 import { FollowUp, Review, Sheet, LotDetails } from "./FollowUp";
+import { useResource } from "@/components/workspace/Common";
 import { readiness, destination, quantity, total } from "./shared";
 
 type ViewData = { summary: StockSummary; items: LotItem[]; orders: Order[]; approvals: Approval[] };
+async function loadOverview(): Promise<ViewData> {
+  const [inventory, orders, approvals] = await Promise.all([getInventory(), getOrders(), getActiveApprovals()]);
+  return { ...inventory, orders, approvals };
+}
 
 export function OverviewLoading() {
   return (
@@ -43,27 +48,11 @@ export function OverviewLoading() {
 
 export default function Overview() {
   const user = useSession();
-  const [data, setData] = useState<ViewData>();
-  const [error, setError] = useState(false);
-  const [attempt, retry] = useState(0);
+  const { data, failed: error, retry } = useResource(loadOverview);
   const params = useSearchParams();
   const router = useRouter();
   const [lot, setLot] = useState<LotItem>();
   const [pick, setPick] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    Promise.all([getInventory(), getOrders(), getActiveApprovals()])
-      .then(([inventory, orders, approvals]) => {
-        if (live) setData({ ...inventory, orders, approvals });
-      })
-      .catch(() => {
-        if (live) setError(true);
-      });
-    return () => {
-      live = false;
-    };
-  }, [attempt]);
 
   if (error)
     return (
@@ -72,10 +61,7 @@ export default function Overview() {
         <p>Periksa koneksi ke layanan koperasi lalu coba lagi.</p>
         <button
           className="g-btn g-primary"
-          onClick={() => {
-            setError(false);
-            retry((n) => n + 1);
-          }}
+          onClick={retry}
         >
           <RefreshCcw /> Coba lagi
         </button>
@@ -90,7 +76,7 @@ export default function Overview() {
   const pending = approvals.find((a) => a.active && a.order_id === order?.id);
   const { target, available, shortage, percent, candidates } = readiness(order, items);
   const count = new Set(candidates.map((l) => l.farmer_code)).size;
-  const orderURL = (o: Order) => "/?order=" + encodeURIComponent(o.id);
+  const orderURL = (o: Order) => "/ringkasan?order=" + encodeURIComponent(o.id);
   function exportOverview() {
     downloadReport("ringkasan", ...overviewReport(summary, order, { available, shortage }));
   }

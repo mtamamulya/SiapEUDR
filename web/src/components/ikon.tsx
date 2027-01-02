@@ -50,11 +50,11 @@ const bulatan = (x: number, y: number, r: number, ry = r) =>
   bulat([x - r, y + 0.1], [x - r * 0.66, y - ry * 0.74], [x + r * 0.1, y - ry], [x + r * 0.76, y - ry * 0.66],
     [x + r, y + ry * 0.08], [x + r * 0.64, y + ry * 0.76], [x - r * 0.06, y + ry], [x - r * 0.74, y + ry * 0.68]);
 
-function buat(nama: string, { isi = [], gores = [], aksen = [] }: Bentuk, putar = 0) {
+function buat(nama: string, { isi = [], gores = [], aksen = [] }: Bentuk, putar = 0, arah?: "kiri" | "kanan") {
   function Ikon({ size = 24, className, ...rest }: Props) {
     return (
       <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="currentColor"
-        aria-hidden={rest["aria-label"] ? undefined : true} {...rest}
+        aria-hidden={rest["aria-label"] ? undefined : true} data-arah={arah} {...rest}
         className={"ikon" + (className ? " " + className : "")}>
         <g transform={putar ? "rotate(" + putar + " 12 12)" : undefined}>
           {isi.length > 0 && <path fillRule="evenodd" d={isi.join("")} />}
@@ -72,8 +72,8 @@ function buat(nama: string, { isi = [], gores = [], aksen = [] }: Bentuk, putar 
 const panah = [toreh([[2.6, 12.5], [19.4, 11.9]], 1.5, 3), toreh([[12.6, 4.4], [21.2, 12.4]], 1.5, 3.3),
   toreh([[12.9, 19.8], [21.2, 11.5]], 1.5, 3.3)];
 const siku = [toreh([[4.2, 7.8], [12.7, 16.6]], 1.6, 3.5), toreh([[19.9, 7.5], [11.4, 16.6]], 1.6, 3.5)];
-export const ArrowRight = buat("ArrowRight", { gores: panah });
-export const ArrowLeft = buat("ArrowLeft", { gores: panah }, 180);
+export const ArrowRight = buat("ArrowRight", { gores: panah }, 0, "kanan");
+export const ArrowLeft = buat("ArrowLeft", { gores: panah }, 180, "kiri");
 export const ArrowUpRight = buat("ArrowUpRight", { gores: panah }, -45);
 export const ChevronDown = buat("ChevronDown", { gores: siku });
 export const ChevronLeft = buat("ChevronLeft", { gores: siku }, 90);

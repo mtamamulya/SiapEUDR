@@ -12,7 +12,7 @@ import {
   Search,
   SlidersHorizontal,
   X,
-} from "lucide-react";
+} from "@/components/ikon";
 import type { Order, Approval, LotItem } from "@/lib/types";
 import { formatDateId, formatKg } from "@/lib/format";
 import { EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
@@ -30,6 +30,13 @@ export function Sheet({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  function leave() {
+    if (leaving) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return close();
+    setLeaving(true);
+    window.setTimeout(close, 200);
+  }
   useEffect(() => {
     const el = ref.current!;
     const prior = document.activeElement;
@@ -42,20 +49,20 @@ export function Sheet({
   return (
     <dialog
       ref={ref}
-      className="g-dialog"
+      className={"g-dialog" + (leaving ? " is-leaving" : "")}
       aria-labelledby="panel-title"
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        leave();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close();
+        if (e.target === ref.current) leave();
       }}
     >
       <div className="g-dialog-body">
         <header className="g-flex">
           <h2 id="panel-title">{title}</h2>
-          <button className="g-icon" aria-label="Tutup panel" onClick={close}>
+          <button className="g-icon" aria-label="Tutup panel" onClick={leave}>
             <X size={21} />
           </button>
         </header>

@@ -21,7 +21,7 @@ import {
   LockKeyhole,
   MapPin,
   NotebookPen,
-} from "lucide-react";
+} from "@/components/ikon";
 import { getActiveApprovals, getOrders, getLots, IS_DEMO_MODE, USE_TEAM } from "@/lib/api";
 import { formatDateId, formatKg } from "@/lib/format";
 import { type LotItem } from "@/lib/types";
@@ -209,7 +209,7 @@ function CaseBook({ data }: { data: NonNullable<Awaited<ReturnType<typeof loadDr
           <Link
             className="g-btn"
             href={
-              "/?order=" + encodeURIComponent(order.id) + "&review=" + encodeURIComponent(approval.id)
+              "/ringkasan?order=" + encodeURIComponent(order.id) + "&review=" + encodeURIComponent(approval.id)
             }
           >
             Tinjau usulan <ArrowRight />

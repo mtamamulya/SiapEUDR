@@ -1,14 +1,16 @@
 """Uji akun demo daring: daftar, masuk, pemisahan data, batas percobaan, dan penyimpanan."""
 from datetime import timedelta
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 import httpx
-from pymongo.errors import ServerSelectionTimeoutError
 
-from api.accounts import COOKIE, Accounts, MemoryStore, MongoStore, now
+from api.accounts import COOKIE, Accounts
 from api.online import Budget, Visitors, create_online
+from api.store import MemoryStore, StoreOffline, SupabaseStore, now
 from qa.lab_walkthrough import temporary_api
 
 SANDI = "kopi-gayo-uji-01"
@@ -16,7 +18,7 @@ SANDI = "kopi-gayo-uji-01"
 
 class AccountsTest(unittest.TestCase):
     def setUp(self):
-        web = Path(self.enterContext(TemporaryDirectory()))
+        self.web = web = Path(self.enterContext(TemporaryDirectory()))
         for name in ("index", "404"):
             (web / (name + ".html")).write_text(name, encoding="utf-8")
         self.now = 0
@@ -116,8 +118,8 @@ class AccountsTest(unittest.TestCase):
 
     def test_demo_works_when_account_storage_is_down(self):
         def down(*_):
-            raise ServerSelectionTimeoutError("rahasia-alamat")
-        self.store.user = self.store.session = self.store.add_user = self.store.end = down
+            raise StoreOffline("rahasia-alamat")
+        self.store.user = self.store.owner = self.store.add_user = self.store.end = down
         _, r = self.register()
         self.assertEqual(r.status_code, 503)
         self.assertNotIn("rahasia", r.text)
@@ -126,25 +128,92 @@ class AccountsTest(unittest.TestCase):
         self.assertEqual(c.get("/lab/state").status_code, 200)
         self.assertFalse(c.get("/v1/me").json()["account"])
 
-    def test_mongo_store_contract(self):
-        try:
-            import mongomock
-        except ImportError:
-            self.skipTest("mongomock tidak terpasang")
-        store = MongoStore(mongomock.MongoClient(tz_aware=True).db)
+    def test_progress_survives_restart_and_reset_clears_it(self):
+        self.progress(self.store)
+
+    def progress(self, store):
+        """Keputusan G1 tetap ada di proses server baru, termasuk kelanjutannya."""
+        def server():
+            visitors = Visitors(Budget(2, 9), 9, 600)
+            self.addCleanup(visitors.close)
+            app = create_online(self.web, visitors, Accounts(store))
+            return httpx.Client(base_url=f"http://127.0.0.1:{self.enterContext(temporary_api(app))}", trust_env=False, timeout=30)
+
+        def act(client, action, **more):
+            token = client.get("/lab/state").json()["token"]
+            return client.post("/lab/act", json=dict(action=action, token=token, **more), headers={"Origin": str(client.base_url).rstrip("/")})
+
+        first = server()
+        origin = {"Origin": str(first.base_url).rstrip("/")}
+        body = dict(username="progres", password=SANDI, name="Ama", cooperative="Koperasi")
+        self.assertEqual(first.post("/auth/daftar", json=body, headers=origin).status_code, 200)
+        self.assertEqual(act(first, "APPROVE").status_code, 200)
+        before = first.get("/lab/state").json()
+        second = server()
+        second.cookies.set(COOKIE, first.cookies[COOKIE])
+        after = second.get("/lab/state").json()
+        self.assertEqual(after["stage"], before["stage"])
+        self.assertEqual(after["order"], before["order"])
+        self.assertEqual(after["events"], before["events"])
+        self.assertEqual(act(second, "SUBMIT", lots=["L085"]).status_code, 200)
+        third = server()
+        third.cookies.set(COOKIE, first.cookies[COOKIE])
+        self.assertEqual(third.get("/lab/state").json()["proofs"], {"L085": "PENDING_REVIEW"})
+        self.assertEqual(third.post("/auth/ulang", headers={"Origin": str(third.base_url).rstrip("/")}).status_code, 204)
+        self.assertEqual(third.get("/lab/state").json()["gate"]["gate"], "G1")
+        # Simpanan rusak tidak mengunci akun.
+        account = store.user("progres")["id"]
+        store.save_work(account, "x", b"bukan simpanan")
+        fourth = server()
+        fourth.cookies.set(COOKIE, first.cookies[COOKIE])
+        self.assertEqual(fourth.get("/lab/state").json()["gate"]["gate"], "G1")
+
+    def test_supabase_store(self):
+        """Jalankan pada PostgreSQL kosong: SIAPEUDR_TEST_DB_URL=postgresql://..."""
+        url = os.getenv("SIAPEUDR_TEST_DB_URL")
+        if not url:
+            self.skipTest("SIAPEUDR_TEST_DB_URL belum diisi")
+        store = SupabaseStore(url)
+        self.addCleanup(store.close)
+        for name in ("ama", "progres"):
+            store.remove(name)
         accounts = Accounts(store)
-        from types import SimpleNamespace as Data
-        data = Data(username="ama", password=SANDI, name="Ama", cooperative="Koperasi")
-        accounts.register(data)
-        self.assertFalse(store.add_user({"_id": "ama"}))
+        data = SimpleNamespace(username="ama", password=SANDI, name="Ama", cooperative="Koperasi")
+        user = accounts.register(data)
+        self.assertFalse(store.add_user(user))
         token = accounts.open("ama")
-        self.assertEqual(Accounts(store).who(token)["name"], "Ama")  # proses server baru
-        store.end_all("ama")
-        self.assertIsNone(Accounts(store).who(token))
+        again = SupabaseStore(url)  # proses server baru, migrasi dijalankan ulang
+        self.addCleanup(again.close)
+        self.assertEqual(Accounts(again).who(token)["name"], "Ama")
+        store.profile("ama", "Ama Baru", "Koperasi Dua")
+        self.assertEqual(store.owner(Accounts.digest(token))["cooperative"], "Koperasi Dua")
+        store.password("ama", "x")
+        self.assertIsNone(Accounts(again).who(token))
         store.add_session("lama", "ama", now() - timedelta(seconds=1))
-        self.assertIsNone(store.session("lama"))
+        self.assertIsNone(store.owner("lama"))
+        store.save_work("tidak-ada", "x", b"x")
+        self.assertIsNone(store.work("tidak-ada"))
         store.remove("ama")
         self.assertIsNone(store.user("ama"))
+        self.progress(store)
+        with store.connection() as db:
+            rows = db.execute("""select relname, relrowsecurity from pg_class
+                where relnamespace = 'siapeudr'::regnamespace and relkind = 'r'""").fetchall()
+            self.assertEqual({r["relname"]: r["relrowsecurity"] for r in rows}, dict(accounts=True, sessions=True, work=True))
+            for role in ("anon", "authenticated", "service_role"):
+                if db.execute("select 1 from pg_roles where rolname = %s", (role,)).fetchone():
+                    allowed = db.execute("select has_schema_privilege(%s, 'siapeudr', 'usage') as ok", (role,)).fetchone()
+                    self.assertFalse(allowed["ok"], role)
+        store.remove("progres")
+
+    def test_unreachable_database_is_reported_without_address(self):
+        for url in ("postgresql://u:rahasia@127.0.0.1:9/x", "bukan alamat rahasia"):
+            with self.assertLogs("uvicorn.error", "ERROR") as logs:
+                store = SupabaseStore(url, timeout=1)
+                with self.assertRaises(StoreOffline):
+                    store.user("ama")
+            store.close()
+            self.assertNotIn("rahasia", str(logs.output))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,65 @@
+/* Gerak. Halaman bertukar lewat View Transition, sedangkan bilah atas dan menu bawah tetap diam.
+   Peramban tanpa dukungan langsung menampilkan halaman baru. */
+:root { --masuk: cubic-bezier(0.22, 1, 0.36, 1); --keluar: cubic-bezier(0.4, 0, 1, 1); interpolate-size: allow-keywords; }
+.g-head { view-transition-name: kepala; }
+::view-transition-group(kepala), ::view-transition-group(menu) { z-index: 10; animation-duration: 0s; }
+::view-transition-group(penanda) { z-index: 11; animation: 320ms var(--masuk) both; }
+::view-transition-old(penanda), ::view-transition-new(penanda) { height: 100%; width: 100%; animation: none; }
+::view-transition-old(penanda) { display: none; }
+::view-transition-old(kepala), ::view-transition-old(menu) { display: none; }
+::view-transition-new(kepala), ::view-transition-new(menu) { animation: none; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+
+@keyframes g-hilang { to { opacity: 0; } }
+@keyframes g-timbul { from { opacity: 0; } }
+@keyframes g-naik { from { transform: translateY(10px); } }
+@keyframes g-dari { from { transform: translateX(var(--g-jarak)); } }
+@keyframes g-ke { to { transform: translateX(calc(var(--g-jarak) * -0.6)); } }
+
+::view-transition-old(.laman) { animation: 110ms var(--keluar) both g-hilang; }
+::view-transition-new(.laman) { animation: 240ms ease-out 60ms both g-timbul, 340ms var(--masuk) 60ms both g-naik; }
+::view-transition-old(.isi) { animation: 200ms ease both g-hilang; }
+::view-transition-new(.isi) { animation: 200ms ease both g-timbul; }
+::view-transition-group(.isi) { animation-duration: 0s; }
+::view-transition-image-pair(.isi) { isolation: isolate; }
+::view-transition-old(.geser-maju) { --g-jarak: 30px; animation: 120ms var(--keluar) both g-hilang, 170ms var(--keluar) both g-ke; }
+::view-transition-new(.geser-maju) { --g-jarak: 30px; animation: 240ms ease-out 50ms both g-timbul, 380ms var(--masuk) 50ms both g-dari; }
+::view-transition-old(.geser-mundur) { --g-jarak: -30px; animation: 120ms var(--keluar) both g-hilang, 170ms var(--keluar) both g-ke; }
+::view-transition-new(.geser-mundur) { --g-jarak: -30px; animation: 240ms ease-out 50ms both g-timbul, 380ms var(--masuk) 50ms both g-dari; }
+
+/* Perubahan di dalam halaman */
+@keyframes g-muncul { from { opacity: 0; transform: translateY(8px); } }
+.a-recommend, .w-case, .p-form { animation: g-muncul 320ms var(--masuk) both; }
+.a-timeline li:last-child:not(:first-child) { animation: g-muncul 320ms var(--masuk) both; }
+.a-error, .k-yakin, .is-ok, .is-gagal { animation: g-muncul 220ms var(--masuk) both; }
+.p-angka strong { animation: g-cap 380ms var(--masuk) both; }
+@keyframes g-cap { from { opacity: 0; transform: translateY(-10px) scale(1.06); } }
+
+/* Kerangka baru terlihat bila data belum tiba dalam 140 ms, jadi muatan cepat tidak berkedip. */
+.g-loader::before, .g-loader > div { animation: g-timbul 200ms ease 140ms both, g-denyut 1.5s ease-in-out 340ms infinite alternate; }
+@keyframes g-denyut { to { background-color: #dde7dc; } }
+
+/* Batang kemajuan, lipatan, dan panel */
+.g-progress-line > div > div, .g-stick div { transform-origin: left; transition: width 620ms var(--masuk), transform 760ms var(--masuk); }
+@starting-style { .g-progress-line > div > div, .g-stick div { transform: scaleX(0); } }
+.a-meter progress::-webkit-progress-value { transition: width 620ms var(--masuk); }
+details::details-content { height: 0; overflow: clip; transition: height 260ms var(--masuk), content-visibility 260ms allow-discrete; }
+details[open]::details-content { height: auto; }
+.g-dialog::backdrop, .a-dialog::backdrop { animation: g-timbul 220ms ease both; }
+.g-dialog.is-leaving { transform: translateX(44px); opacity: 0; transition: transform 200ms var(--keluar), opacity 190ms ease; }
+.g-dialog.is-leaving::backdrop { opacity: 0; transition: opacity 190ms ease; }
+.a-dialog { opacity: 0; transform: translateY(14px) scale(0.985); transition: opacity 180ms ease, transform 240ms var(--masuk), overlay 240ms allow-discrete, display 240ms allow-discrete; }
+.a-dialog[open] { opacity: 1; transform: none; }
+@starting-style { .a-dialog[open] { opacity: 0; transform: translateY(14px) scale(0.985); } }
+
+@media (max-width: 820px) {
+  .g-nav { view-transition-name: menu; }
+  .g-shell .g-nav a:active .ikon { transform: scale(0.88); }
+  .g-nav a .ikon { transition: transform 160ms var(--masuk); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .g-shell *, .g-shell *::before, .g-shell *::after, .g-shell ::backdrop { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+  .g-shell .g-btn:active:not(:disabled) { transform: none; }
+}

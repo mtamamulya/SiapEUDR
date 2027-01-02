@@ -2,27 +2,36 @@
 
 python -m api.online melayani web statis (web/dist) dan API dari origin yang sama."""
 from collections import OrderedDict
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
 from datetime import UTC, datetime
+import logging
 import os
 from pathlib import Path
+from queue import Empty, SimpleQueue
 import re
-from threading import Lock
+import sqlite3
+from tempfile import TemporaryDirectory
+from threading import Lock, Thread
 from time import monotonic
 from urllib.parse import urlsplit
+from uuid import uuid4
+from zlib import compress, decompress
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StaticError
 from starlette.staticfiles import StaticFiles
 
-from api.accounts import Accounts, add_accounts, open_store
+from api.accounts import Accounts, add_accounts
 from api.agent_lab import Lab, add_routes
+from api.store import StoreOffline, open_store
+from api.workspace import Workspace
 
 COOKIE = "siapeudr_demo"
 SESSION = re.compile("[a-f0-9]{32}")
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 MAX_BODY = 16_384
+log = logging.getLogger("uvicorn.error")
 
 
 class Budget:
@@ -42,9 +51,39 @@ class Budget:
 
 
 class VisitorLab(Lab):
-    def __init__(self, budget):
-        self.budget, self.asked = budget, 0
+    """Lab satu pengunjung. `save` dipasang untuk akun agar progresnya ikut tersimpan."""
+    def __init__(self, budget, kept=None):
+        self.budget, self.asked, self.kept, self.save = budget, 0, kept, None
+        self.saving = Lock()
         super().__init__()
+
+    def start(self, draft):
+        kept, self.kept = self.kept, None
+        if kept:
+            folder = TemporaryDirectory(prefix="siap-agen-")
+            try:
+                path = Path(folder.name) / "lab.sqlite"
+                path.write_bytes(decompress(kept["body"]))
+                self.folder, self.space, self.oid = folder, Workspace(path), kept["order_id"]
+                self.clarification, self.token = None, uuid4().hex
+                self.snapshot()
+                return
+            except Exception:  # simpanan dari versi lama tidak menghalangi pengguna memulai lagi
+                log.warning("Progres tersimpan tidak cocok lagi. Simulasi dimulai dari awal.")
+                vars(self).pop("folder", None)
+                folder.cleanup()
+        super().start(draft)
+
+    def store(self):
+        if not self.save:
+            return
+        with self.saving:  # urutan simpanan mengikuti urutan keputusan
+            with self.lock, closing(sqlite3.connect(self.space.db.path)) as db:
+                order, body = self.oid, compress(db.serialize())
+            try:
+                self.save(order, body)
+            except StoreOffline:
+                pass  # keputusan sudah berlaku di lab, simpanan menyusul pada perubahan berikutnya
 
     def parse(self, body):
         if body.engine == "gemini":
@@ -54,7 +93,11 @@ class VisitorLab(Lab):
     def change(self, cmd):
         if cmd.engine == "gemini":
             self.budget.take(self)
-        return super().change(cmd)
+        before = self.token
+        result = super().change(cmd)
+        if self.token != before:
+            self.store()
+        return result
 
 
 class Seat:
@@ -67,8 +110,26 @@ class Visitors:
     def __init__(self, budget, limit, ttl, clock=monotonic):
         self.budget, self.limit, self.ttl, self.clock = budget, limit, ttl, clock
         self.lock, self.seats = Lock(), OrderedDict()
+        self.spare, self.ahead = SimpleQueue(), False
 
-    def get(self, sid):
+    def prepare(self):
+        """Siapkan satu lab lebih dulu supaya pengunjung berikutnya tidak menunggu penyusunannya."""
+        if self.ahead and self.spare.empty():
+            try:
+                self.spare.put(VisitorLab(self.budget))
+            except Exception:
+                log.exception("Lab cadangan gagal disiapkan")
+
+    def fresh(self):
+        try:
+            lab = self.spare.get_nowait()
+        except Empty:
+            return VisitorLab(self.budget)
+        Thread(target=self.prepare, daemon=True).start()
+        return lab
+
+    def get(self, sid, work=None, save=None):
+        """`work` membaca progres tersimpan dan `save` menuliskannya. Keduanya hanya ada untuk akun."""
         now, gone = self.clock(), []
         with self.lock:
             seat = self.seats.pop(sid, None)
@@ -87,8 +148,10 @@ class Visitors:
             self.drop(old)
         with seat.lock:
             if seat.lab is None:
-                seat.lab = VisitorLab(self.budget)
-                seat.lab.asked = seat.asked
+                kept = work() if work else None
+                lab = VisitorLab(self.budget, kept) if kept else self.fresh()
+                lab.asked, lab.save = seat.asked, save
+                seat.lab = lab
             return seat.lab
 
     def reset(self, sid):
@@ -114,7 +177,9 @@ class Visitors:
 
     def close(self):
         with self.lock:
-            seats, self.seats = list(self.seats.values()), OrderedDict()
+            seats, self.seats, self.ahead = list(self.seats.values()), OrderedDict(), False
+        while not self.spare.empty():
+            self.spare.get().folder.cleanup()
         for seat in seats:
             self.drop(seat)
 
@@ -140,19 +205,23 @@ def number(name, default):
     return int(os.getenv(name) or default)
 
 
-def create_online(web=WEB, visitors=None, accounts=None):
+def create_online(web=WEB, visitors=None, accounts=None, ahead=False):
     visitors = visitors or Visitors(
         Budget(number("SIAPEUDR_GEMINI_PER_SESSION", 12), number("SIAPEUDR_GEMINI_PER_DAY", 150)),
         number("SIAPEUDR_SESSIONS", 200), number("SIAPEUDR_SESSION_MINUTES", 120) * 60)
 
-    accounts = accounts or Accounts(open_store(os.getenv("SIAPEUDR_ACCOUNTS_URI", "").strip()))
+    accounts = accounts or Accounts(open_store(os.getenv("SUPABASE_DB_URL", "").strip()))
 
     @asynccontextmanager
     async def lifespan(_):
+        if ahead:
+            visitors.ahead = True
+            Thread(target=visitors.prepare, daemon=True).start()
         try:
             yield
         finally:
             visitors.close()
+            accounts.store.close()
 
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
@@ -189,5 +258,5 @@ def create_online(web=WEB, visitors=None, accounts=None):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(create_online(), host=os.getenv("HOST", "0.0.0.0"), port=number("PORT", 8080),
+    uvicorn.run(create_online(ahead=True), host=os.getenv("HOST", "0.0.0.0"), port=number("PORT", 8080),
                 proxy_headers=False, access_log=False, ws="none")

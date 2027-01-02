@@ -21,6 +21,9 @@ export interface UserMe {
   role: Role;
   cooperative_name: string;
   is_demo: boolean;
+  /** Hanya di demo daring. Kosong saat memakai demo tanpa akun. */
+  username?: string | null;
+  account?: boolean;
 }
 
 export interface StockSummary {

@@ -13,7 +13,7 @@ import {
   Plus,
   PackageOpen,
   SlidersHorizontal,
-} from "lucide-react";
+} from "@/components/ikon";
 import { approvalSummary } from "@/lib/approval-summary";
 import { getOrders, getActiveApprovals, getLots } from "@/lib/api";
 import { formatDateId, formatIdr, formatKg, ORDER_STATUS_LABEL, PRIORITY_LABEL } from "@/lib/format";
@@ -50,7 +50,7 @@ function OrderRecord({
   approval?: Approval;
 }) {
   const { target, available, shortage, percent, candidates } = readiness(order, lots ?? []);
-  const url = "/?order=" + encodeURIComponent(order.id);
+  const url = "/ringkasan?order=" + encodeURIComponent(order.id);
   const enough = shortage === 0;
   return (
     <article className="g-panel w-order" aria-label={"Pesanan " + order.buyer_alias}>

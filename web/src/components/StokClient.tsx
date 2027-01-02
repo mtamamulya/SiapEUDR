@@ -14,7 +14,7 @@ import {
   MapPin,
   PackageOpen,
   Upload,
-} from "lucide-react";
+} from "@/components/ikon";
 import { getInventory, USE_LOCAL_MAP } from "@/lib/api";
 import { formatKg } from "@/lib/format";
 import { GEO_STATUS_META, STOCK_GROUPS, isStockGroup } from "@/lib/stock-labels";

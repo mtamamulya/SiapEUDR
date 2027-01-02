@@ -1,7 +1,7 @@
 "use client";
 import { useParams } from "next/navigation";
 import { useCallback, Suspense } from "react";
-import { MapPin, Info } from "lucide-react";
+import { MapPin, Info } from "@/components/ikon";
 import { getLots, getPlotCheck, IS_SYNTHETIC, USE_LOCAL_MAP } from "@/lib/api";
 import { GEO_STATUS_META, EVIDENCE_STATUS_LABEL } from "@/lib/stock-labels";
 import { formatDateId, formatKg } from "@/lib/format";

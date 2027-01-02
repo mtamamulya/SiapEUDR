@@ -983,10 +983,24 @@
   background: #eaf0e9;
   border-radius: 14px;
 }
-.g-loader div:first-child {
+.g-loader::before {
+  content: "";
   grid-column: 1/-1;
-  min-height: 60px;
-  width: 225px;
+  width: min(225px, 60%);
+  height: 46px;
+  background: #eaf0e9;
+  border-radius: 10px;
+}
+.g-loader div:last-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 820px) {
+  .g-loader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g-loader div {
+    min-height: 210px;
+  }
 }
 .g-dialog {
   inset: 0 0 0 auto;

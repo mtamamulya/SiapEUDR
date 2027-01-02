@@ -16,7 +16,7 @@ import {
   Eraser,
   FileText,
   PackageOpen,
-} from "lucide-react";
+} from "@/components/ikon";
 import { ApiError, type CreateOrderInput, type Order, type OrderPriority } from "@/lib/types";
 
 const SAMPLE_TEXT =
@@ -302,7 +302,7 @@ function OrderForm() {
             <button className="g-btn" onClick={resetForm}>
               Buat pesanan lain
             </button>
-            <Link href={"/?order=" + encodeURIComponent(createdOrder.id)} className="g-btn g-primary">
+            <Link href={"/ringkasan?order=" + encodeURIComponent(createdOrder.id)} className="g-btn g-primary">
               Buka ringkasan <ArrowRight />
             </Link>
           </div>

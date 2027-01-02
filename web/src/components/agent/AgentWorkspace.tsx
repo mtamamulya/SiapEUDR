@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, ClipboardList, FileCheck2, FileText,
-  GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "lucide-react";
+  GitBranch, LoaderCircle, MapPinned, PackageSearch, RefreshCw, Sparkles, Sprout, Workflow } from "@/components/ikon";
 import { readAgent, type Command, type Engine, type Snapshot } from "@/lib/api/agent";
 import { ONLINE_LAB } from "@/lib/api/http-client";
 import { formatDateId, formatKg } from "@/lib/format";

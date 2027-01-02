@@ -2,7 +2,7 @@
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
-import { Layers, Scan } from "lucide-react";
+import { Layers, Scan } from "@/components/ikon";
 import type { GeoFeatureCollection } from "@/lib/geo-preview";
 import type { GeoCheckStatus } from "@/lib/types";
 import { GEO_STATUS_META } from "@/lib/stock-labels";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, ClipboardList, MessageSquareText } from "lucide-react";
+import { ArrowRight, Check, ClipboardList, MessageSquareText } from "@/components/ikon";
 import type { Command, Engine, Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatKg } from "@/lib/format";
 import { EngineSwitch } from "./EngineSwitch";

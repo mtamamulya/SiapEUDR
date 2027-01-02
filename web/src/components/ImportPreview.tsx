@@ -1,7 +1,7 @@
 "use client";
 import { TEAM_DEMO } from "@/lib/api/team";
 import { TeamImport } from "./TeamSession";
-import { Upload } from "lucide-react";
+import { Upload } from "@/components/ikon";
 
 import { useState, type ChangeEvent } from "react";
 import {

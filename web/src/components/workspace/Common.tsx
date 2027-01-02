@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, RefreshCcw, Search, X } from "lucide-react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
+import { ArrowLeft, RefreshCcw, Search, X } from "@/components/ikon";
 import Link from "next/link";
 import { ORDER_STATUS_LABEL } from "@/lib/format";
 import type { OrderStatus, StockGroup } from "@/lib/types";
@@ -119,16 +119,25 @@ export function Unavailable({
   );
 }
 
+// Hasil terakhir tiap pemuat, agar perpindahan halaman langsung menampilkan isi lalu memperbaruinya.
+// Dikosongkan saat pengguna keluar supaya data tidak terbawa ke orang berikutnya.
+let kept = new WeakMap<object, unknown>();
+if (typeof window !== "undefined") {
+  window.addEventListener("siapeudr:signed-out", () => { kept = new WeakMap(); });
+}
+
 // The caller provides a stable loader, with no fallback to demo records on API errors.
 export function useResource<T>(load: () => Promise<T>) {
-  const [data, setData] = useState<T>();
+  const [data, setData] = useState<T | undefined>(() => kept.get(load) as T | undefined);
   const [failed, setFailed] = useState(false);
   const [seq, setSeq] = useState(0);
   useEffect(() => {
     let live = true;
     load()
       .then((next) => {
-        if (live) setData(next);
+        if (!live) return;
+        kept.set(load, next);
+        startTransition(() => setData(next));
       })
       .catch(() => {
         if (live) setFailed(true);

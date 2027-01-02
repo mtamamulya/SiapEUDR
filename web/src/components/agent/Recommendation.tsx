@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Download, FileText, MapPinned, Sparkles } from "@/components/ikon";
 import { fileURL, type Command, type Snapshot } from "@/lib/api/agent";
 import { formatDateId, formatIdr, formatKg } from "@/lib/format";
 import { countProofs } from "./FollowUps";
