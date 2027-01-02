@@ -1,5 +1,7 @@
 import { getActiveApprovals, getInventory, getLots, getOrders } from "@/lib/api";
 import type { Approval, LotItem, Order, StockSummary } from "@/lib/types";
+import { readAgent } from "@/lib/api/agent";
+import { AGENT_LAB } from "@/lib/api/http-client";
 
 // Pemuat data halaman. Dikumpulkan di sini agar bisa diambil sebelum halamannya dibuka.
 type ViewData = { summary: StockSummary; items: LotItem[]; orders: Order[]; approvals: Approval[] };
@@ -17,4 +19,5 @@ export async function loadOrders() {
   return { orders, lots, approvals };
 }
 
-export const HALAMAN = [loadOverview, getInventory, loadOrders];
+const loadAgent = () => readAgent();
+export const HALAMAN = [...(AGENT_LAB ? [loadAgent] : []), loadOverview, getInventory, loadOrders];
